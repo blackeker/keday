@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keday 3D Stage</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  #glCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: transparent;
+  }
+  #hudLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  #bubble {
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    transform: translateX(-50%) scale(0.92);
+    max-width: 215px;
+    min-width: 72px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1f2233;
+    border: 1px solid rgba(110, 125, 255, 0.45);
+    box-shadow: 0 3px 10px rgba(15, 18, 35, 0.18);
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.22;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    word-wrap: break-word;
+  }
+  #bubble.visible {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  #bubble::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    transform: translateX(-50%);
+    border-width: 5px 5px 0 5px;
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.92) transparent transparent transparent;
+  }
+  #bubble.dark {
+    background: rgba(24, 26, 38, 0.92);
+    color: #f4f6ff;
+    border-color: rgba(145, 130, 255, 0.55);
+  }
+  #bubble.dark::after {
+    border-color: rgba(24, 26, 38, 0.92) transparent transparent transparent;
+  }
+  .particle {
+    position: absolute;
+    font-size: 16px;
+    font-weight: bold;
+    pointer-events: none;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.28);
+    will-change: transform, opacity;
+  }
+  #propBadge {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    font-size: 24px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  #propBadge.visible { opacity: 1; }
+  #fightHud {
+    position: absolute;
+    top: 8px; left: 14px; right: 14px;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none;
+  }
+  #fightHud.active { display: flex; }
+  .fight-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hp-wrap { flex: 1; background: rgba(10, 12, 22, 0.86); border: 1px solid rgba(255,255,255,0.22); border-radius: 7px; padding: 3px 6px; box-shadow: 0 3px 10px rgba(0,0,0,0.45); }
+  .hp-name { font-size: 9px; font-weight: 800; color: #f8fafc; letter-spacing: 0.3px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+  .hp-bar { position: relative; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .hp-trail { position: absolute; inset: 0; width: 100%; background: #fde047; }
+  .hp-fill { position: relative; height: 100%; width: 100%; background: linear-gradient(90deg, #f43f5e, #fb7185); transition: width 0.12s ease; }
+  .hp-fill.p2 { background: linear-gradient(90deg, #0ea5e9, #6366f1); }
+  .super-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.10); margin-top: 2px; overflow: hidden; }
+  .super-fill { height: 100%; width: 20%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.15s ease; }
+  .super-fill.max { box-shadow: 0 0 8px #fde047; background: #fff; }
+  .guard-bar { height: 2px; border-radius: 2px; background: rgba(255,255,255,0.08); margin-top: 2px; overflow: hidden; }
+  .guard-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #bae6fd); transition: width 0.12s ease; }
+  .hp-wrap.rage { border-color: #f43f5e; box-shadow: 0 0 12px rgba(244,63,94,0.65); }
+  #animeFxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+  #hudLayer { z-index: 6; }
+  #koBanner {
+    position: absolute;
+    left: 50%; top: 52%;
+    transform: translate(-50%, -50%) scale(0.7);
+    padding: 5px 16px;
+    background: linear-gradient(90deg, rgba(10,10,18,0.0), rgba(15,12,24,0.92) 20%, rgba(15,12,24,0.92) 80%, rgba(10,10,18,0.0));
+    border-top: 1px solid rgba(251,191,36,0.75);
+    border-bottom: 1px solid rgba(244,63,94,0.75);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(.16,1,.3,1);
+  }
+  #koBanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #koBanner .ko-big { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 14px #f43f5e, 0 2px 8px #000; }
+  #koBanner .ko-sub { font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #fde047; text-transform: uppercase; margin-top: 1px; }
+  .vs-badge { font-size: 13px; font-weight: 900; color: #fbbf24; text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
+  .fight-sub { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; min-height: 18px; }
+  #fightCallout { font-size: 14px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 2px 8px rgba(0,0,0,0.85); opacity: 0; transform: scale(0.8); transition: opacity 0.15s, transform 0.15s; }
+  #fightCallout.show { opacity: 1; transform: scale(1); }
+  #fightCombo { font-size: 11px; font-weight: 900; color: #fde047; text-shadow: 0 2px 6px rgba(0,0,0,0.85); opacity: 0; transition: opacity 0.15s; }
+  #fightCombo.show { opacity: 1; }
+  #fightHint {
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(248, 250, 252, 0.88);
+    text-align: center;
+    background: rgba(10, 12, 22, 0.72);
+    border-radius: 999px;
+    padding: 2px 8px;
+    align-self: center;
+    letter-spacing: 0.2px;
+  }
+  #hitFlash { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 70%); opacity: 0; transition: opacity 0.08s ease; }
+  .dmg-pop {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 0 8px rgba(244,63,94,0.7);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: dmgFloat 0.65s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .dmg-pop.crit { font-size: 16px; color: #fde047; text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 12px rgba(250,204,21,0.9); }
+  .dmg-pop.block { font-size: 11px; color: #7dd3fc; }
+  @keyframes dmgFloat {
+    0%   { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+    25%  { opacity: 1; transform: translate(-50%, -14px) scale(1.12); }
+    100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/stage/lib/three.module.js",
+    "three/examples/jsm/loaders/GLTFLoader.js": "/stage/lib/GLTFLoader.js",
+    "@pixiv/three-vrm": "/stage/lib/three-vrm.module.js",
+    "@pixiv/three-vrm-animation": "/stage/lib/three-vrm-animation.module.js"
+  }
+}
+</script>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <canvas id="animeFxCanvas"></canvas>
+  <div id="hudLayer">
+    <div id="fightHud">
+      <div class="fight-top">
+        <div class="hp-wrap" id="p1Wrap">
+          <div class="hp-name" id="p1Name">P1</div>
+          <div class="hp-bar"><div class="hp-trail" id="p1Trail"></div><div class="hp-fill" id="p1Hp"></div></div>
+          <div class="guard-bar"><div class="guard-fill" id="p1Guard"></div></div>
+          <div class="super-bar"><div class="super-fill" id="p1Super"></div></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="hp-wrap" id="p2Wrap">
+          <div class="hp-name" id="p2Name">P2</div>
+          <div class="hp-bar"><div class="hp-trail" id="p2Trail"></div><div class="hp-fill p2" id="p2Hp"></div></div>
+          <div class="guard-bar"><div class="guard-fill" id="p2Guard"></div></div>
+          <div class="super-bar"><div class="super-fill" id="p2Super"></div></div>
+        </div>
+      </div>
+      <div class="fight-sub">
+        <div id="fightCallout"></div>
+        <div id="fightCombo"></div>
+      </div>
+      <div id="fightHint">🎮 Klavye: [J] Yumruk • [K] Tekme • [L] Parry • [U] Ulti</div>
+    </div>
+    <div id="koBanner"><div class="ko-big">K.O.!</div><div class="ko-sub" id="koSubTitle"></div></div>
+    <div id="hitFlash"></div>
+    <div id="bubble"></div>
+    <div id="particles"></div>
+    <div id="propBadge"></div>
+  </div>
+  <script type="module" src="/stage/stage.js?v=29"></script>
+</body>
+</html>

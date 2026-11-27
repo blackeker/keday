@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Keday 3D Stüdyo Ayarları</title>
+<style>
+  :root {
+    --bg: #0f111a;
+    --panel: #171a28;
+    --card: #1e2235;
+    --card-hover: #262b42;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f3f5ff;
+    --muted: #9aa3c2;
+    --accent: #ff4d8d;
+    --accent2: #7c5cff;
+  }
+  body.light {
+    --bg: #f4f6fc;
+    --panel: #ffffff;
+    --card: #f0f2fa;
+    --card-hover: #e5e8f5;
+    --border: rgba(20, 25, 45, 0.1);
+    --text: #181b28;
+    --muted: #5c6584;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    padding: 16px 20px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+  .title-wrap p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .nav-tabs {
+    display: flex; gap: 6px; padding: 10px 20px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .nav-btn {
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--card); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; border-color: transparent;
+    box-shadow: 0 4px 14px rgba(255, 77, 141, 0.3);
+  }
+  main { flex: 1; overflow-y: auto; padding: 16px 20px; }
+  main::-webkit-scrollbar { width: 7px; }
+  main::-webkit-scrollbar-thumb { background: rgba(130, 140, 180, 0.3); border-radius: 99px; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-box {
+    flex: 1; padding: 9px 13px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    font-size: 13px; outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .import-btn {
+    padding: 9px 14px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  }
+  .import-btn:hover { filter: brightness(1.08); }
+
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .cat-pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .cat-pill.active {
+    background: rgba(255, 77, 141, 0.18); color: #ff7aa8; border-color: var(--accent);
+  }
+
+  .char-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
+  }
+  .char-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 8px; text-align: center; cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .char-card:hover { transform: translateY(-2px); background: var(--card-hover); }
+  .char-card.selected {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(255, 77, 141, 0.16), rgba(124, 92, 255, 0.12));
+    box-shadow: 0 4px 16px rgba(255, 77, 141, 0.25);
+  }
+  .char-card img {
+    width: 68px; height: 68px; object-fit: contain; border-radius: 10px;
+    background: rgba(0, 0, 0, 0.15); margin-bottom: 6px;
+  }
+  .char-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char-desc { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+  .section-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .section-card h3 { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .slider-row { margin-bottom: 14px; }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .slider-head span.val { color: var(--accent); }
+  input[type=range] {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+  }
+
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toggle-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .toggle-item input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .act-btn {
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer;
+  }
+  .act-btn:hover { background: var(--card-hover); border-color: var(--accent); }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .food-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.14s, border-color 0.14s, background 0.14s;
+  }
+  .food-card:hover {
+    transform: translateY(-2px);
+    background: var(--card-hover);
+    border-color: var(--accent);
+  }
+  .food-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(124,108,255,0.28);
+  }
+  .food-emoji { font-size: 28px; line-height: 1.2; margin-bottom: 4px; }
+  .food-name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .food-cat { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .anim-select {
+    flex: 1;
+    min-width: 240px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    outline: none;
+  }
+  .anim-select:focus { border-color: var(--accent); }
+  .wallet-bar { display: flex; gap: 8px; align-items: center; }
+  .coin-pill {
+    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(250,204,21,0.12));
+    border: 1px solid rgba(250,204,21,0.55);
+    color: #fde047;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .quest-pill {
+    background: rgba(124,108,255,0.16);
+    border: 1px solid rgba(124,108,255,0.45);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .price-tag {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(245,158,11,0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(251,191,36,0.35);
+  }
+  .price-tag.owned {
+    background: rgba(16,185,129,0.18);
+    color: #34d399;
+    border-color: rgba(52,211,153,0.45);
+  }
+  .price-tag.equipped {
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    color: #fff;
+    border-color: transparent;
+  }
+  .quest-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .quest-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .quest-card.done { border-color: rgba(52,211,153,0.6); background: rgba(16,185,129,0.08); }
+  .quest-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .quest-title { font-size: 12.5px; font-weight: 700; }
+  .quest-reward { font-size: 11.5px; font-weight: 800; color: #fbbf24; white-space: nowrap; }
+  .quest-desc { font-size: 11px; color: var(--muted); margin: 3px 0 7px 0; }
+  .qbar-bg { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden; }
+  .qbar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.2s; }
+  .quest-card.done .qbar-fill { background: #10b981; }
+
+  footer {
+    padding: 12px 20px; background: var(--panel); border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .btn-cancel {
+    padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-ok {
+    padding: 8px 22px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>Keday 3D Stüdyo</h1>
+      <p id="subtitle">90 Karakter • Market & Günlük Görevler • 3D Sevgi, Yatak, Yemek & 80 K.O. Arena</p>
+    </div>
+    <div class="wallet-bar">
+      <div class="quest-pill" id="questBadge">📋 Görev: 0/18</div>
+      <div class="coin-pill" id="coinBadge">🪙 250 Altın</div>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="nav-btn active" data-tab="chars">✨ Karakterler (90)</button>
+    <button class="nav-btn" data-tab="kitchen">🛒 Market & Yemek</button>
+    <button class="nav-btn" data-tab="quests">📋 Görevler (28)</button>
+    <button class="nav-btn" data-tab="life">💕 Sevgi & 🛏️ Uyku</button>
+    <button class="nav-btn" data-tab="arena">⚔️ Arena & 80 K.O.</button>
+    <button class="nav-btn" data-tab="visual">⚙️ Görünüm & Sistem</button>
+  </div>
+
+  <main>
+    <div id="tab-chars" class="tab-pane active">
+      <div class="toolbar">
+        <input id="searchInput" class="search-box" type="text" placeholder="Karakter ara... (örn: Rias, Miku, Bunny, Frieren, Zero Two)">
+        <button id="fightBtn" class="import-btn" style="background:linear-gradient(135deg,#ef4444,#f97316);">⚔️ 3D Dövüş!</button>
+        <button id="importBtn" class="import-btn">+ Özel 3D (.vrm)</button>
+      </div>
+      <div class="cat-pills">
+        <button class="cat-pill active" data-cat="-1">Tümü (90)</button>
+        <button class="cat-pill" data-cat="0">🔥 Ecchi & Waifu (24)</button>
+        <button class="cat-pill" data-cat="1">🎀 Neko & Cadı (18)</button>
+        <button class="cat-pill" data-cat="2">⭐ Popüler Anime & Okul (38)</button>
+        <button class="cat-pill" data-cat="3">🐱 3D Kediler (10)</button>
+      </div>
+      <div id="charGrid" class="char-grid"></div>
+    </div>
+
+    <div id="tab-arena" class="tab-pane">
+      <div class="section-card">
+        <h3>⚔️ Oynanabilir 3D Arena & 80 Özel K.O. Karakter Animasyonu</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px 0;">
+          Dövüş sırasında masaüstünde <b>[J]</b> Hızlı Yumruk, <b>[K]</b> Ağır Tekme, <b>[L]</b> Counter-Parry, <b>[U]</b> Süper Ulti tuşlarıyla karakterini bizzat yönetebilir veya AI düellosunu izleyebilirsin!
+        </p>
+        <div class="toolbar" style="margin-bottom:10px;">
+          <select id="koSelect" class="anim-select">
+            <option value="-1">🎲 Karakterin Özel İmza K.O. Hareketi (80 Çeşit)</option>
+          </select>
+          <button id="startCustomFightBtn" class="import-btn" style="background:linear-gradient(135deg,#ef4444,#f97316);">⚔️ Tam Düello Başlat</button>
+          <button id="instantKoBtn" class="import-btn" style="background:linear-gradient(135deg,#9333ea,#ec4899);">💥 K.O. Animasyonunu Hemen İzle!</button>
+        </div>
+        <div id="koGrid" class="food-grid"></div>
+      </div>
+    </div>
+
+    <div id="tab-kitchen" class="tab-pane">
+      <div class="section-card">
+        <h3>✨ Kalıcı Lüks Market Eşyaları (3D Auralar, Taç, Hale & Kraliyet Yatağı)</h3>
+        <div id="marketItemGrid" class="food-grid"></div>
+      </div>
+      <div class="section-card">
+        <h3>🍱 Gurme Restoran Menüsü (24 Ücretli Yemek • 42 Yeme Animasyonu)</h3>
+        <div class="toolbar" style="margin-bottom: 10px;">
+          <select id="eatAnimSelect" class="anim-select">
+            <option value="-1">🎲 Yemeğe Uygun Otomatik Animasyon (42 Çeşit)</option>
+          </select>
+          <button id="randomFeastBtn" class="import-btn" style="background:linear-gradient(135deg,#ec4899,#f59e0b);">🍽️ Rastgele Yemek Satın Al!</button>
+        </div>
+        <div id="foodGrid" class="food-grid"></div>
+      </div>
+    </div>
+
+    <div id="tab-quests" class="tab-pane">
+      <div class="section-card">
+        <h3>📅 Günlük Görevler (Her Gün Yenilenir • Altın Kazandırır!)</h3>
+        <div id="dailyQuestGrid" class="quest-list"></div>
+      </div>
+      <div class="section-card">
+        <h3>🏆 Kalıcı Başarımlar (10 Rozet)</h3>
+        <div id="achGrid" class="quest-list"></div>
+      </div>
+    </div>
+
+    <div id="tab-life" class="tab-pane">
+      <div class="section-card">
+        <h3>💕 12 Özel 3D Sevgi & Şefkat Animasyonu (Her Sevgi +5 🪙 Kazandırır!)</h3>
+        <div id="affectionGrid" class="food-grid"></div>
+      </div>
+      <div class="section-card">
+        <h3>🛏️ 8 Özel 3D Yatakta Uyuma Animasyonu</h3>
+        <div id="bedSleepGrid" class="food-grid"></div>
+      </div>
+    </div>
+
+    <div id="tab-visual" class="tab-pane">
+      <div class="section-card">
+        <h3>Boyut, Hız & Şeffaflık</h3>
+        <div class="slider-row">
+          <div class="slider-head"><span>Yürüme Hızı</span><span class="val" id="val-speed">10</span></div>
+          <input type="range" id="sl-speed" min="1" max="30" value="10">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Karakter Boyutu</span><span class="val" id="val-size">120%</span></div>
+          <input type="range" id="sl-size" min="50" max="300" value="120">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Şeffaflık</span><span class="val" id="val-opacity">100%</span></div>
+          <input type="range" id="sl-opacity" min="15" max="100" value="100">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Ses Düzeyi</span><span class="val" id="val-volume">50%</span></div>
+          <input type="range" id="sl-volume" min="0" max="100" value="50">
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3>Görsel Ayarlar</h3>
+        <div class="toggle-grid">
+          <label class="toggle-item"><span>Her Zaman Üstte</span><input type="checkbox" id="tg-alwaysOnTop"></label>
+          <label class="toggle-item"><span>Fareyi Takip Et</span><input type="checkbox" id="tg-followMouse"></label>
+          <label class="toggle-item"><span>Zemin Gölgesi</span><input type="checkbox" id="tg-showShadow"></label>
+          <label class="toggle-item"><span>Koyu Arayüz</span><input type="checkbox" id="tg-isDarkMode"></label>
+          <label class="toggle-item"><span>Tıklamayı Geçir</span><input type="checkbox" id="tg-clickThrough"></label>
+          <label class="toggle-item"><span>Tepsiye Küçült</span><input type="checkbox" id="tg-minimizeToTray"></label>
+          <label class="toggle-item"><span>Başlangıçta Aç</span><input type="checkbox" id="tg-autoLaunch"></label>
+          <label class="toggle-item"><span>Video & Tam Ekranda Gizle</span><input type="checkbox" id="tg-hideOnFullscreen"></label>
+          <label class="toggle-item"><span>Müzik Dans Modu</span><input type="checkbox" id="tg-musicMode"></label>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3>Hızlı Etkileşim & Işık Temaları</h3>
+        <div class="action-row">
+          <button class="act-btn" data-act="pet">Sev (+5 🪙) ♥</button>
+          <button class="act-btn" data-act="feed">Rastgele Yemek Al 🍰</button>
+          <button class="act-btn" data-act="theme0">Normal Işık</button>
+          <button class="act-btn" data-act="theme2">Neon Cyberpunk</button>
+          <button class="act-btn" data-act="theme3">Hologram</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <button id="cancelBtn" class="btn-cancel">İptal</button>
+    <button id="okBtn" class="btn-ok">Kaydet ve Kapat</button>
+  </footer>
+
+<script type="module">
+import { CHARACTER_LIST } from '/stage/characters.js?v=29';
+import { FOOD_CATALOG, EATING_ANIMATIONS } from '/stage/eating_engine.js?v=29';
+import { KO_FINISHERS } from '/stage/fight_vfx.js?v=29';
+import { KO_MOTION_SPECS } from '/stage/ko_animations.js?v=29';
+import { FOOD_PRICES, MARKET_ITEMS, AFFECTION_ANIMATIONS, BED_SLEEP_ANIMATIONS } from '/stage/life_animations.js?v=29';
+
+let activeChar = 'rias_gremory';
+let activeCat = -1;
+let searchText = '';
+let selectedFoodIdx = -1;
+let userCoins = 250;
+let unlockedMask = 0;
+let activeAura = 0;
+let activeGear = 0;
+
+const eatAnimSelect = document.getElementById('eatAnimSelect');
+if (eatAnimSelect) {
+  for (const a of EATING_ANIMATIONS) {
+    const opt = document.createElement('option');
+    opt.value = String(a.idx);
+    opt.textContent = a.label;
+    eatAnimSelect.appendChild(opt);
+  }
+}
+
+function renderMarketItems() {
+  const mGrid = document.getElementById('marketItemGrid');
+  if (!mGrid) return;
+  mGrid.innerHTML = '';
+  for (const it of MARKET_ITEMS) {
+    const owned = (unlockedMask & it.bit) !== 0;
+    const equipped = owned && (
+      (it.slot === 'aura' && activeAura === it.val) ||
+      (it.slot === 'gear' && activeGear === it.val) ||
+      (it.slot === 'bed')
+    );
+    const card = document.createElement('div');
+    card.className = 'food-card' + (equipped ? ' selected' : '');
+    const badgeCls = equipped ? 'price-tag equipped' : (owned ? 'price-tag owned' : 'price-tag');
+    const badgeTxt = equipped ? '✨ Kuşanıldı' : (owned ? '✔ Satın Alındı (Kuşan)' : `🪙 ${it.price} Altın`);
+    card.innerHTML = `
+      <div class="food-emoji">${it.emoji}</div>
+      <div class="food-name">${it.name}</div>
+      <div class="food-cat">${it.desc}</div>
+      <div class="${badgeCls}">${badgeTxt}</div>
+    `;
+    card.onclick = () => post({ type: 'lifeAction', kind: 3, val: it.idx });
+    mGrid.appendChild(card);
+  }
+}
+
+function renderFoodGrid() {
+  const fGrid = document.getElementById('foodGrid');
+  if (!fGrid) return;
+  fGrid.innerHTML = '';
+  for (const f of FOOD_CATALOG) {
+    const price = FOOD_PRICES[f.idx] || 30;
+    const card = document.createElement('div');
+    card.className = 'food-card' + (f.idx === selectedFoodIdx ? ' selected' : '');
+    card.innerHTML = `
+      <div class="food-emoji">${f.emoji}</div>
+      <div class="food-name">${f.name}</div>
+      <div class="food-cat">${f.cat}${f.hot ? ' • 🔥 Sıcak' : ''}</div>
+      <div class="price-tag">🪙 ${price} Altın</div>
+    `;
+    card.onclick = () => {
+      selectedFoodIdx = f.idx;
+      const animIdx = eatAnimSelect ? parseInt(eatAnimSelect.value, 10) : -1;
+      post({ type: 'feedCustom', foodIdx: f.idx, animIdx });
+      renderFoodGrid();
+    };
+    fGrid.appendChild(card);
+  }
+}
+
+function renderLifeGrids() {
+  const affGrid = document.getElementById('affectionGrid');
+  if (affGrid && affGrid.children.length === 0) {
+    for (const a of AFFECTION_ANIMATIONS) {
+      const card = document.createElement('div');
+      card.className = 'food-card';
+      card.innerHTML = `
+        <div class="food-emoji">${a.emoji}</div>
+        <div class="food-name">${a.label}</div>
+        <div class="price-tag owned">+5 🪙 Sevgi Ödülü</div>
+      `;
+      card.onclick = () => post({ type: 'lifeAction', kind: 1, val: a.idx });
+      affGrid.appendChild(card);
+    }
+  }
+  const slpGrid = document.getElementById('bedSleepGrid');
+  if (slpGrid && slpGrid.children.length === 0) {
+    for (const s of BED_SLEEP_ANIMATIONS) {
+      const card = document.createElement('div');
+      card.className = 'food-card';
+      card.innerHTML = `
+        <div class="food-emoji">${s.emoji}</div>
+        <div class="food-name">${s.label}</div>
+        <div class="food-cat">3D Yatak & Yorgan</div>
+      `;
+      card.onclick = () => post({ type: 'lifeAction', kind: 2, val: s.idx });
+      slpGrid.appendChild(card);
+    }
+  }
+}
+
+function renderQuestsAndAchievements(quests = [], achievements = []) {
+  const qGrid = document.getElementById('dailyQuestGrid');
+  if (qGrid) {
+    qGrid.innerHTML = '';
+    let doneCount = 0;
+    for (const q of quests) {
+      if (q.done) doneCount++;
+      const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
+      const card = document.createElement('div');
+      card.className = 'quest-card' + (q.done ? ' done' : '');
+      card.innerHTML = `
+        <div class="quest-top">
+          <span class="quest-title">${q.done ? '✅ ' : '🎯 '}${q.title}</span>
+          <span class="quest-reward">+${q.reward} 🪙</span>
+        </div>
+        <div class="quest-desc">${q.desc} (${q.progress} / ${q.target})</div>
+        <div class="qbar-bg"><div class="qbar-fill" style="width:${pct}%"></div></div>
+      `;
+      qGrid.appendChild(card);
+    }
+    const qBadge = document.getElementById('questBadge');
+    if (qBadge) qBadge.textContent = `📋 Görev: ${doneCount}/${quests.length || 18}`;
+  }
+
+  const aGrid = document.getElementById('achGrid');
+  if (aGrid) {
+    aGrid.innerHTML = '';
+    for (const a of achievements) {
+      const card = document.createElement('div');
+      card.className = 'quest-card' + (a.unlocked ? ' done' : '');
+      card.innerHTML = `
+        <div class="quest-top">
+          <span class="quest-title">${a.unlocked ? '🏆 ' : '🔒 '}${a.title}</span>
+          <span class="quest-reward">+${a.reward} 🪙</span>
+        </div>
+        <div class="quest-desc">${a.desc}</div>
+        <div class="qbar-bg"><div class="qbar-fill" style="width:${a.unlocked ? 100 : 0}%"></div></div>
+      `;
+      aGrid.appendChild(card);
+    }
+  }
+}
+
+renderMarketItems();
+renderFoodGrid();
+renderLifeGrids();
+
+const randomFeastBtn = document.getElementById('randomFeastBtn');
+if (randomFeastBtn) {
+  randomFeastBtn.onclick = () => {
+    const fIdx = Math.floor(Math.random() * FOOD_CATALOG.length);
+    const aIdx = Math.floor(Math.random() * EATING_ANIMATIONS.length);
+    selectedFoodIdx = fIdx;
+    if (eatAnimSelect) eatAnimSelect.value = String(aIdx);
+    post({ type: 'feedCustom', foodIdx: fIdx, animIdx: aIdx });
+    renderFoodGrid();
+  };
+}
+
+const koSelect = document.getElementById('koSelect');
+const koGrid = document.getElementById('koGrid');
+const mechLabels = {
+  samurai_delay: 'Samuray Gecikmeli Çöküş',
+  electro_spasm: 'Elektrik Çarpma & Sırtüstü',
+  abyss_suspend: 'Havada Zincirli Asılı Kalma',
+  ice_tomb: '3D Buz Kristali Hapsi',
+  corkscrew_sky: 'Gökyüzü Burgu Fırlatma',
+  tornado_spin: '1080° Kasırga Dönüşü',
+  wall_splat: 'Ekran Kenarına Yapışma',
+  orbital_kneel: 'Yargı Işığında Diz Çöküş',
+  blood_kneel: 'Kanlı Ay Diz Çöküşü',
+  gut_jackknife: 'Mide Darbesi Katlanma',
+  petal_spiral: 'Bale Dönüşüyle Düşüş',
+  dizzy_timber: 'Baş Dönmesi & Devrilme',
+  shatter_statue: 'Taşlaşıp Yıkılma',
+  meteor_bounce: 'Çift Sekmeli Ragdoll',
+  scorpion_slide: 'Zeminde Sürüklenme',
+  cross_recoil: 'Çapraz Kesik Savrulması',
+};
+
+if (koSelect) {
+  for (let i = 0; i < KO_FINISHERS.length; i++) {
+    const fin = KO_FINISHERS[i];
+    const sp = KO_MOTION_SPECS[i];
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = `${fin.title} (${mechLabels[sp?.mechanic] || 'Özel K.O.'})`;
+    koSelect.appendChild(opt);
+  }
+}
+
+if (koGrid) {
+  for (let i = 0; i < KO_FINISHERS.length; i++) {
+    const fin = KO_FINISHERS[i];
+    const sp = KO_MOTION_SPECS[i];
+    const card = document.createElement('div');
+    card.className = 'food-card';
+    card.innerHTML = `
+      <div class="food-name" style="color:${fin.col1};">${fin.title}</div>
+      <div class="food-cat">${mechLabels[sp?.mechanic] || sp?.mechanic}</div>
+    `;
+    card.onclick = () => {
+      if (koSelect) koSelect.value = String(i);
+      post({ type: 'fightCustom', koIdx: i, instantKo: 1 });
+    };
+    koGrid.appendChild(card);
+  }
+}
+
+const startCustomFightBtn = document.getElementById('startCustomFightBtn');
+if (startCustomFightBtn) {
+  startCustomFightBtn.onclick = () => {
+    const kIdx = koSelect ? parseInt(koSelect.value, 10) : -1;
+    post({ type: 'fightCustom', koIdx: kIdx, instantKo: 0 });
+  };
+}
+
+const instantKoBtn = document.getElementById('instantKoBtn');
+if (instantKoBtn) {
+  instantKoBtn.onclick = () => {
+    let kIdx = koSelect ? parseInt(koSelect.value, 10) : -1;
+    if (kIdx < 0) kIdx = Math.floor(Math.random() * KO_FINISHERS.length);
+    post({ type: 'fightCustom', koIdx: kIdx, instantKo: 1 });
+  };
+}
+
+function post(obj) {
+  if (window.chrome?.webview) window.chrome.webview.postMessage(obj);
+}
+
+// Nav tabs
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  };
+});
+
+// Category pills
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.onclick = () => {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeCat = parseInt(pill.dataset.cat, 10);
+    renderGrid();
+  };
+});
+
+document.getElementById('searchInput').oninput = (e) => {
+  searchText = e.target.value.trim().toLowerCase();
+  renderGrid();
+};
+
+document.getElementById('importBtn').onclick = () => post({ type: 'importVrm' });
+document.getElementById('fightBtn').onclick = () => post({ type: 'action', name: 'fight' });
+document.getElementById('okBtn').onclick = () => post({ type: 'ok' });
+document.getElementById('cancelBtn').onclick = () => post({ type: 'cancel' });
+
+document.querySelectorAll('.act-btn').forEach(b => {
+  b.onclick = () => post({ type: 'action', name: b.dataset.act });
+});
+
+function bindControl(id, key, isBool, suffix = '') {
+  const el = document.getElementById(id);
+  el.oninput = () => {
+    const val = isBool ? el.checked : parseInt(el.value, 10);
+    if (!isBool) {
+      const lbl = document.getElementById('val-' + key);
+      if (lbl) lbl.textContent = val + suffix;
+    }
+    if (key === 'isDarkMode') document.body.classList.toggle('light', !val);
+    post({ type: 'set', key, value: val });
+  };
+}
+
+bindControl('sl-speed', 'speed', false, '');
+bindControl('sl-size', 'size', false, '%');
+bindControl('sl-opacity', 'opacity', false, '%');
+bindControl('sl-volume', 'volume', false, '%');
+['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode']
+  .forEach(k => bindControl('tg-' + k, k, true));
+
+function renderGrid() {
+  const grid = document.getElementById('charGrid');
+  grid.innerHTML = '';
+  const filtered = CHARACTER_LIST.filter(c => {
+    if (activeCat !== -1 && c.cat !== activeCat) return false;
+    if (searchText && !c.name.toLowerCase().includes(searchText) && !c.desc.toLowerCase().includes(searchText)) return false;
+    return true;
+  });
+
+  for (const c of filtered) {
+    const card = document.createElement('div');
+    card.className = 'char-card' + (c.id === activeChar ? ' selected' : '');
+    card.innerHTML = `
+      <img src="/atlases/${c.id}/thumb.png" loading="lazy" alt="${c.name}">
+      <div class="char-name">${c.name}</div>
+      <div class="char-desc">${c.desc}</div>
+    `;
+    card.onclick = () => {
+      activeChar = c.id;
+      post({ type: 'set', key: 'character', value: c.id });
+      renderGrid();
+    };
+    grid.appendChild(card);
+  }
+}
+
+if (window.chrome?.webview) {
+  window.chrome.webview.addEventListener('message', (ev) => {
+    const m = ev.data;
+    if (!m || m.type !== 'init') return;
+    activeChar = m.character || 'rias_gremory';
+    if (typeof m.coins === 'number') {
+      userCoins = m.coins;
+      const cb = document.getElementById('coinBadge');
+      if (cb) cb.textContent = `🪙 ${userCoins} Altın`;
+    }
+    if (typeof m.unlockedItemsMask === 'number') unlockedMask = m.unlockedItemsMask;
+    if (typeof m.activeAura === 'number') activeAura = m.activeAura;
+    if (typeof m.activeGear === 'number') activeGear = m.activeGear;
+    renderMarketItems();
+    renderQuestsAndAchievements(m.quests || [], m.achievements || []);
+    document.body.classList.toggle('light', !m.isDarkMode);
+    for (const k of ['speed','size','opacity','volume']) {
+      const el = document.getElementById('sl-' + k);
+      if (el && typeof m[k] === 'number') {
+        el.value = m[k];
+        const lbl = document.getElementById('val-' + k);
+        if (lbl) lbl.textContent = m[k] + (k === 'speed' ? '' : '%');
+      }
+    }
+    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode']) {
+      const el = document.getElementById('tg-' + k);
+      if (el) el.checked = !!m[k];
+    }
+    renderGrid();
+  });
+  post({ type: 'uiReady' });
+} else {
+  renderGrid();
+}
+</script>
+</body>
+</html>

@@ -7,5 +7,6 @@
 void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSettings, void (*onSettingsChanged)());
 bool IsSettingsWindowOpen();
 void CloseSettingsWindow();
+void NotifySettingsWindowRefresh();
 
 #endif // SETTINGS_WINDOW_H

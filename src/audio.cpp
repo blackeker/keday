@@ -60,29 +60,130 @@ void PlayCharacterSoundAsync(const std::wstring& character, int volume) {
     // Only allow one sound at a time
     if (g_soundPlaying.exchange(true)) return;
     std::thread([character, volume]() {
-        if (character == L"dog") {
-            PlaySoundWave(200.0, 70, volume);
+        if (character == L"owl_sage") {
+            // Wise owl cozy double hoot "Hoo-hooo~"
+            PlaySoundWave(430.0, 85, volume);
             if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
             Sleep(80);
-            PlaySoundWave(230.0, 90, volume);
-        } else if (character == L"sakura" || character == L"tomoyo") {
-            PlaySoundWave(980.0,  50, volume);
+            PlaySoundWave(345.0, 150, volume);
+        } else if (character == L"frieren_3d") {
+            // Ethereal magical anime harp chime (Frieren blessing)
+            PlaySoundWave(587.0, 50, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(40);
+            PlaySoundWave(880.0, 55, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(40);
+            PlaySoundWave(1175.0, 70, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(40);
+            PlaySoundWave(1568.0, 105, volume);
+        } else if (character == L"miku_3d") {
+            // Cheerful techno synth arpeggio (Vocaloid sequence)
+            PlaySoundWave(523.0, 35, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(659.0, 40, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(784.0, 45, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(1046.0, 55, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(1318.0, 90, volume);
+        } else if (character == L"megumin") {
+            // Dramatic explosion magic fanfare burst
+            PlaySoundWave(440.0, 45, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(659.0, 50, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(880.0, 90, volume);
+        } else if (character == L"bocchi_rock") {
+            // Electric guitar power chord strum
+            PlaySoundWave(330.0, 55, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(440.0, 60, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(659.0, 100, volume);
+        } else if (character == L"rem_maid" || character == L"pastel_hoodie") {
+            // Sweet polite bell chime
+            PlaySoundWave(784.0, 45, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(45);
+            PlaySoundWave(1046.0, 55, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(45);
+            PlaySoundWave(1318.0, 95, volume);
+        } else if (character == L"maid_neko" || character == L"witch_neko" || character == L"goth_neko" ||
+                   character == L"neko_vita" || character == L"mio_neko" || character == L"kaguya_neko") {
+            // Sweet rising Neko-girl anime chime ("Aha~ / Nyaa~")
+            PlaySoundWave(780.0, 45, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(45);
+            PlaySoundWave(1040.0, 55, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(45);
+            PlaySoundWave(1320.0, 95, volume);
+        } else if (character == L"rias_gremory" || character == L"succubus_akeno" || character == L"bunny_girl" ||
+                   character == L"zero_two" || character == L"kurumi_3d" || character == L"tamamo_kitsune" ||
+                   character == L"angel_waifu" || character == L"vampire_queen") {
+            // Alluring sweet anime bell chime
+            PlaySoundWave(659.0, 45, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(45);
+            PlaySoundWave(988.0, 60, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(45);
+            PlaySoundWave(1318.0, 95, volume);
+        } else if (character == L"sakura_idol" || character == L"sailor_girl" || character == L"pop_vivi" ||
+                   character == L"princess_b" || character == L"academy_rin") {
+            // Bright cheerful anime girl two-tone chime (NEVER a cat meow!)
+            PlaySoundWave(880.0, 50, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(55);
+            PlaySoundWave(1175.0, 90, volume);
+        } else if (character == L"kitsune") {
+            // Playful fox "Kon~" bounce
+            PlaySoundWave(920.0, 45, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(45);
+            PlaySoundWave(1280.0, 55, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(40);
+            PlaySoundWave(1120.0, 75, volume);
+        } else if (character == L"cyber_neko" || character == L"cyber_orion" || character == L"cyber_idol") {
+            // Futuristic 8-bit synth arpeggio chirp
+            PlaySoundWave(523.0, 35, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(659.0, 35, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(784.0, 40, volume);
+            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
+            Sleep(35);
+            PlaySoundWave(1046.0, 65, volume);
+        } else if (character == L"chonky") {
+            // Deep lazy chonky "Mrrrow~"
+            PlaySoundWave(370.0, 65, volume);
             if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
             Sleep(60);
-            PlaySoundWave(1300.0, 80, volume);
-        } else if (character == L"bsd") {
-            PlaySoundWave(400.0, 40, volume);
+            PlaySoundWave(460.0, 75, volume);
             if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
-            Sleep(50);
-            PlaySoundWave(600.0, 40, volume);
-            if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
-            Sleep(50);
-            PlaySoundWave(800.0, 60, volume);
+            Sleep(55);
+            PlaySoundWave(410.0, 110, volume);
         } else {
-            PlaySoundWave(650.0,  50, volume);
+            // Pure cats (oneko, silver, cosmic, black) sweet natural meow
+            PlaySoundWave(650.0, 50, volume);
             if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
             Sleep(60);
-            PlaySoundWave(850.0,  60, volume);
+            PlaySoundWave(850.0, 60, volume);
             if (g_shutdownAudio.load()) { g_soundPlaying.store(false, std::memory_order_release); return; }
             Sleep(70);
             PlaySoundWave(1100.0, 120, volume);

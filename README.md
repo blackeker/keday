@@ -6,18 +6,20 @@ Masaüstünüzde fare imlecini takip eden sevimli, native C++ desktop pet uygula
 
 ## 🐱 Açıklama
 
-Keday, klasik Unix uygulaması "oneko"nun modern ve yüksek performanslı bir Windows sürümüdür. Tamamen **C++ ve Win32 API / GDI+** kullanılarak geliştirilmiştir. 
-
-Eski Electron sürümüne kıyasla sıfır CPU gecikmesi ve son derece düşük RAM kullanımı (yaklaşık 2-3 MB) sunarak arka planda sisteminizi hiç yormadan çalışır. Kediniz masaüstünde koşar, fareyi takip eder, kenarlarda tırnaklarını biler ve sıkıldığında kıvrılıp uykuya dalar.
+Keday, klasik masaüstü evcil hayvan kavramını modern seviyeye taşıyan, **20 farklı anime/neko/kedi karakterli, 12 kare yürüme & koşma döngülü, düşük RAM'li (yaklaşık ~15-25 MB)** native masaüstü arkadaşı uygulamasıdır. **Native C++17, GDI+ 32bpp PARGB ve önceden işlenmiş yüksek kaliteli 3D mocap sprite atlas** mimarisiyle tarayıcı/WebView alt süreci olmadan çalışır.
 
 ---
 
 ## ✨ Özellikler
 
-- **Mükemmel Performans:** Native C++ yapısı sayesinde sıfır yük, yüksek FPS.
-- **Gelişmiş Ayarlar Paneli:**
-  - 🐱 **Karakter Seçimi:** Keday (klasik), Kırmızı, Yeşil ve Siyah-Beyaz kedi temaları.
-  - ⚡ **Yürüme Hızı & Boyut:** Kedinizin hızını ve boyutunu (%50 - %300) istediğiniz gibi ayarlayın.
+- **Düşük RAM & Saf 60 FPS Native C++ Motoru:**
+  - Tarayıcı / WebView2 alt süreçleri olmadan tek işlem (`Keday.exe`) üzerinde akıcı 60 FPS hareket.
+  - **12 Kare Akıcı Hareket Döngüleri:** Rahat yürüyüş (Walk) ve hızlı koşu (Run) animasyonları hızınıza göre otomatik geçiş yapar; 8 yönde hareket, bekleme/göz kırpma, el sallama, dans, oturarak uyuma, tutunca sallanma, yemek yeme, kod yazma ve kutu animasyonları içerir.
+- **Dahili 20 Karakter + Özel Shimeji Paketi Yükleme:**
+  - 🎀 **Neko Kızlar:** Maid Neko, Gotik Neko, Cyber Kız, Cadı Neko, Vita Neko, Mio Neko, Kaguya.
+  - 🌟 **Anime & Bilimkurgu:** Sakura İdol, Okul Kızı, Pop Vivi, Prenses B, Akademi Rin, Cyber Orion.
+  - 🐱 **Tatlı Dostlar:** Keday, Tombul Tekir, Gümüş Kedi, Kozmik Kedi, Kara Kedi, Kitsune, Bilge Baykuş.
+  - 📥 **+ Özel Shimeji Paketi Yükleyici:** Herhangi bir klasik Shimeji klasöründeki `shime1.png` dosyasını seçerek tek tıkla 12×9 atlasa dönüştürün!
   - 🎚️ **Şeffaflık:** %10 ile %100 arasında şeffaflık ayarı.
   - 🪟 **Gölge Efekti:** Kedinin altında gerçek zamanlı yarı şeffaf gölge.
   - ⚙️ **Çalışma Ayarları:** Her zaman üstte kalma, fareyi takip etme, tam ekranda gizlenme, sistem tepsisine küçülme ve başlangıçta otomatik açılma (Autostart).

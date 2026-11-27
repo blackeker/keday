@@ -14,15 +14,18 @@ struct Achievement {
     std::wstring id;
     std::wstring title;
     std::wstring desc;
+    int          rewardCoins;
     bool         unlocked;
 };
 
 // ── Daily Quests ──────────────────────────────────────────────
 struct DailyQuest {
     std::wstring id;
+    std::wstring title;
     std::wstring desc;
     int          progress;
     int          target;
+    int          rewardCoins;
     bool         completed;
 };
 
@@ -63,7 +66,11 @@ void CheckBreakReminder(HWND hWnd);
 void OnMouseClick(int clickX, int clickY);
 void SpawnToy(ToyType type, int x, int y);
 void ProgressQuest(const std::wstring& questId, int amount = 1);
+void UnlockAchievement(const std::wstring& achId);
+void CheckDailyQuestReset();
+void SetCustomBubble(const std::wstring& text, int lifeTicks = 28);
 std::wstring GetQuestsStatusString();
+const std::wstring& GetCurrentBubbleText();
 
 // ── Shared feature state (used by render/neko) ────────────────
 extern std::wstring              g_catName;

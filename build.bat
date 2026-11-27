@@ -15,6 +15,10 @@ if exist C:\msys64\ucrt64\bin\g++.exe (
     set "PATH=%PATH%;C:\msys64\ucrt64\bin"
     goto gxx_found
 )
+if exist C:\w64devkit\w64devkit\bin\g++.exe (
+    set "PATH=%PATH%;C:\w64devkit\w64devkit\bin"
+    goto gxx_found
+)
 echo [HATA] g++ bulunamadi!
 pause & exit /b 1
 
@@ -54,6 +58,9 @@ if %ERRORLEVEL% NEQ 0 ( echo [HATA] tray.cpp & pause & exit /b 1 )
 %GXX% -c src/settings_window.cpp  -o build/settings_window.o
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] settings_window.cpp & pause & exit /b 1 )
 
+%GXX% -c src/stage_host.cpp       -o build/stage_host.o
+if %ERRORLEVEL% NEQ 0 ( echo [HATA] stage_host.cpp & pause & exit /b 1 )
+
 %GXX% -c src/main.cpp             -o build/main.o
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] main.cpp & pause & exit /b 1 )
 
@@ -68,8 +75,9 @@ echo [4/5] Baglaniyor (linking)...
     build/neko.o ^
     build/tray.o ^
     build/settings_window.o ^
+    build/stage_host.o ^
     build/resources.o ^
-    -lgdiplus -lgdi32 -luser32 -lshell32 -lshlwapi -ladvapi32 -lole32 -lcomctl32 -lwinmm
+    -lgdiplus -lgdi32 -luser32 -lshell32 -lshlwapi -ladvapi32 -lole32 -loleaut32 -luuid -ldwmapi -lcomctl32 -lcomdlg32 -lwinmm
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] Baglama basarisiz! & pause & exit /b 1 )
 
 echo.

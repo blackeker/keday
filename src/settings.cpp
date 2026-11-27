@@ -1,4 +1,5 @@
 #include "settings.h"
+#include "app.h"
 #include <shlobj.h>
 #include <shlwapi.h>
 
@@ -24,8 +25,13 @@ void LoadSettings(Settings& settings) {
     settings.hideOnFullscreen = GetPrivateProfileIntW(L"Settings", L"hideOnFullscreen", 1, path.c_str()) != 0;
     
     wchar_t buf[256];
-    GetPrivateProfileStringW(L"Settings", L"character", L"oneko", buf, 256, path.c_str());
+    GetPrivateProfileStringW(L"Settings", L"character", L"maid_neko", buf, 256, path.c_str());
     settings.character = buf;
+
+    bool validChar = (settings.character.rfind(L"shimeji:", 0) == 0) ||
+                     (settings.character.rfind(L"vrm:", 0) == 0) ||
+                     (FindCharacterInfo(settings.character) != nullptr);
+    if (!validChar) settings.character = L"maid_neko";
     
     settings.showShadow = GetPrivateProfileIntW(L"Settings", L"showShadow", 0, path.c_str()) != 0;
     settings.opacity = GetPrivateProfileIntW(L"Settings", L"opacity", 100, path.c_str());
@@ -36,9 +42,15 @@ void LoadSettings(Settings& settings) {
     settings.clickThrough = GetPrivateProfileIntW(L"Settings", L"clickThrough", 0, path.c_str()) != 0;
     settings.accessory = GetPrivateProfileIntW(L"Settings", L"accessory", 0, path.c_str());
     settings.musicMode = GetPrivateProfileIntW(L"Settings", L"musicMode", 0, path.c_str()) != 0;
+    settings.coins = GetPrivateProfileIntW(L"Settings", L"coins", 250, path.c_str());
+    settings.unlockedItemsMask = GetPrivateProfileIntW(L"Settings", L"unlockedItemsMask", 0, path.c_str());
+    settings.activeAura = GetPrivateProfileIntW(L"Settings", L"activeAura", 0, path.c_str());
+    settings.activeGear = GetPrivateProfileIntW(L"Settings", L"activeGear", 0, path.c_str());
+    settings.lastQuestDay = GetPrivateProfileIntW(L"Settings", L"lastQuestDay", 0, path.c_str());
 
-    if (settings.version < 2) {
-        settings.version = 2;
+    if (settings.version < 3) {
+        if (settings.coins <= 0) settings.coins = 250;
+        settings.version = 3;
         SaveSettings(settings);
     }
 
@@ -52,7 +64,7 @@ void LoadSettings(Settings& settings) {
     if (settings.volume < 0) settings.volume = 0;
     if (settings.volume > 100) settings.volume = 100;
     if (settings.accessory < 0) settings.accessory = 0;
-    if (settings.accessory > 3) settings.accessory = 3;
+    if (settings.accessory > 5) settings.accessory = 5;
 }
 
 void SaveSettings(const Settings& settings) {
@@ -73,6 +85,11 @@ void SaveSettings(const Settings& settings) {
     WritePrivateProfileStringW(L"Settings", L"clickThrough", std::to_wstring(settings.clickThrough ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"accessory", std::to_wstring(settings.accessory).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"musicMode", std::to_wstring(settings.musicMode ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"coins", std::to_wstring(settings.coins).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"unlockedItemsMask", std::to_wstring(settings.unlockedItemsMask).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"activeAura", std::to_wstring(settings.activeAura).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"activeGear", std::to_wstring(settings.activeGear).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"lastQuestDay", std::to_wstring(settings.lastQuestDay).c_str(), path.c_str());
 }
 
 void SetAutoStart(bool enable) {

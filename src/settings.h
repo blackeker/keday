@@ -22,7 +22,14 @@ struct Settings {
     bool clickThrough;
     int accessory; // 0: None, 1: Glasses, 2: Santa Hat, 3: Bow Tie
     bool musicMode;
+    int coins;
+    int unlockedItemsMask;
+    int activeAura;
+    int activeGear;
+    int lastQuestDay;
 };
+
+std::wstring GetSettingsPath();
 
 void LoadSettings(Settings& settings);
 void SaveSettings(const Settings& settings);
