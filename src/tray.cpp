@@ -40,7 +40,9 @@ enum MenuIconId {
     ICO_EYE,
     ICO_EXIT,
     ICO_RENAME,
-    ICO_DOT
+    ICO_DOT,
+    ICO_CAMERA,
+    ICO_CENTER
 };
 
 struct OwnerMenuItem {
@@ -317,6 +319,23 @@ void DrawMenuVectorIcon(Graphics& g, MenuIconId icon, float cx, float cy, bool s
         g.FillEllipse(&br, cx - 3.2f, cy - 3.2f, 6.4f, 6.4f);
         break;
     }
+    case ICO_CAMERA: {
+        Pen pen(pick(accentCyan), 1.5f);
+        SolidBrush lens(pick(accentPink));
+        g.DrawRectangle(&pen, cx - 5.6f, cy - 3.0f, 11.2f, 7.6f);
+        g.DrawRectangle(&pen, cx - 2.2f, cy - 5.2f, 4.4f, 2.2f);
+        g.FillEllipse(&lens, cx - 2.0f, cy - 1.2f, 4.0f, 4.0f);
+        break;
+    }
+    case ICO_CENTER: {
+        Pen pen(pick(accentViolet), 1.5f);
+        g.DrawEllipse(&pen, cx - 4.6f, cy - 4.6f, 9.2f, 9.2f);
+        g.DrawLine(&pen, cx - 6.6f, cy, cx - 2.6f, cy);
+        g.DrawLine(&pen, cx + 2.6f, cy, cx + 6.6f, cy);
+        g.DrawLine(&pen, cx, cy - 6.6f, cx, cy - 2.6f);
+        g.DrawLine(&pen, cx, cy + 2.6f, cx, cy + 6.6f);
+        break;
+    }
     default: break;
     }
 }
@@ -444,6 +463,7 @@ void ShowPopupMenuCommon(HWND hWnd, bool fullTrayMenu) {
     }
     AddSubmenu(hMenu, BuildWeatherMenu(), ICO_WEATHER, Tr(L"focus.weatherMode", L"Hava Atmosferi"));
     AddSubmenu(hMenu, BuildThemeMenu(),   ICO_THEME,   Tr(L"tray.theme", L"Renk Temas\u0131"));
+    AddAction(hMenu, IDM_PHOTO_SNAP, ICO_CAMERA, Tr(L"tray.photoSnap", L"3D Foto\u011fraf \u00c7ek (PNG)"), L"PNG");
     AddSep(hMenu);
 
     // 4. Studio Pages & System
@@ -455,13 +475,14 @@ void ShowPopupMenuCommon(HWND hWnd, bool fullTrayMenu) {
     AddSep(hMenu);
 
     if (fullTrayMenu) {
+        AddAction(hMenu, IDM_CENTER_STAGE, ICO_CENTER, Tr(L"tray.centerStage", L"Karakteri Merkeze Getir"));
         AddAction(hMenu, IDM_RENAME, ICO_RENAME, Tr(L"tray.rename", L"\u0130sim De\u011fi\u015ftir"));
         AddAction(hMenu, IDM_TOGGLE_VISIBLE, ICO_EYE,
                   g_bVisible ? Tr(L"tray.hide", L"Karakteri Gizle") : Tr(L"tray.show", L"Karakteri G\u00f6ster"));
     }
     AddAction(hMenu, IDM_SETTINGS, ICO_GEAR, fullTrayMenu
         ? Tr(L"tray.settings", L"Ayarlar")
-        : Tr(L"tray.controlCenter", L"Keday Kontrol Merkezi"));
+        : Tr(L"tray.controlCenter", L"SoraMate Kontrol Merkezi"));
     AddAction(hMenu, IDM_EXIT, ICO_EXIT, Tr(L"tray.exit", L"\u00c7\u0131k\u0131\u015f"), L"", false, true);
 
     SetForegroundWindow(hWnd);
@@ -480,8 +501,8 @@ void TrayCreate(HWND hWnd, HINSTANCE hInst) {
     nid.uID             = 1;
     nid.uFlags          = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     nid.uCallbackMessage = WM_TRAY_ICON;
-    nid.hIcon           = LoadIconW(hInst, MAKEINTRESOURCE(IDI_APP_ICON));
-    wcscpy_s(nid.szTip, L"Keday");
+    nid.hIcon           = LoadIconW(hInst, MAKEINTRESOURCEW(IDI_APP_ICON));
+    wcscpy_s(nid.szTip, L"SoraMate");
     Shell_NotifyIconW(NIM_ADD, &nid);
 }
 

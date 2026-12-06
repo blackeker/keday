@@ -1,5 +1,5 @@
 // ============================================================================
-// Keday Multi-Language i18n Engine
+// SoraMate Multi-Language i18n Engine
 // Loads language packs from /lang/languages.json and /lang/<code>.json.
 // Add new languages anytime by dropping /lang/de.json, /lang/ja.json, etc.
 // ============================================================================

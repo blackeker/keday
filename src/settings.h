@@ -11,13 +11,14 @@ struct Settings {
     bool autoLaunch = true;
     bool hideOnFullscreen = true;
     std::wstring character = L"maid_neko";
+    std::wstring catName = L"SoraMate";
     bool showShadow = false;
     int opacity = 100;
     bool followMouse = true;
     bool isDarkMode = true;
-    
+
     // Advanced features properties
-    int version = 3;
+    int version = 4;
     int volume = 50;
     bool clickThrough = false;
     int accessory = 0; // 0: None, 1: Glasses, 2: Santa Hat, 3: Bow Tie
@@ -39,8 +40,19 @@ struct Settings {
     int pomodoroWorkMin = 25;
     int pomodoroBreakMin = 5;
     int pomodoroSessions = 0;
+
+    // v4.0 UX, Window Geometry, Hotkeys & Smart Power
+    bool firstRunDone = false;
+    int settingsWinW = 1080;
+    int settingsWinH = 720;
+    int lastPosX = -99999;
+    int lastPosY = -99999;
+    bool batterySaver = true;
+    bool autoNightSleep = false;
+    bool globalHotkeys = true;
 };
 
+std::wstring GetAppDataDir();
 std::wstring GetSettingsPath();
 
 void LoadSettings(Settings& settings);

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>Keday — Masaüstü Arkadaşım</title>
+<title>SoraMate — 3D Masaüstü Stüdyosu</title>
 <style>
   :root {
     --bg-deep: #0b0d15;
@@ -426,6 +426,36 @@
     display: inline-flex; align-items: center; gap: 7px;
   }
   #toast.show { opacity: 1; transform: translateY(0); }
+  /* First-run Welcome Wizard Overlay (shown on fresh installs only) */
+  #onboardOverlay {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(8, 10, 20, 0.78);
+    backdrop-filter: blur(12px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #onboardOverlay.open { display: flex; }
+  .onboard-card {
+    width: 100%; max-width: 600px;
+    background: var(--sidebar); border: 1px solid var(--border-strong);
+    border-radius: 20px; padding: 24px 26px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+  }
+  .onboard-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .onboard-head img { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 6px 20px rgba(167,139,250,0.4); }
+  .onboard-badge { font-size: 10.5px; font-weight: 900; letter-spacing: 0.9px; color: var(--accent); text-transform: uppercase; }
+  .onboard-title { margin: 2px 0; font-size: 20px; font-weight: 900; }
+  .onboard-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .onboard-step { margin-top: 14px; }
+  .onboard-step-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+  .onboard-chars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  .ob-char {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 8px; text-align: center; cursor: pointer; transition: 0.15s;
+  }
+  .ob-char img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; margin-bottom: 5px; }
+  .ob-char div { font-size: 11.5px; font-weight: 800; }
+  .ob-char.selected { border-color: var(--accent); background: rgba(255, 77, 141, 0.14); }
+  .onboard-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -433,8 +463,8 @@
   <aside>
     <div class="brand-row">
       <div class="brand-logo">
-        <div class="brand-badge-icon"><span data-ico="paw" data-size="18"></span></div>
-        <h1>Keday</h1>
+        <img src="/icon.png" alt="SoraMate" style="width:30px;height:30px;border-radius:8px;box-shadow:0 3px 12px rgba(167,139,250,0.42);">
+        <h1>SoraMate</h1>
       </div>
       <span class="steam-tag" data-i18n="app.proTag">PRO SÜRÜM</span>
     </div>
@@ -507,6 +537,7 @@
       <button class="top-pill accent" id="topQuickFeast"><span data-ico="feast" data-size="13"></span><span data-i18n="topbar.quickFeast">Ziyafet</span></button>
       <button class="top-pill" id="topQuickSleep"><span data-ico="moon" data-size="13"></span><span data-i18n="topbar.quickSleep">Uyut</span></button>
       <button class="top-pill" id="topQuickDuel"><span data-ico="sword" data-size="13"></span><span data-i18n="topbar.quickDuel">Düello</span></button>
+      <button class="top-pill" id="topPhotoSnap"><span data-ico="camera" data-size="13"></span><span data-i18n="cmd.photoSnap">3D Foto</span></button>
     </div>
     <div class="topbar-group">
       <button class="top-pill" id="topWeatherPill"><span data-ico="cloud_sun" data-size="13"></span><span id="topWeatherLbl">--°C</span></button>
@@ -546,10 +577,13 @@
     <div id="tab-market" class="tab-pane">
       <div class="banner-hero">
         <div>
-          <h3><span data-ico="shop" data-size="18"></span><span data-i18n="market.title">Keday Mağazası</span></h3>
+          <h3><span data-ico="shop" data-size="18"></span><span data-i18n="market.title">SoraMate Mağazası</span></h3>
           <p data-i18n="market.subtitle"></p>
         </div>
         <button class="primary-btn" id="goQuestsFromShopBtn"><span data-ico="quests" data-size="15"></span><span data-i18n="market.goQuests">Görevlerle Altın Kazan</span></button>
+      </div>
+      <div class="toolbar">
+        <input id="marketSearch" class="search-box" type="text" data-i18n-placeholder="search.market" placeholder="Mağazada aura, aksesuar veya yatak ara...">
       </div>
       <div class="cat-pills" id="shopCatPills">
         <button class="cat-pill active" data-shop="all" id="shopPillAll"></button>
@@ -577,6 +611,7 @@
         <button id="randomFeastBtn" class="primary-btn" style="background:linear-gradient(135deg,#ec4899,#f59e0b);"><span data-ico="feast" data-size="15"></span><span data-i18n="kitchen.randomFeast">Rastgele Ziyafet</span></button>
       </div>
       <div class="toolbar">
+        <input id="kitchenSearch" class="search-box" type="text" data-i18n-placeholder="search.kitchen" placeholder="Yemek veya yeme animasyonu ara...">
         <select id="eatAnimSelect" class="anim-select"><option value="-1"></option></select>
       </div>
       <div id="foodGrid" class="store-grid"></div>
@@ -731,6 +766,7 @@
         </div>
       </div>
       <div class="toolbar">
+        <input id="arenaSearch" class="search-box" type="text" data-i18n-placeholder="search.arena" placeholder="80 K.O. bitirici arasında ara...">
         <select id="koSelect" class="anim-select"><option value="-1"></option></select>
         <button id="startCustomFightBtn" class="primary-btn" style="background:linear-gradient(135deg,#ef4444,#f97316);"><span data-ico="sword" data-size="15"></span><span data-i18n="arena.startDuel"></span></button>
         <button id="instantKoBtn" class="primary-btn"><span data-ico="impact" data-size="15"></span><span data-i18n="arena.watchKo"></span></button>
@@ -845,6 +881,27 @@
         </div>
       </div>
       <div class="section-card">
+        <h3><span data-ico="lightning" data-size="15"></span><span data-i18n="sys.smartSection"></span></h3>
+        <div class="toggle-grid" style="margin-bottom:10px;">
+          <label class="toggle-item"><span data-i18n="sys.hotkeysTitle"></span><input type="checkbox" id="tg-globalHotkeys"></label>
+          <label class="toggle-item"><span data-i18n="sys.batterySaverTitle"></span><input type="checkbox" id="tg-batterySaver"></label>
+          <label class="toggle-item"><span data-i18n="sys.autoNightSleepTitle"></span><input type="checkbox" id="tg-autoNightSleep"></label>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;" data-i18n="sys.hotkeysDesc"></div>
+        <div class="action-row">
+          <button class="act-btn" id="sysPhotoSnapBtn"><span data-ico="camera" data-size="14"></span><span data-i18n="sys.photoSnapBtn"></span></button>
+          <button class="act-btn" id="sysCenterBtn"><span data-ico="target" data-size="14"></span><span data-i18n="sys.centerBtn"></span></button>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3><span data-ico="save" data-size="15"></span><span data-i18n="sys.backupTitle"></span></h3>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;" data-i18n="sys.backupDesc"></div>
+        <div class="action-row">
+          <button class="primary-btn" id="exportBackupBtn"><span data-ico="save" data-size="14"></span><span data-i18n="sys.exportBackup"></span></button>
+          <button class="act-btn" id="importBackupBtn"><span data-ico="upload" data-size="14"></span><span data-i18n="sys.importBackup"></span></button>
+        </div>
+      </div>
+      <div class="section-card">
         <h3 data-i18n="visual.themeHead"></h3>
         <div class="action-row">
           <button class="act-btn" data-act="theme0"><span data-ico="sun" data-size="15"></span><span data-i18n="visual.theme0"></span></button>
@@ -866,16 +923,52 @@
 </div>
 <div id="toast"></div>
 
+<div id="onboardOverlay">
+  <div class="onboard-card">
+    <div class="onboard-head">
+      <img src="/icon.png" alt="SoraMate">
+      <div>
+        <div class="onboard-badge" data-i18n="onboard.badge">SORAMATE v4.0 • HOŞ GELDİN</div>
+        <h2 class="onboard-title" data-i18n="onboard.title"></h2>
+        <p class="onboard-sub" data-i18n="onboard.subtitle"></p>
+      </div>
+    </div>
+    <div class="onboard-step">
+      <div class="onboard-step-lbl" data-i18n="onboard.stepLang"></div>
+      <div class="action-row">
+        <button class="act-btn" id="obLangTr"><span data-ico="globe" data-size="14"></span><span>Türkçe (TR)</span></button>
+        <button class="act-btn" id="obLangEn"><span data-ico="globe" data-size="14"></span><span>English (EN)</span></button>
+      </div>
+    </div>
+    <div class="onboard-step">
+      <div class="onboard-step-lbl" data-i18n="onboard.stepChar"></div>
+      <div class="onboard-chars" id="obCharRow"></div>
+    </div>
+    <div class="onboard-step">
+      <div class="onboard-step-lbl" data-i18n="onboard.stepOpts"></div>
+      <div class="toggle-grid">
+        <label class="toggle-item"><span data-i18n="onboard.optWeather"></span><input type="checkbox" id="obOptWeather" checked></label>
+        <label class="toggle-item"><span data-i18n="onboard.optStartup"></span><input type="checkbox" id="obOptStartup" checked></label>
+        <label class="toggle-item"><span data-i18n="onboard.optHotkeys"></span><input type="checkbox" id="obOptHotkeys" checked></label>
+      </div>
+    </div>
+    <div class="onboard-actions">
+      <button class="btn-cancel" id="obSkipBtn" data-i18n="onboard.skipBtn"></button>
+      <button class="btn-ok" id="obStartBtn" data-i18n="onboard.startBtn"></button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
-import { CHARACTER_LIST } from '/stage/characters.js?v=37';
-import { FOOD_CATALOG, EATING_ANIMATIONS } from '/stage/eating_engine.js?v=37';
-import { KO_FINISHERS } from '/stage/fight_vfx.js?v=37';
-import { KO_MOTION_SPECS } from '/stage/ko_animations.js?v=37';
-import { FOOD_PRICES, MARKET_ITEMS, AFFECTION_ANIMATIONS, BED_SLEEP_ANIMATIONS } from '/stage/life_animations.js?v=37';
-import { reloadGameData } from '/stage/data_loader.js?v=37';
-import { ICONS, renderIcon, renderRichText } from '/stage/symbols.js?v=37';
-import { t, setLanguage, getLanguage, getAvailableLanguages, applyI18nToDom } from '/stage/i18n.js?v=37';
-import { fetchLiveWeatherInfo } from '/stage/weather_engine.js?v=37';
+import { CHARACTER_LIST } from '/stage/characters.js?v=38';
+import { FOOD_CATALOG, EATING_ANIMATIONS } from '/stage/eating_engine.js?v=38';
+import { KO_FINISHERS } from '/stage/fight_vfx.js?v=38';
+import { KO_MOTION_SPECS } from '/stage/ko_animations.js?v=38';
+import { FOOD_PRICES, MARKET_ITEMS, AFFECTION_ANIMATIONS, BED_SLEEP_ANIMATIONS } from '/stage/life_animations.js?v=38';
+import { reloadGameData, pickLocalized } from '/stage/data_loader.js?v=38';
+import { ICONS, renderIcon, renderRichText } from '/stage/symbols.js?v=38';
+import { t, setLanguage, getLanguage, getAvailableLanguages, applyI18nToDom } from '/stage/i18n.js?v=38';
+import { fetchLiveWeatherInfo } from '/stage/weather_engine.js?v=38';
 
 // Hydrate declarative [data-ico] SVG symbols once
 document.querySelectorAll('[data-ico]').forEach((el) => {
@@ -886,6 +979,10 @@ let activeChar = 'rias_gremory';
 let activeCat = -1;
 let shopFilter = 'all';
 let searchText = '';
+let marketSearchText = '';
+let kitchenSearchText = '';
+let arenaSearchText = '';
+let onboardingShown = false;
 let selectedFoodIdx = -1;
 let userCoins = 250;
 let unlockedMask = 0;
@@ -1023,21 +1120,27 @@ document.querySelectorAll('#charCatPills .cat-pill').forEach(pill => {
   };
 });
 document.getElementById('searchInput').oninput = (e) => { searchText = e.target.value.trim().toLowerCase(); renderGrid(); };
+document.getElementById('marketSearch').oninput = (e) => { marketSearchText = e.target.value.trim().toLowerCase(); renderStore(); };
+document.getElementById('kitchenSearch').oninput = (e) => { kitchenSearchText = e.target.value.trim().toLowerCase(); renderKitchenGrid(); };
+document.getElementById('arenaSearch').oninput = (e) => { arenaSearchText = e.target.value.trim().toLowerCase(); renderArenaGrid(); };
 
 function populateEatAnimSelect() {
   const sel = document.getElementById('eatAnimSelect');
   const prev = sel.value;
+  const lang = getLanguage();
   sel.innerHTML = `<option value="-1">${escapeHtml(t('kitchen.autoAnim', { anims: EATING_ANIMATIONS.length }))}</option>`;
   for (const a of EATING_ANIMATIONS) {
     const opt = document.createElement('option');
     opt.value = String(a.idx);
-    opt.textContent = a.label;
+    opt.textContent = pickLocalized(a, 'label', lang);
     sel.appendChild(opt);
   }
   sel.value = prev || '-1';
 }
 
 function renderStore() {
+  const lang = getLanguage();
+  const q = marketSearchText;
   const showLux = shopFilter === 'all' || shopFilter === 'aura' || shopFilter === 'gear';
   const showFood = shopFilter === 'all' || shopFilter === 'food';
   document.getElementById('shopLuxurySection').style.display = showLux ? 'block' : 'none';
@@ -1048,11 +1151,15 @@ function renderStore() {
   for (const it of MARKET_ITEMS) {
     if (shopFilter === 'aura' && it.slot !== 'aura') continue;
     if (shopFilter === 'gear' && it.slot === 'aura') continue;
+    const itName = pickLocalized(it, 'name', lang);
+    const itDesc = pickLocalized(it, 'desc', lang);
+    if (q && !itName.toLowerCase().includes(q) && !itDesc.toLowerCase().includes(q)) continue;
     const owned = (unlockedMask & it.bit) !== 0;
     const equipped = owned && ((it.slot === 'aura' && activeAura === it.val) || (it.slot === 'gear' && activeGear === it.val) || (it.slot === 'bed' && royalBedEnabled));
     const canAfford = userCoins >= it.price;
-    const rarityLabel = it.rarity || (it.price >= 180 ? 'Efsanevi' : 'Epik');
-    const rarityCls = (rarityLabel === 'Efsanevi' || it.price >= 180) ? 'rarity-legend' : 'rarity-epic';
+    const isLeg = (it.rarity === 'Efsanevi' || it.rarity_en === 'Legendary' || it.price >= 180);
+    const rarityLabel = pickLocalized(it, 'rarity', lang) || (isLeg ? t('rarity.legend') : t('rarity.epic'));
+    const rarityCls = isLeg ? 'rarity-legend' : 'rarity-epic';
 
     const card = document.createElement('div');
     card.className = 'store-card' + (equipped ? ' equipped' : '');
@@ -1064,12 +1171,12 @@ function renderStore() {
     card.innerHTML = `
       <span class="rarity-badge ${rarityCls}">${escapeHtml(rarityLabel)}</span>
       <div class="store-icon">${renderIcon(it.icon, { size: 27 })}</div>
-      <div class="store-title">${escapeHtml(it.name)}</div>
-      <div class="store-desc">${escapeHtml(it.desc)}</div>
+      <div class="store-title">${escapeHtml(itName)}</div>
+      <div class="store-desc">${escapeHtml(itDesc)}</div>
       <button class="${btnCls}">${btnHtml}</button>`;
     card.onclick = () => {
       if (!owned && userCoins < it.price) { showToast(t('market.notEnoughCoins', { price: it.price }), 'coin'); return; }
-      showToast(!owned ? t('market.bought', { name: it.name }) : (equipped ? t('market.unequipped', { name: it.name }) : t('market.equippedToast', { name: it.name })), 'sparkle');
+      showToast(!owned ? t('market.bought', { name: itName }) : (equipped ? t('market.unequipped', { name: itName }) : t('market.equippedToast', { name: itName })), 'sparkle');
       post({ type: 'lifeAction', kind: 3, val: it.idx });
     };
     mGrid.appendChild(card);
@@ -1078,20 +1185,23 @@ function renderStore() {
   const mfGrid = document.getElementById('marketFoodGrid');
   mfGrid.innerHTML = '';
   for (const f of FOOD_CATALOG) {
+    const fName = pickLocalized(f, 'name', lang);
+    const fCat = pickLocalized(f, 'cat', lang);
+    if (q && !fName.toLowerCase().includes(q) && !fCat.toLowerCase().includes(q)) continue;
     const price = f.price ?? FOOD_PRICES[f.idx] ?? 30;
     const canAfford = userCoins >= price;
-    const rarity = price >= 50 ? ['Gurme', 'rarity-legend'] : ['Taze', 'rarity-rare'];
+    const rarity = price >= 50 ? [t('rarity.gourmet'), 'rarity-legend'] : [t('rarity.fresh'), 'rarity-rare'];
     const card = document.createElement('div');
     card.className = 'store-card';
     const hotBadge = f.hot ? ` • ${renderIcon('flame', { size: 12 })} ${escapeHtml(t('market.hotService'))}` : '';
     card.innerHTML = `
       <span class="rarity-badge ${rarity[1]}">${escapeHtml(rarity[0])}</span>
       <div class="store-icon">${renderIcon(f.icon, { size: 27 })}</div>
-      <div class="store-title">${escapeHtml(f.name)}</div>
-      <div class="store-desc">${escapeHtml(f.cat)}${hotBadge}</div>
+      <div class="store-title">${escapeHtml(fName)}</div>
+      <div class="store-desc">${escapeHtml(fCat)}${hotBadge}</div>
       <button class="buy-btn${canAfford ? '' : ' locked'}">${renderIcon('coin', { size: 13 })}<span>${escapeHtml(t('market.treat', { price }))}</span></button>`;
     card.onclick = () => {
-      showToast(userCoins < price ? t('market.notEnoughCoins', { price }) : t('market.orderedToast', { name: f.name, price }), userCoins < price ? 'coin' : f.icon);
+      showToast(userCoins < price ? t('market.notEnoughCoins', { price }) : t('market.orderedToast', { name: fName, price }), userCoins < price ? 'coin' : f.icon);
       post({ type: 'feedCustom', foodIdx: f.idx, animIdx: -1 });
     };
     mfGrid.appendChild(card);
@@ -1099,9 +1209,14 @@ function renderStore() {
 }
 
 function renderKitchenGrid() {
+  const lang = getLanguage();
+  const q = kitchenSearchText;
   const fGrid = document.getElementById('foodGrid');
   fGrid.innerHTML = '';
   for (const f of FOOD_CATALOG) {
+    const fName = pickLocalized(f, 'name', lang);
+    const fCat = pickLocalized(f, 'cat', lang);
+    if (q && !fName.toLowerCase().includes(q) && !fCat.toLowerCase().includes(q)) continue;
     const price = f.price ?? FOOD_PRICES[f.idx] ?? 30;
     const canAfford = userCoins >= price;
     const card = document.createElement('div');
@@ -1109,11 +1224,11 @@ function renderKitchenGrid() {
     const hotBadge = f.hot ? ` • ${renderIcon('flame', { size: 12 })} ${escapeHtml(t('market.hot'))}` : '';
     card.innerHTML = `
       <div class="store-icon">${renderIcon(f.icon, { size: 27 })}</div>
-      <div class="store-title">${escapeHtml(f.name)}</div>
-      <div class="store-desc">${escapeHtml(f.cat)}${hotBadge}</div>
+      <div class="store-title">${escapeHtml(fName)}</div>
+      <div class="store-desc">${escapeHtml(fCat)}${hotBadge}</div>
       <button class="buy-btn${canAfford ? '' : ' locked'}">${renderIcon('coin', { size: 13 })}<span>${escapeHtml(t('market.feed', { price }))}</span></button>`;
     card.onclick = () => {
-      showToast(userCoins < price ? t('market.notEnoughCoins', { price }) : t('market.servingToast', { name: f.name, price }), userCoins < price ? 'coin' : f.icon);
+      showToast(userCoins < price ? t('market.notEnoughCoins', { price }) : t('market.servingToast', { name: fName, price }), userCoins < price ? 'coin' : f.icon);
       selectedFoodIdx = f.idx;
       post({ type: 'feedCustom', foodIdx: f.idx, animIdx: parseInt(document.getElementById('eatAnimSelect').value, 10) });
       renderKitchenGrid();
@@ -1157,30 +1272,35 @@ document.getElementById('clearToyBtn').onclick = () => {
 
 function renderLifeGrids() {
   renderToysGrid();
+  const lang = getLanguage();
   const affGrid = document.getElementById('affectionGrid');
   affGrid.innerHTML = '';
   for (const a of AFFECTION_ANIMATIONS) {
+    const lbl = pickLocalized(a, 'label', lang);
+    const bub = pickLocalized(a, 'bubble', lang);
     const card = document.createElement('div');
     card.className = 'store-card';
     card.innerHTML = `
       <div class="store-icon">${renderIcon(a.icon, { size: 27 })}</div>
-      <div class="store-title">${escapeHtml(a.label)}</div>
-      <div class="store-desc">${renderRichText(a.bubble, 12)}</div>
+      <div class="store-title">${escapeHtml(lbl)}</div>
+      <div class="store-desc">${renderRichText(bub, 12)}</div>
       <button class="buy-btn owned">${renderIcon('heart_spark', { size: 13 })}<span>${escapeHtml(t('life.affStart'))}</span>${renderIcon('coin', { size: 12 })}<span>)</span></button>`;
-    card.onclick = () => { post({ type: 'lifeAction', kind: 1, val: a.idx }); showToast(a.label, a.icon); };
+    card.onclick = () => { post({ type: 'lifeAction', kind: 1, val: a.idx }); showToast(lbl, a.icon); };
     affGrid.appendChild(card);
   }
   const slpGrid = document.getElementById('bedSleepGrid');
   slpGrid.innerHTML = '';
   for (const s of BED_SLEEP_ANIMATIONS) {
+    const lbl = pickLocalized(s, 'label', lang);
+    const bub = pickLocalized(s, 'bubble', lang);
     const card = document.createElement('div');
     card.className = 'store-card';
     card.innerHTML = `
       <div class="store-icon">${renderIcon(s.icon, { size: 27 })}</div>
-      <div class="store-title">${escapeHtml(s.label)}</div>
-      <div class="store-desc">${renderRichText(s.bubble, 12)}</div>
+      <div class="store-title">${escapeHtml(lbl)}</div>
+      <div class="store-desc">${renderRichText(bub, 12)}</div>
       <button class="buy-btn owned">${renderIcon('bed', { size: 13 })}<span>${escapeHtml(t('life.sleepBtn'))}</span></button>`;
-    card.onclick = () => { post({ type: 'lifeAction', kind: 2, val: s.idx }); showToast(s.label, s.icon); };
+    card.onclick = () => { post({ type: 'lifeAction', kind: 2, val: s.idx }); showToast(lbl, s.icon); };
     slpGrid.appendChild(card);
   }
 }
@@ -1573,20 +1693,23 @@ const mechLabels = {
 function renderArenaGrid() {
   const koSelect = document.getElementById('koSelect');
   const koGrid = document.getElementById('koGrid');
+  const q = arenaSearchText;
   koSelect.innerHTML = `<option value="-1">${escapeHtml(t('arena.autoKo'))}</option>`;
   koGrid.innerHTML = '';
   for (let i = 0; i < KO_FINISHERS.length; i++) {
     const fin = KO_FINISHERS[i];
     const sp = KO_MOTION_SPECS[i];
+    const mechTxt = mechLabels[sp?.mechanic] || sp?.mechanic || 'K.O.';
     const opt = document.createElement('option');
     opt.value = String(i);
-    opt.textContent = `${fin.title} (${mechLabels[sp?.mechanic] || 'K.O.'})`;
+    opt.textContent = `${fin.title} (${mechTxt})`;
     koSelect.appendChild(opt);
+    if (q && !fin.title.toLowerCase().includes(q) && !mechTxt.toLowerCase().includes(q)) continue;
     const card = document.createElement('div');
     card.className = 'store-card';
     card.innerHTML = `
       <div class="store-title" style="color:${escapeHtml(fin.col1)};">${escapeHtml(fin.title)}</div>
-      <div class="store-desc">${escapeHtml(mechLabels[sp?.mechanic] || sp?.mechanic)}</div>
+      <div class="store-desc">${escapeHtml(mechTxt)}</div>
       <button class="buy-btn owned">${renderIcon('impact', { size: 13 })}<span>${escapeHtml(t('arena.preview'))}</span></button>`;
     card.onclick = () => { koSelect.value = String(i); post({ type: 'fightCustom', koIdx: i, instantKo: 1 }); };
     koGrid.appendChild(card);
@@ -1632,8 +1755,67 @@ bindControl('sl-opacity', 'opacity', false, '%');
 bindControl('sl-volume', 'volume', false, '%');
 bindControl('sl-pomodoroWorkMin', 'pomodoroWorkMin', false, '');
 bindControl('sl-pomodoroBreakMin', 'pomodoroBreakMin', false, '');
-['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting']
+['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep']
   .forEach(k => bindControl('tg-' + k, k, true));
+
+document.getElementById('topPhotoSnap').onclick = () => post({ type: 'capturePhoto' });
+document.getElementById('sysPhotoSnapBtn').onclick = () => post({ type: 'capturePhoto' });
+document.getElementById('sysCenterBtn').onclick = () => post({ type: 'centerStage' });
+document.getElementById('exportBackupBtn').onclick = () => post({ type: 'exportBackup' });
+document.getElementById('importBackupBtn').onclick = () => post({ type: 'importBackup' });
+
+// ── First-Run Welcome Wizard (fresh installs only) ──
+const OB_STARTERS = ['rias_gremory', 'sakura_bunny', 'miku_3d', 'maid_neko'];
+function renderOnboardingChars() {
+  const row = document.getElementById('obCharRow');
+  if (!row) return;
+  row.innerHTML = '';
+  for (const id of OB_STARTERS) {
+    const c = CHARACTER_LIST.find(x => x.id === id);
+    if (!c) continue;
+    const div = document.createElement('div');
+    div.className = 'ob-char' + (activeChar === c.id ? ' selected' : '');
+    div.innerHTML = `<img src="${getCharThumbUrl(c)}" alt="${escapeHtml(c.name)}"><div>${escapeHtml(c.name)}</div>`;
+    div.onclick = () => {
+      activeChar = c.id;
+      post({ type: 'set', key: 'character', value: c.id });
+      syncHeroCard();
+      renderGrid();
+      renderOnboardingChars();
+    };
+    row.appendChild(div);
+  }
+  const curLang = getLanguage();
+  document.getElementById('obLangTr')?.classList.toggle('active', curLang === 'tr');
+  document.getElementById('obLangEn')?.classList.toggle('active', curLang === 'en');
+}
+document.getElementById('obLangTr').onclick = async () => {
+  await setLanguage('tr');
+  post({ type: 'set', key: 'language', value: 'tr' });
+  refreshAllLocalizedViews();
+  renderOnboardingChars();
+};
+document.getElementById('obLangEn').onclick = async () => {
+  await setLanguage('en');
+  post({ type: 'set', key: 'language', value: 'en' });
+  refreshAllLocalizedViews();
+  renderOnboardingChars();
+};
+function finishOnboarding(applyOpts) {
+  if (applyOpts) {
+    const w = document.getElementById('obOptWeather')?.checked;
+    const s = document.getElementById('obOptStartup')?.checked;
+    const h = document.getElementById('obOptHotkeys')?.checked;
+    post({ type: 'set', key: 'weatherMode', value: w ? 0 : 1 });
+    post({ type: 'set', key: 'timeLighting', value: !!w });
+    post({ type: 'set', key: 'autoLaunch', value: !!s });
+    post({ type: 'set', key: 'globalHotkeys', value: !!h });
+  }
+  document.getElementById('onboardOverlay').classList.remove('open');
+  post({ type: 'completeOnboarding' });
+}
+document.getElementById('obStartBtn').onclick = () => finishOnboarding(true);
+document.getElementById('obSkipBtn').onclick  = () => finishOnboarding(false);
 
 function renderGrid() {
   const grid = document.getElementById('charGrid');
@@ -1726,6 +1908,14 @@ if (window.chrome?.webview) {
       }
       return;
     }
+    if (m.type === 'backupDone') {
+      if (m.ok) {
+        showToast(m.action === 'export' ? t('sys.backupOkExport') : t('sys.backupOkImport'), 'save');
+      } else {
+        showToast(t('sys.backupFail'), 'impact');
+      }
+      return;
+    }
     if (m.type === 'assetImported') {
       if (m.kind === 'foodModel') {
         pendingFoodModelUrl = m.url;
@@ -1782,13 +1972,18 @@ if (window.chrome?.webview) {
         if (lbl) lbl.textContent = m[k] + (k === 'speed' || k.startsWith('pomodoro') ? '' : '%');
       }
     }
-    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting']) {
+    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep']) {
       const el = document.getElementById('tg-' + k);
       if (el && typeof m[k] === 'boolean') el.checked = m[k];
     }
     cachedQuests = m.quests || [];
     cachedAchievements = m.achievements || [];
     refreshAllLocalizedViews();
+    if (m.firstRunDone === false && !onboardingShown) {
+      onboardingShown = true;
+      renderOnboardingChars();
+      document.getElementById('onboardOverlay').classList.add('open');
+    }
   });
   post({ type: 'uiReady' });
 }

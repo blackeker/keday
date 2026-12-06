@@ -1,5 +1,5 @@
 // ============================================================================
-// Keday Cozy 3D Contextual Props Engine
+// SoraMate Cozy 3D Contextual Props Engine
 // - STATE_CODING ('coding'): 3D Mini RGB Desk + Glowing Anime Laptop + Typing IK!
 // - STATE_SLEEPING / TIRED ('sleep' / 'tired'): 3D Fluffy Pastel Cushion Bed!
 // - STATE_DANCING ('dancing'): 3D Glowing Neon Cat-Ear Headphones on Head!

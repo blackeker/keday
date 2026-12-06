@@ -1,4 +1,4 @@
-// render.cpp – Real-Time 3D WebView2 Stage Sync & Window Positioning for Keday
+// render.cpp – Real-Time 3D WebView2 Stage Sync & Window Positioning for SoraMate
 #include "render.h"
 #include "neko.h"
 #include "features.h"
@@ -252,6 +252,9 @@ void UpdateNekoWindow(bool forceRedraw) {
         json += L",\"customTintHex\":\"" + JsonEscapeW(g_settings.customTintHex) + L"\"";
         json += L",\"cameraPreset\":" + std::to_wstring(g_settings.cameraPreset);
         json += L",\"bondLevel\":" + std::to_wstring(GetCharacterBondLevel(g_settings.character));
+        json += L",\"musicMode\":" + std::wstring(g_settings.musicMode ? L"true" : L"false");
+        json += L",\"audioPeak\":" + std::to_wstring(std::clamp((int)std::lround(g_audioPeak * 100.0f), 0, 100));
+        json += L",\"batterySaverActive\":" + std::wstring((g_settings.batterySaver && g_onBatteryPower) ? L"true" : L"false");
         json += L"}";
 
         if (forceRedraw || json != s_lastSentJson) {

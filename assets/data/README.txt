@@ -1,35 +1,11 @@
-KEDAY VERI DOSYALARI (JSON) DUZENLEME REHBERI
-=============================================
+SoraMate Editable JSON Data Catalogs (v4.0)
+===========================================
+- foods.json           : Foods (supports name_en, cat_en, bubble_en, modelUrl, modelScale) & eatingAnimations (supports label_en, clipUrl)
+- market.json          : Luxury store items (supports name_en, desc_en, rarity_en)
+- life_animations.json : Affection & 3D Bed Sleep scenes (supports label_en, bubble_en, clipUrl) & moodSleepBubbles_en
+- quotes_tr.json       : Turkish per-character dialogues (114 characters + bond_high)
+- quotes_en.json       : English per-character dialogues (114 characters + bond_high)
 
-Bu klasordeki JSON dosyalari sayesinde kod yazmadan yeni yemekler,
-market esyalari, sevgi animasyonlari ve uyku sahneleri ekleyebilir
-veya mevcut fiyatlari/isimleri ozellestirebilirsiniz.
-
-1) market.json
-   - "marketItems" dizisindeki esyalarin fiyatini ("price"), adini ("name"),
-     aciklamasini ("desc") veya ikonunu ("icon") degistirebilirsiniz.
-   - "slot": "aura" (val: 1..5), "gear" (val: 1..2), "bed" (val: 1)
-
-2) foods.json
-   - "foods" dizisine yeni bir yemek ekleyebilirsiniz:
-     { "idx": 24, "id": "tiramisu", "price": 45, "icon": "cake",
-       "name": "Italyan Tiramisu", "cat": "Tatli & Pasta", "hot": false,
-       "group": "fork", "meshPreset": "strawberry_cake",
-       "bubble": "Kahveli tiramisu harika! :cake:" }
-   - "group" degerleri: "bowl", "twohand", "skewer", "fork", "cone", "drink"
-   - "eatingAnimations" dizisinde yeni yeme stilleri tanimlayabilirsiniz.
-
-3) life_animations.json
-   - "affectionAnimations": "motionPreset" (0..11) secerek yeni sevgi sahneleri
-   - "bedSleepAnimations": "posePreset" (0..7) secerek yeni uyku sahneleri
-   - "moodSleepBubbles": Mutluluk durumuna gore otomatik uyku konusma balonlari
-
-4) Ozel Vektor Semboller (:ikon_adi:)
-   Konusma balonlarinda veya "icon" alaninda su ozel sembol adlarini
-   kullanabilirsiniz (emoji yerine Keday'in kendi SVG sembolleri cizilir):
-   coin, heart, heart_spark, sparkle, star, sakura, lightning, flame,
-   snowflake, crown, halo, bed, moon, zzz, sun, sunrise, gift, trophy,
-   ramen, sushi, onigiri, dango, taiyaki, takoyaki, bento, curry, cake,
-   donut, ice_cream, parfait, macaron, chocolate, pudding, pizza, burger,
-   doner, lahmacun, baklava, boba_tea, milk, matcha, watermelon, hand_pat,
-   kiss, blush, hug, cushion, paw, dress, pompom, rose, pillow, cycle, blanket
+External Assets:
+- Custom 3D food models (.glb/.gltf/.fbx) -> assets/custom_foods/  (reference as "/custom_foods/file.glb")
+- External motion clips (.fbx/.glb/.vrma) -> assets/custom_motions/ (reference as "/custom_motions/file.fbx")

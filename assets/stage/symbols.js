@@ -1,8 +1,8 @@
 // ============================================================================
-// Keday Custom Vector Symbol Library (Zero Raw Unicode Emojis!)
+// SoraMate Custom Vector Symbol Library (Zero Raw Unicode Emojis!)
 // Bespoke anime-studio dual-tone SVG icons shared by Settings UI & 3D Stage.
 // Usage:
-//   import { renderIcon, renderRichText, createParticleNode } from './symbols.js?v=37';
+//   import { renderIcon, renderRichText, createParticleNode } from './symbols.js?v=38';
 //   renderIcon('coin', { size: 16 })
 //   renderRichText('Harika bir gun! :sparkle: +5 :coin:')
 // ============================================================================
@@ -11,6 +11,27 @@ const SVG_ATTR = 'viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/
 
 export const ICONS = {
   // ── Core Brand & UI ───────────────────────────────────────────
+  soramate_logo: `<svg ${SVG_ATTR}>
+    <defs>
+      <linearGradient id="smOrb" x1="3" y1="4" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#f9a8d4"/>
+        <stop offset="52%" stop-color="#c4b5fd"/>
+        <stop offset="100%" stop-color="#7dd3fc"/>
+      </linearGradient>
+    </defs>
+    <path d="M5.6 10.2L6.6 5.2c.2-.9 1.3-1.2 2-.6l3 2.5h.8l3-2.5c.7-.6 1.8-.3 2 .6l1 5" fill="url(#smOrb)" opacity=".88" stroke="#fff" stroke-width="1"/>
+    <circle cx="12" cy="13.2" r="7.4" fill="url(#smOrb)" stroke="#fff" stroke-width="1.2"/>
+    <path d="M12 16.4l-.8-.7C9.4 14.1 8.5 13.1 8.5 11.9c0-1 .8-1.7 1.7-1.7.6 0 1.2.3 1.5.8h.6c.3-.5.9-.8 1.5-.8 1 0 1.7.7 1.7 1.7 0 1.2-.9 2.2-2.7 3.8l-.8.7z" fill="#fff" opacity=".92"/>
+    <path d="M19.8 3l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6z" fill="#e0f2fe"/>
+  </svg>`,
+
+  camera: `<svg ${SVG_ATTR}>
+    <rect x="3" y="6.8" width="18" height="13" rx="3.2" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.3"/>
+    <path d="M8.5 6.8l1.2-2.2h4.6l1.2 2.2" fill="#7dd3fc" stroke="#bae6fd" stroke-width="1.2"/>
+    <circle cx="12" cy="13.3" r="3.6" fill="#0f172a" stroke="#f9a8d4" stroke-width="1.5"/>
+    <circle cx="11" cy="12.2" r="1.1" fill="#fff" opacity=".85"/>
+  </svg>`,
+
   paw: `<svg ${SVG_ATTR}>
     <ellipse cx="6.2" cy="9.2" rx="2.1" ry="2.8" transform="rotate(-18 6.2 9.2)" fill="#fff"/>
     <ellipse cx="10.2" cy="6.6" rx="2.0" ry="2.7" transform="rotate(-6 10.2 6.6)" fill="#fff"/>

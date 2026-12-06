@@ -1,12 +1,12 @@
 // ============================================================================
-// Keday Interactive 3D Desktop Toys Engine
-// 1 = Yarn Ball (bouncing yarn sphere + batting arm IK & playful hops)
-// 2 = Laser Pointer Dot (glowing darting red dot + crouch lock-on & pounce)
+// SoraMate Interactive 3D Desktop Toys Engine
+// 1 = Yarn Ball (bouncing yarn sphere + click-to-toss impulse + batting arm IK)
+// 2 = Laser Pointer Dot (live mouse-guided glowing dot + figure-8 fallback)
 // 3 = Wind-Up Plush Mouse (scurrying 3D mouse + playful chase & poke)
 // 4 = Shimmering Ceramic Water Bowl (kneeling gentle drinking & sparkles)
 // ============================================================================
 
-import { solveArmIK } from './ik_utils.js?v=37';
+import { solveArmIK } from './ik_utils.js?v=38';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -97,14 +97,27 @@ export function createToysEngine({ THREE, scene, rootPivot, setVrmBoneLerp, spaw
   waterGroup.visible = false;
   toyRoot.add(waterGroup);
 
-  // Dynamic yarn ball bounce state
+  // Dynamic yarn ball bounce & interactive mouse laser tracking state
   let activeToy = 0;
   let toyElapsed = 0;
   let yarnPos = new THREE.Vector3(0.32, 0.11, 0.34);
   let yarnVel = new THREE.Vector3(-0.65, 1.4, 0.12);
   let sparkTimer = 0;
+  let lastMouseX = -999;
+  let lastMouseY = -999;
+  let mouseAimTimer = 0;
+  let smoothLaserX = 0;
+  let smoothLaserZ = 0.36;
 
-  function update(dt, t, { toyType = 0, isFighting = false, isDragging = false, isFalling = false, nekoState = 'idle', currentVrm = null }) {
+  function kickYarn(normX = 0) {
+    if (activeToy !== 1) return false;
+    const dirX = clamp(normX * 1.45, -1.2, 1.2) || (Math.random() > 0.5 ? 0.85 : -0.85);
+    yarnVel.set(dirX, 2.35 + Math.random() * 0.55, (Math.random() - 0.5) * 0.25);
+    if (spawnBurstParticles) spawnBurstParticles('sparkle', 4);
+    return true;
+  }
+
+  function update(dt, t, { toyType = 0, isFighting = false, isDragging = false, isFalling = false, nekoState = 'idle', currentVrm = null, cursorX = -1, cursorY = -1, winW = 400, winH = 400 }) {
     const busy = isFighting || isDragging || isFalling || nekoState === 'eating' || nekoState === 'sleep' || nekoState === 'affection';
     const want = (!busy && toyType >= 1 && toyType <= 4) ? toyType : 0;
 
@@ -169,9 +182,31 @@ export function createToysEngine({ THREE, scene, rootPivot, setVrmBoneLerp, spaw
         spawnBurstParticles('sparkle', 2);
       }
     } else if (want === 2) {
-      // Laser dot figure-8 darting on floor
-      const lx = Math.sin(t * 2.8) * 0.44 + Math.cos(t * 6.2) * 0.10;
-      const lz = 0.36 + Math.sin(t * 5.6) * 0.14;
+      // Live Mouse-Guided Laser Pointer (falls back to playful figure-8 when mouse rests!)
+      const hasMouse = (cursorX >= -140 && cursorX <= winW + 140 && cursorY >= -140 && cursorY <= winH + 140);
+      if (hasMouse && (Math.abs(cursorX - lastMouseX) > 2 || Math.abs(cursorY - lastMouseY) > 2)) {
+        lastMouseX = cursorX;
+        lastMouseY = cursorY;
+        mouseAimTimer = 2.6;
+      } else {
+        mouseAimTimer = Math.max(0, mouseAimTimer - dt);
+      }
+
+      let targetLx, targetLz;
+      if (mouseAimTimer > 0 && hasMouse) {
+        const nx = clamp((cursorX / Math.max(1, winW)) * 2 - 1, -1.1, 1.1);
+        const ny = clamp((cursorY / Math.max(1, winH)) * 2 - 1, -1.0, 1.0);
+        targetLx = clamp(nx * 0.58, -0.58, 0.58);
+        targetLz = clamp(0.36 + ny * 0.18, 0.18, 0.58);
+      } else {
+        targetLx = Math.sin(t * 2.8) * 0.44 + Math.cos(t * 6.2) * 0.10;
+        targetLz = 0.36 + Math.sin(t * 5.6) * 0.14;
+      }
+      const aimA = 1 - Math.exp(-14.0 * dt);
+      smoothLaserX = lerp(smoothLaserX, targetLx, aimA);
+      smoothLaserZ = lerp(smoothLaserZ, targetLz, aimA);
+      const lx = smoothLaserX;
+      const lz = smoothLaserZ;
       laserGroup.position.set(lx, 0.025, lz);
       const pulse = 1.0 + Math.sin(t * 18) * 0.22;
       laserHalo.scale.setScalar(pulse);
@@ -251,5 +286,5 @@ export function createToysEngine({ THREE, scene, rootPivot, setVrmBoneLerp, spaw
     return true;
   }
 
-  return { update };
+  return { update, kickYarn };
 }

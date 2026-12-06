@@ -3,19 +3,55 @@
 #include <shlobj.h>
 #include <shlwapi.h>
 
-std::wstring GetSettingsPath() {
-    wchar_t path[MAX_PATH];
-    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, path))) {
-        PathAppendW(path, L"Keday");
-        CreateDirectoryW(path, NULL);
-        PathAppendW(path, L"settings.ini");
-        return path;
+static void MigrateLegacyKedayDataIfNeeded(const std::wstring& newDir) {
+    static bool s_checked = false;
+    if (s_checked) return;
+    s_checked = true;
+
+    std::wstring newSettings = newDir + L"\\settings.ini";
+    if (GetFileAttributesW(newSettings.c_str()) != INVALID_FILE_ATTRIBUTES) {
+        return; // Already initialized under SoraMate
     }
-    return L"settings.ini";
+
+    wchar_t basePath[MAX_PATH] = {};
+    if (FAILED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, basePath))) return;
+    std::wstring oldDir = std::wstring(basePath) + L"\\Keday";
+    std::wstring oldSettings = oldDir + L"\\settings.ini";
+    if (GetFileAttributesW(oldSettings.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        return; // Fresh install — no legacy Keday data to migrate
+    }
+
+    // One-time lossless migration from legacy %APPDATA%\Keday -> %APPDATA%\SoraMate
+    CopyFileW(oldSettings.c_str(), newSettings.c_str(), TRUE);
+    std::wstring oldBonds = oldDir + L"\\bonds.ini";
+    std::wstring newBonds = newDir + L"\\bonds.ini";
+    if (GetFileAttributesW(oldBonds.c_str()) != INVALID_FILE_ATTRIBUTES) {
+        CopyFileW(oldBonds.c_str(), newBonds.c_str(), TRUE);
+    }
+    // Preserve existing user's setup without forcing first-run onboarding wizard
+    WritePrivateProfileStringW(L"Settings", L"firstRunDone", L"1", newSettings.c_str());
+}
+
+std::wstring GetAppDataDir() {
+    wchar_t path[MAX_PATH] = {};
+    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, path))) {
+        PathAppendW(path, L"SoraMate");
+        CreateDirectoryW(path, NULL);
+        std::wstring dir(path);
+        MigrateLegacyKedayDataIfNeeded(dir);
+        return dir;
+    }
+    return GetExeDir();
+}
+
+std::wstring GetSettingsPath() {
+    return GetAppDataDir() + L"\\settings.ini";
 }
 
 void LoadSettings(Settings& settings) {
     std::wstring path = GetSettingsPath();
+    bool fileExists = (GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES);
+
     settings.version = GetPrivateProfileIntW(L"Settings", L"version", 0, path.c_str());
     settings.speed = GetPrivateProfileIntW(L"Settings", L"speed", 10, path.c_str());
     settings.size = GetPrivateProfileIntW(L"Settings", L"size", 100, path.c_str());
@@ -23,8 +59,8 @@ void LoadSettings(Settings& settings) {
     settings.minimizeToTray = GetPrivateProfileIntW(L"Settings", L"minimizeToTray", 1, path.c_str()) != 0;
     settings.autoLaunch = GetPrivateProfileIntW(L"Settings", L"autoLaunch", 1, path.c_str()) != 0;
     settings.hideOnFullscreen = GetPrivateProfileIntW(L"Settings", L"hideOnFullscreen", 1, path.c_str()) != 0;
-    
-    wchar_t buf[256];
+
+    wchar_t buf[256] = {};
     GetPrivateProfileStringW(L"Settings", L"character", L"maid_neko", buf, 256, path.c_str());
     settings.character = buf;
 
@@ -32,7 +68,11 @@ void LoadSettings(Settings& settings) {
                      (settings.character.rfind(L"vrm:", 0) == 0) ||
                      (FindCharacterInfo(settings.character) != nullptr);
     if (!validChar) settings.character = L"maid_neko";
-    
+
+    GetPrivateProfileStringW(L"Settings", L"catName", L"SoraMate", buf, 256, path.c_str());
+    settings.catName = buf;
+    if (settings.catName.empty() || settings.catName == L"Keday") settings.catName = L"SoraMate";
+
     settings.showShadow = GetPrivateProfileIntW(L"Settings", L"showShadow", 0, path.c_str()) != 0;
     settings.opacity = GetPrivateProfileIntW(L"Settings", L"opacity", 100, path.c_str());
     settings.followMouse = GetPrivateProfileIntW(L"Settings", L"followMouse", 1, path.c_str()) != 0;
@@ -62,9 +102,20 @@ void LoadSettings(Settings& settings) {
     settings.pomodoroBreakMin = GetPrivateProfileIntW(L"Settings", L"pomodoroBreakMin", 5, path.c_str());
     settings.pomodoroSessions = GetPrivateProfileIntW(L"Settings", L"pomodoroSessions", 0, path.c_str());
 
-    if (settings.version < 3) {
+    // First-run wizard only shows on genuine brand-new installs (no prior settings.ini)
+    int defFirstRun = (fileExists && settings.version >= 3) ? 1 : 0;
+    settings.firstRunDone = GetPrivateProfileIntW(L"Settings", L"firstRunDone", defFirstRun, path.c_str()) != 0;
+    settings.settingsWinW = GetPrivateProfileIntW(L"Settings", L"settingsWinW", 1080, path.c_str());
+    settings.settingsWinH = GetPrivateProfileIntW(L"Settings", L"settingsWinH", 720, path.c_str());
+    settings.lastPosX = (int)GetPrivateProfileIntW(L"Settings", L"lastPosX", -99999, path.c_str());
+    settings.lastPosY = (int)GetPrivateProfileIntW(L"Settings", L"lastPosY", -99999, path.c_str());
+    settings.batterySaver = GetPrivateProfileIntW(L"Settings", L"batterySaver", 1, path.c_str()) != 0;
+    settings.autoNightSleep = GetPrivateProfileIntW(L"Settings", L"autoNightSleep", 0, path.c_str()) != 0;
+    settings.globalHotkeys = GetPrivateProfileIntW(L"Settings", L"globalHotkeys", 1, path.c_str()) != 0;
+
+    if (settings.version < 4) {
         if (settings.coins <= 0) settings.coins = 250;
-        settings.version = 3;
+        settings.version = 4;
         SaveSettings(settings);
     }
 
@@ -88,6 +139,10 @@ void LoadSettings(Settings& settings) {
     if (settings.pomodoroWorkMin < 1 || settings.pomodoroWorkMin > 120) settings.pomodoroWorkMin = 25;
     if (settings.pomodoroBreakMin < 1 || settings.pomodoroBreakMin > 60) settings.pomodoroBreakMin = 5;
     if (settings.pomodoroSessions < 0) settings.pomodoroSessions = 0;
+    if (settings.settingsWinW < 760) settings.settingsWinW = 760;
+    if (settings.settingsWinW > 2400) settings.settingsWinW = 2400;
+    if (settings.settingsWinH < 520) settings.settingsWinH = 520;
+    if (settings.settingsWinH > 1600) settings.settingsWinH = 1600;
 }
 
 void SaveSettings(const Settings& settings) {
@@ -100,6 +155,7 @@ void SaveSettings(const Settings& settings) {
     WritePrivateProfileStringW(L"Settings", L"autoLaunch", std::to_wstring(settings.autoLaunch ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"hideOnFullscreen", std::to_wstring(settings.hideOnFullscreen ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"character", settings.character.c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"catName", settings.catName.c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"showShadow", std::to_wstring(settings.showShadow ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"opacity", std::to_wstring(settings.opacity).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"followMouse", std::to_wstring(settings.followMouse ? 1 : 0).c_str(), path.c_str());
@@ -123,19 +179,29 @@ void SaveSettings(const Settings& settings) {
     WritePrivateProfileStringW(L"Settings", L"pomodoroWorkMin", std::to_wstring(settings.pomodoroWorkMin).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"pomodoroBreakMin", std::to_wstring(settings.pomodoroBreakMin).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"pomodoroSessions", std::to_wstring(settings.pomodoroSessions).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"firstRunDone", std::to_wstring(settings.firstRunDone ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"settingsWinW", std::to_wstring(settings.settingsWinW).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"settingsWinH", std::to_wstring(settings.settingsWinH).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"lastPosX", std::to_wstring(settings.lastPosX).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"lastPosY", std::to_wstring(settings.lastPosY).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"batterySaver", std::to_wstring(settings.batterySaver ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"autoNightSleep", std::to_wstring(settings.autoNightSleep ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"globalHotkeys", std::to_wstring(settings.globalHotkeys ? 1 : 0).c_str(), path.c_str());
 }
 
 void SetAutoStart(bool enable) {
     HKEY hKey;
     LONG lResult = RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_WRITE, &hKey);
     if (lResult == ERROR_SUCCESS) {
+        // Always clean up legacy Keday Run key if present
+        RegDeleteValueW(hKey, L"Keday");
         if (enable) {
-            wchar_t exePath[MAX_PATH];
+            wchar_t exePath[MAX_PATH] = {};
             GetModuleFileNameW(NULL, exePath, MAX_PATH);
             std::wstring val = L"\"" + std::wstring(exePath) + L"\"";
-            RegSetValueExW(hKey, L"Keday", 0, REG_SZ, (BYTE*)val.c_str(), (val.length() + 1) * sizeof(wchar_t));
+            RegSetValueExW(hKey, L"SoraMate", 0, REG_SZ, (const BYTE*)val.c_str(), (DWORD)((val.length() + 1) * sizeof(wchar_t)));
         } else {
-            RegDeleteValueW(hKey, L"Keday");
+            RegDeleteValueW(hKey, L"SoraMate");
         }
         RegCloseKey(hKey);
     }

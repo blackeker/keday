@@ -1,20 +1,19 @@
 // ============================================================================
-// Keday 3D Life Engine v2 — Complete Full-Body Choreography & 3D Props
-// - 12 Distinct Full-Body 3D Affection Animations + 8 Sculpted 3D Love Props
-// - 8 Living 3D Bed-Sleeping Animations + Get-In / Wake-Up-Out-Of-Bed Sequence
-//   (Zero camera zoom/size jump, persistent sleep until explicitly woken!)
-// - 6 Character-Switch Henshin Magic Circles + 5 Market Auras + Crown/Halo
+// SoraMate 3D Life Engine v4 — Full-Body Choreography, Bed Sleep & Beat Auras
+// - 12 Full-Body 3D Affection Animations + 8 Sculpted 3D Love Props + clipUrl
+// - 8 Living 3D Bed-Sleeping Animations + Get-In / Wake-Up Sequence
+// - 6 Character-Switch Henshin Magic Circles + 5 Beat-Reactive Market Auras
 // ============================================================================
 
-import { getAudioBus } from './audio_bus.js?v=37';
-import { solveArmIK } from './ik_utils.js?v=37';
+import { getAudioBus } from './audio_bus.js?v=38';
+import { solveArmIK } from './ik_utils.js?v=38';
 import {
   FOOD_PRICES,
   MARKET_ITEMS,
   AFFECTION_ANIMATIONS,
   BED_SLEEP_ANIMATIONS,
   MOOD_SLEEP_BUBBLES,
-} from './data_loader.js?v=37';
+} from './data_loader.js?v=38';
 
 export {
   FOOD_PRICES,
@@ -114,7 +113,7 @@ function buildSculptedHeart(THREE, colorHex, emissiveHex, scale = 1.0) {
   return g;
 }
 
-export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLerp, spawnBurstParticles }) {
+export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLerp, spawnBurstParticles, customClipPlayer = null }) {
   const audio = new LifeAudio();
 
   const BASE_CAM_Y = 1.20;
@@ -518,30 +517,32 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
     if (spawnBurstParticles) spawnBurstParticles(pal[2], 6);
   }
 
-  function updateAurasAndGear(t, activeAura, activeGear, isBusyHidden, currentVrm) {
+  function updateAurasAndGear(t, activeAura, activeGear, isBusyHidden, currentVrm, beatBoost = 0) {
     if (isBusyHidden || activeAura <= 0) {
       auraGroup.visible = false;
     } else {
       auraGroup.visible = true;
       auraGroup.position.set(rootPivot.position.x, 0, rootPivot.position.z);
       const auraCols = LIFE_AURA_COLORS[activeAura] || LIFE_AURA_DEFAULT;
+      const pulseScale = 1.0 + beatBoost * 0.65;
+      const radiusBoost = 1.0 + beatBoost * 0.24;
 
       for (let i = 0; i < auraOrbs.length; i++) {
         const o = auraOrbs[i];
         o.m.material.color.setHex(i % 2 === 0 ? auraCols[0] : auraCols[1]);
-        const a = o.phase + t * (activeAura === 2 ? 4.8 : 1.9);
+        const a = o.phase + t * ((activeAura === 2 ? 4.8 : 1.9) + beatBoost * 2.2);
         let y = 0.6;
         if (activeAura === 1 || activeAura === 4) {
           y = 1.55 - ((t * 0.55 + o.yPhase) % 1.50);
-          o.m.scale.set(1.2, 0.45, 0.9);
+          o.m.scale.set(1.2 * pulseScale, 0.45 * pulseScale, 0.9 * pulseScale);
         } else if (activeAura === 3) {
           y = 0.08 + ((t * 0.95 + o.yPhase) % 1.45);
-          o.m.scale.set(0.8, 1.5, 0.8);
+          o.m.scale.set(0.8 * pulseScale, 1.5 * pulseScale, 0.8 * pulseScale);
         } else {
           y = 0.35 + ((i / auraOrbs.length) * 1.1) + Math.sin(t * 3.5 + i) * 0.08;
-          o.m.scale.setScalar(activeAura === 2 ? (0.6 + Math.random() * 0.8) : 1.0);
+          o.m.scale.setScalar((activeAura === 2 ? (0.6 + Math.random() * 0.8) : 1.0) * pulseScale);
         }
-        o.m.position.set(Math.cos(a) * o.r, y, Math.sin(a) * o.r);
+        o.m.position.set(Math.cos(a) * o.r * radiusBoost, y, Math.sin(a) * o.r * radiusBoost);
         o.m.rotation.set(t * 3, a, t * 2);
       }
     }
@@ -576,6 +577,8 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
       unlockedMask = 0,
       isFighting = false,
       isFalling = false,
+      audioPeak = 0,
+      musicMode = false,
       currentVrm,
     } = opts;
 
@@ -1085,7 +1088,11 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
         spawnBurstParticles('heart', 2);
       }
 
-      if (aAnim.id === 'headpat_melt') {
+      // Support external Mixamo/Unity/VRMA clipUrl when defined in life_animations.json!
+      const playingAffClip = !!(customClipPlayer && aAnim.clipUrl && customClipPlayer.update(dt, aAnim.clipUrl, currentVrm, true));
+      if (playingAffClip) {
+        // External motion clip drives body bones; keep expressions & hearts active!
+      } else if (aAnim.id === 'headpat_melt') {
         // #01 Headpat Melt: Knees softly bent, hands clasped behind back, leaning head into 3D patting hand!
         patHandGroup.visible = true;
         const pat = Math.sin(tau * 8.2) * 0.026;
@@ -1365,8 +1372,9 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
       }
     }
 
-    // 4. Equipped Market 3D Auras & Crown/Halo
-    updateAurasAndGear(t, activeAura, activeGear, isFighting || wantBed, currentVrm);
+    // 4. Equipped Market 3D Auras (Beat-Reactive when Music Mode active!) & Crown/Halo
+    const beatBoost = musicMode ? clamp(audioPeak, 0, 1) : 0;
+    updateAurasAndGear(t, activeAura, activeGear, isFighting || wantBed, currentVrm, beatBoost);
   }
 
   return {

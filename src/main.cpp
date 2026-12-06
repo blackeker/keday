@@ -1,9 +1,9 @@
-// main.cpp – Ultra-Light Native Win32 Entry Point for Keday (60 FPS Low-RAM Engine)
+// main.cpp – Ultra-Light Native Win32 Entry Point for SoraMate (60 FPS 3D Companion Engine)
 #ifndef WINVER
-#define WINVER 0x0600
+#define WINVER 0x0601
 #endif
 #ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0600
+#define _WIN32_WINNT 0x0601
 #endif
 
 #include <windows.h>
@@ -44,10 +44,12 @@ static LRESULT CALLBACK InputDlgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM 
         SetFocus(hEdit);
         SendMessageW(hEdit, EM_SETSEL, 0, -1);
 
-        CreateWindowExW(0, L"BUTTON", L"Tamam",
+        std::wstring okTxt = Tr(L"dlg.ok", L"Tamam");
+        std::wstring cancelTxt = Tr(L"dlg.cancel", L"\u0130ptal");
+        CreateWindowExW(0, L"BUTTON", okTxt.c_str(),
             WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
             60, 60, 90, 30, hWnd, (HMENU)IDOK, NULL, NULL);
-        CreateWindowExW(0, L"BUTTON", L"\u0130ptal",
+        CreateWindowExW(0, L"BUTTON", cancelTxt.c_str(),
             WS_CHILD | WS_VISIBLE,
             160, 60, 90, 30, hWnd, (HMENU)IDCANCEL, NULL, NULL);
 
@@ -85,8 +87,9 @@ static void ShowRenameDialog(HINSTANCE hInst) {
     WNDCLASSW wc = {};
     wc.lpfnWndProc   = InputDlgProc;
     wc.hInstance     = hInst;
-    wc.lpszClassName = L"KedayInputClass";
+    wc.lpszClassName = L"SoraMateInputClass";
     wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
+    wc.hIcon         = LoadIconW(hInst, MAKEINTRESOURCEW(IDI_APP_ICON));
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     RegisterClassW(&wc);
 
@@ -95,8 +98,9 @@ static void ShowRenameDialog(HINSTANCE hInst) {
     int w = 300, h = 130;
 
     g_inputOk = false;
-    g_hInputDlg = CreateWindowExW(WS_EX_TOPMOST, L"KedayInputClass",
-        L"Karakter \u0130smi De\u011fi\u015ftir",
+    std::wstring dlgTitle = Tr(L"dlg.renameTitle", L"Karakter \u0130smi De\u011fi\u015ftir");
+    g_hInputDlg = CreateWindowExW(WS_EX_TOPMOST, L"SoraMateInputClass",
+        dlgTitle.c_str(),
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
         (sw - w) / 2, (sh - h) / 2, w, h,
         NULL, NULL, hInst, NULL);
@@ -104,7 +108,7 @@ static void ShowRenameDialog(HINSTANCE hInst) {
     UpdateWindow(g_hInputDlg);
 
     MSG msg;
-    BOOL gm;
+    BOOL gm = 0;
     while (g_hInputDlg && (gm = GetMessageW(&msg, NULL, 0, 0)) > 0) {
         if (!IsDialogMessageW(g_hInputDlg, &msg)) {
             TranslateMessage(&msg);
@@ -117,6 +121,50 @@ static void ShowRenameDialog(HINSTANCE hInst) {
 
     if (g_inputOk && wcslen(g_inputBuffer) > 0) {
         g_catName = g_inputBuffer;
+        g_settings.catName = g_catName;
+        SaveSettings(g_settings);
+        NotifySettingsWindowRefresh();
+    }
+}
+
+static void ClampCompanionToVisibleMonitor(bool recenter) {
+    int sz = BASE_CAT_SIZE * g_settings.size / 100;
+    RECT wa = {};
+    if (recenter) {
+        POINT primary = { 0, 0 };
+        HMONITOR hMon = MonitorFromPoint(primary, MONITOR_DEFAULTTOPRIMARY);
+        MONITORINFO mi = {};
+        mi.cbSize = sizeof(MONITORINFO);
+        if (GetMonitorInfoW(hMon, &mi)) wa = mi.rcWork;
+        else wa = { 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
+        g_nekoX = (double)(wa.left + (wa.right - wa.left - sz) / 2);
+        g_nekoY = (double)(wa.bottom - sz - 8);
+    } else {
+        GetNekoMonitorBounds((int)(g_nekoX + sz * 0.5), (int)(g_nekoY + sz * 0.5), wa);
+        double minX = (double)wa.left;
+        double maxX = (std::max)(minX, (double)(wa.right - sz));
+        double minY = (double)wa.top;
+        double maxY = (std::max)(minY, (double)(wa.bottom - sz));
+        g_nekoX = std::clamp(g_nekoX, minX, maxX);
+        g_nekoY = std::clamp(g_nekoY, minY, maxY);
+    }
+}
+
+static void PersistCompanionPosition() {
+    g_settings.lastPosX = (int)std::lround(g_nekoX);
+    g_settings.lastPosY = (int)std::lround(g_nekoY);
+    SaveSettings(g_settings);
+}
+
+void SyncGlobalHotkeys(HWND hWnd) {
+    if (!hWnd) return;
+    UnregisterHotKey(hWnd, HOTKEY_TOGGLE_VIS);
+    UnregisterHotKey(hWnd, HOTKEY_TOGGLE_POMO);
+    UnregisterHotKey(hWnd, HOTKEY_TOGGLE_CLICK);
+    if (g_settings.globalHotkeys) {
+        RegisterHotKey(hWnd, HOTKEY_TOGGLE_VIS,   MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'H');
+        RegisterHotKey(hWnd, HOTKEY_TOGGLE_POMO,  MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'P');
+        RegisterHotKey(hWnd, HOTKEY_TOGGLE_CLICK, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'T');
     }
 }
 
@@ -201,6 +249,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                     g_velocityY = 40.0;
                 }
             }
+            PersistCompanionPosition();
         }
         break;
     }
@@ -210,8 +259,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         TrayShowCatMenu(hWnd);
         break;
 
-    // ── 60 FPS Timer tick ─────────────────────────────────────
+    // ── 60 FPS Timer tick & First-run Onboarding Timer ───────
     case WM_TIMER: {
+        if (wParam == 77) {
+            KillTimer(hWnd, 77);
+            if (!g_settings.firstRunDone) {
+                PostMessageW(hWnd, WM_COMMAND, IDM_SETTINGS, 0);
+            }
+            break;
+        }
         if (g_isDragging) {
             if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
                 POINT cur; GetCursorPos(&cur);
@@ -235,6 +291,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 } else if (g_currentState == STATE_ALERT) {
                     g_currentState = STATE_IDLE;
                 }
+                PersistCompanionPosition();
             }
         }
         // Active 3D Toy expiration & Pomodoro 1-second studio timer
@@ -293,6 +350,34 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
     case WM_DRAWITEM:
         if (TrayHandleDrawItem(reinterpret_cast<const DRAWITEMSTRUCT*>(lParam))) return TRUE;
+        break;
+
+    case WM_HOTKEY:
+        if (wParam == HOTKEY_TOGGLE_VIS) {
+            PostMessageW(hWnd, WM_COMMAND, IDM_TOGGLE_VISIBLE, 0);
+        } else if (wParam == HOTKEY_TOGGLE_POMO) {
+            PostMessageW(hWnd, WM_COMMAND, IDM_POMO_TOGGLE, 0);
+        } else if (wParam == HOTKEY_TOGGLE_CLICK) {
+            g_settings.clickThrough = !g_settings.clickThrough;
+            SaveSettings(g_settings);
+            SetCustomBubble(g_settings.clickThrough
+                ? Tr(L"bubble.clickThroughOn",  L"T\u0131klama ge\u00e7irgenli\u011fi A\u00c7IK (CTRL ile tutabilirsin) :ghost:")
+                : Tr(L"bubble.clickThroughOff", L"T\u0131klama ge\u00e7irgenli\u011fi KAPALI :sparkle:"), 32);
+            NotifySettingsWindowRefresh();
+            UpdateNekoWindow(true);
+        }
+        break;
+
+    case WM_DISPLAYCHANGE:
+        ClampCompanionToVisibleMonitor(false);
+        UpdateNekoWindow(true);
+        break;
+
+    case WM_ENDSESSION:
+        if (wParam) {
+            PersistCompanionPosition();
+            FlushPersistence();
+        }
         break;
 
     // ── Tray icon messages ────────────────────────────────────
@@ -369,6 +454,27 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             SaveSettings(g_settings);
             NotifySettingsWindowRefresh();
             UpdateNekoWindow(true);
+            break;
+
+        case IDM_CENTER_STAGE:
+            g_isDragging = false;
+            g_isFalling = false;
+            g_isWanderActive = false;
+            g_velocityX = 0.0;
+            g_velocityY = 0.0;
+            ClampCompanionToVisibleMonitor(true);
+            g_bounceEnergy = 0.8;
+            if (!g_bVisible) {
+                g_bVisible = true;
+                ShowWindow(hWnd, SW_SHOWNOACTIVATE);
+            }
+            StagePostBurst(L"sparkle", 6);
+            PersistCompanionPosition();
+            UpdateNekoWindow(true);
+            break;
+
+        case IDM_PHOTO_SNAP:
+            StagePostCommand(L"capturePhoto");
             break;
 
         case IDM_TOGGLE_VISIBLE:
@@ -717,10 +823,18 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         DwmExtendFrameIntoClientArea(hWnd, &m);
         TrayCreate(hWnd, g_hInstance);
         StageInit(hWnd);
+        SyncGlobalHotkeys(hWnd);
+        if (!g_settings.firstRunDone) {
+            SetTimer(hWnd, 77, 1300, NULL);
+        }
         break;
     }
 
     case WM_DESTROY:
+        PersistCompanionPosition();
+        UnregisterHotKey(hWnd, HOTKEY_TOGGLE_VIS);
+        UnregisterHotKey(hWnd, HOTKEY_TOGGLE_POMO);
+        UnregisterHotKey(hWnd, HOTKEY_TOGGLE_CLICK);
         ShutdownVideoTracker();
         StageShutdown();
         CloseSettingsWindow();
@@ -728,7 +842,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         CleanupFeatures();
         ShutdownAudio();
         FreeRenderCache();
-        FreeCharacterSprite();
         PostQuitMessage(0);
         break;
 
@@ -749,7 +862,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int) {
 
     HRESULT hrCo = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
 
-    HANDLE hMutex = CreateMutexW(NULL, TRUE, L"KedaySingleInstanceMutex");
+    HANDLE hMutex = CreateMutexW(NULL, TRUE, L"SoraMateSingleInstanceMutex");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         if (hMutex) CloseHandle(hMutex);
         if (SUCCEEDED(hrCo)) CoUninitialize();
@@ -758,9 +871,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int) {
     }
 
     LoadSettings(g_settings);
+    g_catName = g_settings.catName;
     LoadLanguagePack(g_settings.language);
     g_pomodoroRemainSec = (std::max)(1, g_settings.pomodoroWorkMin) * 60;
     InitFeatures();
+
+    if (g_settings.lastPosX != -99999 && g_settings.lastPosY != -99999) {
+        g_nekoX = (double)g_settings.lastPosX;
+        g_nekoY = (double)g_settings.lastPosY;
+        ClampCompanionToVisibleMonitor(false);
+    } else {
+        ClampCompanionToVisibleMonitor(true);
+    }
 
     GdiplusStartupInput gsi;
     ULONG_PTR           gdiplusToken;
@@ -770,8 +892,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int) {
     wc.style         = CS_DBLCLKS;
     wc.lpfnWndProc   = WndProc;
     wc.hInstance     = hInstance;
-    wc.lpszClassName = L"KedayMainWindowClass";
+    wc.lpszClassName = L"SoraMateMainWindowClass";
     wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
+    wc.hIcon         = LoadIconW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON));
     RegisterClassW(&wc);
 
     DWORD exStyle = WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT;
@@ -779,7 +902,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int) {
     int winW = sz + 180;
     int winH = sz + 140;
 
-    g_hMainWnd = CreateWindowExW(exStyle, L"KedayMainWindowClass", L"Keday",
+    g_hMainWnd = CreateWindowExW(exStyle, L"SoraMateMainWindowClass", L"SoraMate",
                                  WS_POPUP,
                                  (int)g_nekoX - 90, (int)g_nekoY - 110,
                                  winW, winH,
@@ -809,7 +932,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int) {
     }
 
     FreeRenderCache();
-    FreeCharacterSprite();
     CloseSettingsWindow();
     GdiplusShutdown(gdiplusToken);
     ReleaseMutex(hMutex);

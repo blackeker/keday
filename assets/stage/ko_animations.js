@@ -1,12 +1,12 @@
 // ============================================================================
-// Keday 80-Finisher Skeletal K.O. Choreography & 3D Finisher Prop Engine v2
+// SoraMate 80-Finisher Skeletal K.O. Choreography & 3D Finisher Prop Engine v2
 // - Every single K.O. (0..79) pairs 1 of 20 Distinct Full-Body Defeat Mechanics
 //   with 1 of 12 Sculpted 3D Finisher Stage Props + Per-Finisher Color Palette
 //   & Custom Trajectory/Spin/Timing = 80 Unmistakably Unique K.O. Scenes!
 // - Crisp ~1.8s choreography so K.O. scenes are fast, dramatic & never drag!
 // ============================================================================
 
-import { KO_FINISHERS } from './fight_vfx.js?v=37';
+import { KO_FINISHERS } from './fight_vfx.js?v=38';
 
 const NEUTRAL_SKELETON_BONES = [
   'hips', 'spine', 'chest', 'upperChest', 'neck', 'head',

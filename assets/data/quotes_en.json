@@ -1,5 +1,5 @@
 {
-  "_info": "Keday English Character Dialogues — Customize or add per-character speech bubbles under each character id. Use custom SVG symbol tokens like :heart:, :sparkle:, :coin:, :flame:, :sakura:.",
+  "_info": "SoraMate English Character Dialogues — Customize or add per-character speech bubbles under each character id. Use custom SVG symbol tokens like :heart:, :sparkle:, :coin:, :flame:, :sakura:.",
   "characters": {
     "rias_gremory": [
       "The Crimson Princess of House Gremory is always by your side! :flame:",
@@ -482,10 +482,10 @@
       "You are doing great—let's crush the next milestone together! :pompom:"
     ],
     "oneko": [
-      "Meow~! Keday is tapping along beside your keyboard! :paw:",
-      "Purrr... Keday wants a cozy nap right next to you~ :zzz:",
+      "Meow~! SoraMate is tapping along beside your keyboard! :paw:",
+      "Purrr... SoraMate wants a cozy nap right next to you~ :zzz:",
       "Drop a yarn ball or laser dot so we can play together! :yarn:",
-      "Keday is your most loyal desktop buddy! :heart:"
+      "SoraMate is your most loyal desktop buddy! :heart:"
     ],
     "chonky": [
       "Meow~! Boncuk Tekir is tapping along beside your keyboard! :paw:",
@@ -716,5 +716,13 @@
   "high_ram": [
     "RAM usage is getting high—maybe close a few extra tabs? :flame:",
     "Memory looks busy, a quick cleanup might help~ :sparkle:"
+  ],
+  "bond_high": [
+    "Being by your side every day makes my heart shine~ :heart_spark:",
+    "Our bond is truly special... thank you for always spending time with me! :sparkle:",
+    "No matter how busy the day gets, I'll always cheer you on! :crown:",
+    "You're my favorite human in the whole digital world~ :heart:",
+    "Whenever you open your desktop, my day gets brighter! :sun:",
+    "High Bond Level! Ready to conquer today together? :star:"
   ]
 }

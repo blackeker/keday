@@ -3,25 +3,29 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { FBXLoader } from './lib/FBXLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation';
-import { CHARACTER_SPECS } from './characters.js?v=37';
-import { createFightEngine } from './fight_engine.js?v=37';
-import { createEatingEngine, FOOD_CATALOG } from './eating_engine.js?v=37';
-import { createCozyProps } from './cozy_props.js?v=37';
-import { createLifeEngine, AFFECTION_ANIMATIONS, BED_SLEEP_ANIMATIONS, MOOD_SLEEP_BUBBLES } from './life_animations.js?v=37';
-import { createToysEngine } from './toys_engine.js?v=37';
-import { createWeatherEngine } from './weather_engine.js?v=37';
-import { reloadGameData } from './data_loader.js?v=37';
-import { setMasterVolume, disposeObject3D } from './audio_bus.js?v=37';
-import { MIXAMO_VRM_RIG_MAP as mixamoVRMRigMap, solveArmIK } from './ik_utils.js?v=37';
-import { createParticleNode, renderRichText, renderIcon } from './symbols.js?v=37';
+import { CHARACTER_SPECS } from './characters.js?v=38';
+import { createFightEngine } from './fight_engine.js?v=38';
+import { createEatingEngine, FOOD_CATALOG } from './eating_engine.js?v=38';
+import { createCozyProps } from './cozy_props.js?v=38';
+import { createLifeEngine, AFFECTION_ANIMATIONS, BED_SLEEP_ANIMATIONS, MOOD_SLEEP_BUBBLES } from './life_animations.js?v=38';
+import { createToysEngine } from './toys_engine.js?v=38';
+import { createWeatherEngine } from './weather_engine.js?v=38';
+import { reloadGameData, pickLocalized, getMoodSleepBubble } from './data_loader.js?v=38';
+import { setMasterVolume, disposeObject3D } from './audio_bus.js?v=38';
+import { MIXAMO_VRM_RIG_MAP as mixamoVRMRigMap, solveArmIK } from './ik_utils.js?v=38';
+import { createParticleNode, renderRichText, renderIcon } from './symbols.js?v=38';
+import { setLanguage, t } from './i18n.js?v=38';
+import { createCustomClipPlayer } from './custom_clip_player.js?v=38';
 
 // ── DOM & WebGL2 Setup ──────────────────────────────────────────
-const canvas     = document.getElementById('glCanvas');
-const bubbleEl   = document.getElementById('bubble');
-const partsEl    = document.getElementById('particles');
-const propEl     = document.getElementById('propBadge');
-const pomoPillEl = document.getElementById('pomoPill');
-const fightHudEl = document.getElementById('fightHud');
+const canvas      = document.getElementById('glCanvas');
+const bubbleEl    = document.getElementById('bubble');
+const partsEl     = document.getElementById('particles');
+const propEl      = document.getElementById('propBadge');
+const pomoPillEl  = document.getElementById('pomoPill');
+const wakePillEl  = document.getElementById('wakePill');
+const fightHudEl  = document.getElementById('fightHud');
+const fightHintEl = document.getElementById('fightHint');
 const p1NameEl   = document.getElementById('p1Name');
 const p2NameEl   = document.getElementById('p2Name');
 const p1HpEl     = document.getElementById('p1Hp');
@@ -38,11 +42,26 @@ const renderer = new THREE.WebGLRenderer({
   alpha: true,
   antialias: true,
   powerPreference: 'high-performance',
+  preserveDrawingBuffer: false,
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.setClearColor(0x000000, 0);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+let webglContextLost = false;
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  webglContextLost = true;
+  logStage('WebGL context lost — waiting for restore', true);
+}, false);
+canvas.addEventListener('webglcontextrestored', () => {
+  webglContextLost = false;
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.setClearColor(0x000000, 0);
+  if (typeof applyVisualTheme === 'function') applyVisualTheme();
+  logStage('WebGL context restored cleanly');
+}, false);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(26, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 30);
@@ -699,6 +718,9 @@ const state = {
   customTintHex: '',
   cameraPreset: 0,
   bondLevel: 1,
+  musicMode: false,
+  audioPeak: 0,
+  batterySaverActive: false,
 };
 let lastAppliedOpacity = -1;
 let lastAppliedDarkMode = null;
@@ -762,7 +784,7 @@ function disposeOpponentModel() {
 
 function logStage(msg, isError = false) {
   if (isError) {
-    console.error('[Keday3D]', msg);
+    console.error('[SoraMate3D]', msg);
     if (window.chrome?.webview) {
       window.chrome.webview.postMessage({ type: 'log', msg: String(msg) });
     }
@@ -1654,11 +1676,18 @@ function checkCursorHit() {
   const charH    = Math.max(48, Math.abs(syBot - syTop));
   const halfW    = state.nekoState === 'sleep' ? charH * 0.78 : charH * 0.28;
 
-  const over = (
+  let over = (
     Math.abs(state.cursorX - sxCenter) <= halfW &&
     state.cursorY >= Math.min(syTop, syBot) - 8 &&
     state.cursorY <= Math.max(syTop, syBot) + 8
   );
+  if (!over && wakePillEl && wakePillEl.classList.contains('active')) {
+    const r = wakePillEl.getBoundingClientRect();
+    if (state.cursorX >= r.left - 6 && state.cursorX <= r.right + 6 &&
+        state.cursorY >= r.top - 6 && state.cursorY <= r.bottom + 6) {
+      over = true;
+    }
+  }
   setHover(over);
 }
 
@@ -1719,21 +1748,23 @@ function updateHudParticles(dt) {
 
 function syncHud() {
   bubbleEl.classList.toggle('dark', !!state.isDarkMode);
+  const lang = state.language || 'tr';
+  const eatItem = FOOD_CATALOG[((state.foodIdx % FOOD_CATALOG.length) + FOOD_CATALOG.length) % FOOD_CATALOG.length];
   const eatBubble = (!fightEngine.active && state.nekoState === 'eating')
-    ? (FOOD_CATALOG[((state.foodIdx % FOOD_CATALOG.length) + FOOD_CATALOG.length) % FOOD_CATALOG.length]?.bubble || '')
+    ? pickLocalized(eatItem, 'bubble', lang)
     : '';
+  const affItem = AFFECTION_ANIMATIONS[((state.affectionIdx % AFFECTION_ANIMATIONS.length) + AFFECTION_ANIMATIONS.length) % AFFECTION_ANIMATIONS.length];
   const affBubble = (!fightEngine.active && state.nekoState === 'affection')
-    ? (AFFECTION_ANIMATIONS[((state.affectionIdx % AFFECTION_ANIMATIONS.length) + AFFECTION_ANIMATIONS.length) % AFFECTION_ANIMATIONS.length]?.bubble || '')
+    ? pickLocalized(affItem, 'bubble', lang)
     : '';
+  const slpItem = BED_SLEEP_ANIMATIONS[((state.sleepIdx % BED_SLEEP_ANIMATIONS.length) + BED_SLEEP_ANIMATIONS.length) % BED_SLEEP_ANIMATIONS.length];
   const slpBubble = (!fightEngine.active && state.nekoState === 'sleep')
     ? (state.sleepIdx < 0
-        ? (state.happiness >= 85 ? (MOOD_SLEEP_BUBBLES.happy || '')
-          : (state.happiness < 55 ? (MOOD_SLEEP_BUBBLES.tired || '')
-          : (MOOD_SLEEP_BUBBLES.normal || '')))
-        : (BED_SLEEP_ANIMATIONS[((state.sleepIdx % BED_SLEEP_ANIMATIONS.length) + BED_SLEEP_ANIMATIONS.length) % BED_SLEEP_ANIMATIONS.length]?.bubble || ''))
+        ? getMoodSleepBubble(state.happiness >= 85 ? 'happy' : (state.happiness < 55 ? 'tired' : 'normal'), lang)
+        : pickLocalized(slpItem, 'bubble', lang))
     : '';
   const autoBubble = eatBubble || affBubble || slpBubble;
-  const sig = `${state.nekoState}:${state.foodIdx}:${state.affectionIdx}:${state.sleepIdx}:${state.bubbleText}`;
+  const sig = `${state.nekoState}:${state.foodIdx}:${state.affectionIdx}:${state.sleepIdx}:${lang}:${state.bubbleText}`;
   if (sig !== lastBubbleSig) {
     lastBubbleSig = sig;
     if (autoBubble || state.bubbleText) {
@@ -1751,6 +1782,10 @@ function syncHud() {
     bubbleEl.classList.remove('visible');
   }
 
+  if (fightHintEl) {
+    fightHintEl.innerHTML = `${renderIcon('gamepad', { size: 12 })}<span style="margin-left:4px">${t('stage.fightHint', 'Klavye: [J] Yumruk • [K] Tekme • [L] Parry • [U] Ulti')}</span>`;
+  }
+
   if (state.prop !== lastAppliedProp) {
     lastAppliedProp = state.prop;
     if (state.prop) {
@@ -1765,13 +1800,24 @@ function syncHud() {
     if (state.pomodoroMode > 0) {
       const mm = String(Math.floor(Math.max(0, state.pomodoroRemainSec) / 60)).padStart(2, '0');
       const ss = String(Math.max(0, state.pomodoroRemainSec) % 60).padStart(2, '0');
-      const tag = state.pomodoroMode === 2 ? 'BREAK' : 'FOCUS';
+      const tag = state.pomodoroMode === 2 ? t('stage.pomoBreak', 'MOLA') : t('stage.pomoFocus', 'ODAK');
       const pauseTag = state.pomodoroPaused ? ' ||' : '';
       pomoPillEl.innerHTML = `${renderIcon('timer', { size: 12 })}<span>${tag} ${mm}:${ss}${pauseTag}</span>`;
       pomoPillEl.classList.add('active');
       pomoPillEl.classList.toggle('break', state.pomodoroMode === 2);
     } else {
       pomoPillEl.classList.remove('active');
+    }
+  }
+
+  if (wakePillEl) {
+    const showWake = !fightEngine.active && state.nekoState === 'sleep' && !state.isBedWaking;
+    if (showWake) {
+      const wakeHtml = `${renderIcon('sun', { size: 13 })}<span>${t('stage.wakeBtn', 'Uyandır')}</span>`;
+      if (wakePillEl.innerHTML !== wakeHtml) wakePillEl.innerHTML = wakeHtml;
+      wakePillEl.classList.add('active');
+    } else {
+      wakePillEl.classList.remove('active');
     }
   }
 
@@ -1838,6 +1884,12 @@ async function setupFightOpponent(oppId) {
   }
 }
 
+const customClipPlayer = createCustomClipPlayer({
+  THREE,
+  gltfLoader,
+  fbxLoader,
+});
+
 const eatingEngine = createEatingEngine({
   THREE,
   scene,
@@ -1846,6 +1898,7 @@ const eatingEngine = createEatingEngine({
   spawnBurstParticles,
   gltfLoader,
   fbxLoader,
+  customClipPlayer,
 });
 
 const cozyProps = createCozyProps({
@@ -1862,6 +1915,7 @@ const lifeEngine = createLifeEngine({
   rootPivot,
   setVrmBoneLerp,
   spawnBurstParticles,
+  customClipPlayer,
 });
 
 const toysEngine = createToysEngine({
@@ -1927,11 +1981,17 @@ if (window.chrome?.webview) {
       state.activeGear      = (typeof msg.activeGear === 'number') ? msg.activeGear : 0;
       state.royalBedEnabled = msg.royalBedEnabled !== false;
       state.unlockedMask    = (typeof msg.unlockedMask === 'number') ? msg.unlockedMask : 0;
-      if (typeof msg.language === 'string') state.language = msg.language;
+      if (typeof msg.language === 'string' && msg.language !== state.language) {
+        state.language = msg.language;
+        setLanguage(state.language).then(() => syncHud());
+      }
       state.activeToy       = (typeof msg.activeToy === 'number') ? msg.activeToy : 0;
       state.pomodoroMode    = (typeof msg.pomodoroMode === 'number') ? msg.pomodoroMode : 0;
       state.pomodoroPaused  = !!msg.pomodoroPaused;
       if (typeof msg.pomodoroRemainSec === 'number') state.pomodoroRemainSec = msg.pomodoroRemainSec;
+      state.musicMode       = !!msg.musicMode;
+      state.audioPeak       = (typeof msg.audioPeak === 'number') ? Math.max(0, Math.min(1, msg.audioPeak / 100)) : 0;
+      state.batterySaverActive = !!msg.batterySaverActive;
       const prevWeatherMode = state.weatherMode;
       const prevTimeLight   = state.timeLighting;
       const prevTintHex     = state.customTintHex;
@@ -1997,12 +2057,36 @@ if (window.chrome?.webview) {
     } else if (msg.type === 'refreshWeather') {
       weatherEngine.refreshWeather(true);
       setTimeout(() => applyVisualTheme(), 1200);
+    } else if (msg.type === 'capturePhoto') {
+      try {
+        renderer.render(scene, camera);
+        const dataUrl = canvas.toDataURL('image/png');
+        if (window.chrome?.webview && dataUrl && dataUrl.startsWith('data:image/png')) {
+          window.chrome.webview.postMessage({ type: 'photoData', data: dataUrl });
+        }
+      } catch (e) {
+        logStage('Photo capture failed: ' + (e?.message || e), true);
+      }
     }
   });
 }
 
-// Forward pointer interactions to Win32 host
+if (wakePillEl) {
+  wakePillEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+  wakePillEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (window.chrome?.webview) {
+      window.chrome.webview.postMessage({ type: 'wakeBed' });
+    }
+  });
+}
+
+// Forward pointer interactions to Win32 host (+ interactive yarn ball toss!)
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.button === 0 && state.activeToy === 1) {
+    const nx = ((e.clientX / Math.max(1, state.winW)) * 2 - 1);
+    toysEngine.kickYarn(nx);
+  }
   if (e.button === 0 && window.chrome?.webview) {
     window.chrome.webview.postMessage({
       type: 'pointerdown',
@@ -2052,7 +2136,8 @@ let loggedRenderErr = false;
 let loggedFirstFrame = false;
 
 function getMinFrameMs() {
-  if (document.hidden) return Infinity;
+  if (document.hidden || webglContextLost) return Infinity;
+  if (state.batterySaverActive && !fightEngine.active && !state.isDragging) return 32.0; // Smart Laptop Battery Saver 30 FPS!
   const activeMotion =
     fightEngine.active ||
     state.isDragging ||
@@ -2123,6 +2208,10 @@ function renderStep(now) {
         isFalling: state.isFalling,
         nekoState: state.nekoState,
         currentVrm,
+        cursorX: state.cursorX,
+        cursorY: state.cursorY,
+        winW: state.winW,
+        winH: state.winH,
       });
       lifeEngine.update(dt, t, {
         nekoState: state.nekoState,
@@ -2137,8 +2226,19 @@ function renderStep(now) {
         isFighting: false,
         isDragging: state.isDragging,
         isFalling: state.isFalling,
+        audioPeak: state.audioPeak,
+        musicMode: state.musicMode,
         currentVrm,
       });
+
+      // Real-time WASAPI Music Beat-Reactive Bounce & Rim Glow!
+      if (state.musicMode && state.audioPeak > 0.04 && state.nekoState !== 'sleep' && !state.isDragging && !state.isFalling) {
+        const beat = Math.min(1, state.audioPeak * 1.45);
+        rootPivot.position.y = Math.abs(Math.sin(t * 9.5)) * beat * 0.055;
+        rimLight.intensity = 0.88 + beat * 1.15;
+      } else if (state.nekoState !== 'sleep' && state.nekoState !== 'affection') {
+        rootPivot.position.y = THREE.MathUtils.lerp(rootPivot.position.y, 0, 1 - Math.exp(-10 * dt));
+      }
 
       // Live Camera Framing Preset (when not in bed sleep or thumbnail mode)
       if (state.nekoState !== 'sleep' && !state.isBedWaking && urlParams.get('thumb') !== '1') {

@@ -56,8 +56,9 @@ struct Toy {
 void InitFeatures();
 void CleanupFeatures();
 void UpdateFeatures(double catX, double catY, int catSize);
-void DrawFeatures(Gdiplus::Graphics& g, int catX, int catY, int catSize);
 void FlushPersistence();
+void ReloadBondsCache();
+void ReloadQuestsFromDisk();
 void TriggerRandomEvent();
 void ProcessClipboard();
 void AddKeyPress();

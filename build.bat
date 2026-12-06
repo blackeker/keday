@@ -1,7 +1,7 @@
 @echo off
-echo ====================================
-echo   Keday - Native C++ Build Script
-echo ====================================
+echo ========================================
+echo   SoraMate v4.0 - Native C++17 Build
+echo ========================================
 echo.
 
 :: Find g++
@@ -32,7 +32,7 @@ echo [2/5] Kaynaklar derleniyor (resources.rc)...
 windres src/resources.rc build/resources.o
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] resources.rc & pause & exit /b 1 )
 
-echo [3/5] C++ dosyalari derleniyor...
+echo [3/5] C++17 dosyalari derleniyor...
 
 %GXX% -c src/app.cpp              -o build/app.o
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] app.cpp & pause & exit /b 1 )
@@ -67,8 +67,8 @@ if %ERRORLEVEL% NEQ 0 ( echo [HATA] video_tracker.cpp & pause & exit /b 1 )
 %GXX% -c src/main.cpp             -o build/main.o
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] main.cpp & pause & exit /b 1 )
 
-echo [4/5] Baglaniyor (linking)...
-%GXX% -static -o Keday.exe ^
+echo [4/5] Baglaniyor (linking SoraMate.exe)...
+%GXX% -static -o SoraMate.exe ^
     build/main.o ^
     build/app.o ^
     build/audio.o ^
@@ -85,7 +85,7 @@ echo [4/5] Baglaniyor (linking)...
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] Baglama basarisiz! & pause & exit /b 1 )
 
 echo.
-echo [5/5] Installer paketi olusturuluyor (KedaySetup.exe)...
+echo [5/5] Cift dilli installer paketi olusturuluyor (SoraMateSetup.exe)...
 
 set "MAKENSIS_CMD="
 where makensis >nul 2>&1
@@ -94,17 +94,17 @@ if exist "C:\Program Files (x86)\NSIS\makensis.exe" set "MAKENSIS_CMD=C:\Program
 if "%MAKENSIS_CMD%"=="" if exist "C:\Program Files\NSIS\makensis.exe" set "MAKENSIS_CMD=C:\Program Files\NSIS\makensis.exe"
 
 if "%MAKENSIS_CMD%"=="" (
-    echo [UYARI] makensis bulunamadi - sadece Keday.exe olusturuldu.
+    echo [UYARI] makensis bulunamadi - sadece SoraMate.exe olusturuldu.
     goto build_end
 )
 "%MAKENSIS_CMD%" setup.nsi
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] Installer basarisiz! & pause & exit /b 1 )
-echo [INFO] KedaySetup.exe basariyla olusturuldu!
+echo [INFO] SoraMateSetup.exe basariyla olusturuldu!
 
 :build_end
 echo.
-echo ===============================================
-echo   Keday basariyla derlendi!
-echo   Dosyalar: Keday.exe  ve  KedaySetup.exe
-echo ===============================================
+echo ===================================================
+echo   SoraMate v4.0 basariyla derlendi!
+echo   Dosyalar: SoraMate.exe  ve  SoraMateSetup.exe
+echo ===================================================
 echo.

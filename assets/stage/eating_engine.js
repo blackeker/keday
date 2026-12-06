@@ -1,14 +1,12 @@
 // ============================================================================
-// Keday 3D Gourmet Food & 42-Animation Eating Engine
-// - 24 Distinct 3D Sculpted Procedural Gourmet Foods (FOOD_CATALOG)
-// - 42 Distinct Multi-Phase 3D Eating Animations (EATING_ANIMATIONS)
-//   with anatomical arm/forearm/wrist solver, mouth chewing ('aa'/'oh'),
-//   steam wisps, crumbs, progressive bite-shrinking & cute Turkish bubbles!
+// SoraMate 3D Gourmet Food & 42-Animation Eating Engine
+// - 24 Distinct 3D Sculpted Procedural Gourmet Foods (FOOD_CATALOG) + External GLB/FBX
+// - 42 Multi-Phase 3D Eating Animations (EATING_ANIMATIONS) + External clipUrl Retarget
 // ============================================================================
 
-import { getAudioBus, disposeObject3D } from './audio_bus.js?v=37';
-import { solveArmIK } from './ik_utils.js?v=37';
-import { FOOD_CATALOG, EATING_ANIMATIONS } from './data_loader.js?v=37';
+import { getAudioBus, disposeObject3D } from './audio_bus.js?v=38';
+import { solveArmIK } from './ik_utils.js?v=38';
+import { FOOD_CATALOG, EATING_ANIMATIONS } from './data_loader.js?v=38';
 
 export { FOOD_CATALOG, EATING_ANIMATIONS };
 
@@ -352,7 +350,7 @@ class GourmetAudio {
 }
 
 // ── 5. Main Eating Engine Factory ───────────────────────────────────────────
-export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, spawnBurstParticles, gltfLoader = null, fbxLoader = null }) {
+export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, spawnBurstParticles, gltfLoader = null, fbxLoader = null, customClipPlayer = null }) {
   const audio = new GourmetAudio();
   const customFoodCache = new Map();
   let externalFoodSeq = 0;
@@ -590,6 +588,13 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
     const chew = isChewPhase ? Math.abs(Math.sin(eatElapsed * 13.5)) : 0;
     const sway = Math.sin(t * (isChewPhase ? 4.2 : 2.4)) * anim.sway * (isChewPhase ? 1.25 : 0.75);
 
+    // Support external Mixamo/Unity/VRMA clipUrl when defined in foods.json!
+    const playingExternalClip = !!(customClipPlayer && anim.clipUrl && customClipPlayer.update(dt, anim.clipUrl, currentVrm, true));
+    if (customClipPlayer && !playingExternalClip) {
+      customClipPlayer.stop();
+    }
+
+    if (!playingExternalClip) {
     // Naturally curl fingers around bowl, chopsticks, fork, or cup
     for (let i = 0; i < EAT_FINGERS.length; i++) {
       const s = i < 8 ? -1 : 1;
@@ -693,6 +698,7 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
       }
       solveArmIK(currentVrm, false, 0.085, lerp(-0.11, 0.075, lift), lerp(0.25, 0.20, lift), -0.38, -1.0, 0.22, blend);
     }
+    } // end procedural body choreography (skipped when external clipUrl drives body)
 
     // Flush normalized bone rotations to raw skeleton BEFORE reading world positions!
     try { currentVrm.humanoid.update(); } catch (_) {}

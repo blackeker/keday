@@ -1,5 +1,5 @@
 // ============================================================================
-// Keday Live Location Weather & Time-of-Day 3D Atmosphere Engine
+// SoraMate Live Location Weather & Time-of-Day 3D Atmosphere Engine
 // - Auto-detects user city/coordinates via keyless IP geolocation
 // - Fetches live weather via Open-Meteo (no API key needed, 30-min cache)
 // - Renders 3D Rain, Snow, Sakura Petals, Storm Lightning, Sunbeams & Starlight

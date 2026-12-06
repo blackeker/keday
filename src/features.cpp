@@ -28,7 +28,7 @@ static std::mt19937& GetFeatureRNG() {
 }
 
 // ── Global state ──────────────────────────────────────────────
-std::wstring             g_catName         = L"Keday";
+std::wstring             g_catName         = L"SoraMate";
 std::vector<Achievement> g_achievements;
 std::vector<DailyQuest>  g_quests;
 std::vector<Toy>         g_toys;
@@ -44,7 +44,9 @@ static std::vector<std::wstring> s_generalNekoQuotes;
 static std::vector<std::wstring> s_generalPetQuotes;
 static std::vector<std::wstring> s_lowBatteryQuotes;
 static std::vector<std::wstring> s_highRamQuotes;
+static std::vector<std::wstring> s_highBondQuotes;
 static std::unordered_map<std::wstring, std::vector<std::wstring>> s_charQuotes;
+static int                       s_lastAutoNightSleepDay = 0;
 static std::wstring              s_bubbleText     = L"";
 static int                       s_bubbleLife     = 0;
 static int                       s_keyPressCount  = 0;  // single source of truth
@@ -60,39 +62,23 @@ static bool                      s_hiccupsActive  = false;
 static int                       s_hiccupTicks    = 0;
 static bool                      s_sleepwalking   = false;
 
-// ── Fallback quotes ───────────────────────────────────────────
+// ── Fallback quotes (vector icon tokens only — 0 raw emojis) ──
 static const wchar_t* s_fallback[] = {
-    L"Miyav! \u00c7ok h\u0131zl\u0131 \u00e7al\u0131\u015f\u0131yorsun! \u26a1",
-    L"Bana biraz bal\u0131k verir misin? \U0001F41F",
-    L"Uykum geldi... Zzz...",
-    L"Clipboard'da ne kopyalad\u0131n \u00f6yle? \U0001F440",
-    L"Biraz dinlensen mi? \u00c7ok oturdun.",
-    L"RAM'ler leziz g\u00f6r\u00fcn\u00fcyor! \U0001F60B",
-    L"Miyav! Fareyi kovalamak \u00e7ok e\u011flenceli!",
-    L"Beni sevmeyi unutma! \u2665",
-    L"\u015eapkam yak\u0131\u015fm\u0131\u015f m\u0131?",
-    L"H\u0131\u00e7k\u0131r\u0131k tuttu! *h\u0131p* \U0001F97A",
-    L"Klavyene bak\u0131yorum... Neler yaz\u0131yorsun? \U0001F914",
-    L"Sessizlik huzur verir. \U0001F3B5 ...veya miyav?",
-    L"Bu kadar \u00e7al\u0131\u015fmak sa\u011fl\u0131kl\u0131 m\u0131? \U0001F9D0",
-    L"\u0130kindi \u00e7ay\u0131 zaman\u0131! \u2615",
-    L"Pencereye bakt\u0131m, ku\u015f g\u00f6rd\u00fcm. \U0001F426",
-    L"Sana sar\u0131lmak istiyorum. \U0001F90D",
+    L"Miyav! \u00c7ok h\u0131zl\u0131 \u00e7al\u0131\u015f\u0131yorsun! :lightning:",
+    L"Bana biraz at\u0131\u015ft\u0131rmal\u0131k verir misin? :ramen:",
+    L"Uykum geldi... Zzz... :zzz:",
+    L"Biraz dinlensen mi? \u00c7ok oturdun. :coffee:",
+    L"Beni sevmeyi unutma! :heart:",
+    L"Sana sar\u0131lmak istiyorum. :heart_spark:",
 };
 
 static const wchar_t* s_animeQuotesFallback[] = {
-    L"\u00c7ok h\u0131zl\u0131 \u00e7al\u0131\u015f\u0131yorsun, harikas\u0131n! \u2728",
-    L"Biraz dinlenip kahve i\u00e7elim mi? \u2615",
-    L"Yazd\u0131\u011f\u0131n kodlar \u00e7ok temiz g\u00f6r\u00fcn\u00fcyor!",
-    L"M\u00fczik a\u00e7\u0131p ritim tutal\u0131m m\u0131? \U0001F3B5",
-    L"G\u00f6zlerini ekrandan biraz dinlendir. \U0001F496",
-    L"Seninle \u00e7al\u0131\u015fmak g\u00fcn\u00fcm\u00fc ne\u015felendiriyor!",
-    L"B\u00fcy\u00fcl\u00fc ve harika bir g\u00fcn olsun! \U0001F31F",
-    L"Sana destek olmak i\u00e7in buraday\u0131m! \U0001F338",
-    L"Vay can\u0131na, bu proje m\u00fckemmel ilerliyor!",
-    L"Biraz esneme hareketi yapal\u0131m m\u0131? \u2728",
-    L"Harika bir odak yakalad\u0131n, tebrikler!",
-    L"Bug'lar\u0131 hemen \u00e7\u00f6zece\u011fine inan\u0131yorum! \U0001F4BB"
+    L"\u00c7ok h\u0131zl\u0131 \u00e7al\u0131\u015f\u0131yorsun, harikas\u0131n! :sparkle:",
+    L"Biraz dinlenip kahve i\u00e7elim mi? :coffee:",
+    L"M\u00fczik a\u00e7\u0131p ritim tutal\u0131m m\u0131? :music:",
+    L"G\u00f6zlerini ekrandan biraz dinlendir. :heart_spark:",
+    L"Sana destek olmak i\u00e7in buraday\u0131m! :sakura:",
+    L"Bug'lar\u0131 hemen \u00e7\u00f6zece\u011fine inan\u0131yorum! :code:"
 };
 
 static void AppendUtf8CodePoint(std::string& out, unsigned int cp) {
@@ -218,6 +204,7 @@ static bool LoadQuotesFromPath(const std::wstring& jsonPath) {
                         else if (currentTopKey == "general_pet" || currentTopKey == "quotes") s_generalPetQuotes.push_back(w);
                         else if (currentTopKey == "low_battery" || currentTopKey == "low_battery_quotes") s_lowBatteryQuotes.push_back(w);
                         else if (currentTopKey == "high_ram" || currentTopKey == "high_ram_quotes") s_highRamQuotes.push_back(w);
+                        else if (currentTopKey == "bond_high") s_highBondQuotes.push_back(w);
                     }
                 }
             }
@@ -243,6 +230,7 @@ void ReloadQuotesForLanguage(const std::wstring& langCode) {
     s_generalPetQuotes.clear();
     s_lowBatteryQuotes.clear();
     s_highRamQuotes.clear();
+    s_highBondQuotes.clear();
     s_charQuotes.clear();
 
     std::wstring safe;
@@ -271,6 +259,32 @@ void ReloadQuotesForLanguage(const std::wstring& langCode) {
         s_lowBatteryQuotes.push_back(L"Batarya \u00e7ok azald\u0131! :lightning:");
     if (s_highRamQuotes.empty())
         s_highRamQuotes.push_back(L"RAM dolmak \u00fczere! :flame:");
+    if (s_highBondQuotes.empty()) {
+        if (safe == L"en") {
+            s_highBondQuotes = {
+                L"Being by your side every day makes my heart shine~ :heart_spark:",
+                L"Our bond is truly special... thank you for always spending time with me! :sparkle:",
+                L"No matter how busy the day gets, I'll always cheer you on! :crown:"
+            };
+        } else {
+            s_highBondQuotes = {
+                L"Her g\u00fcn yan\u0131nda olmak kalbimi \u0131\u015f\u0131l \u0131\u015f\u0131l yap\u0131yor~ :heart_spark:",
+                L"Aram\u0131zdaki ba\u011f \u00e7ok \u00f6zel... benimle ilgilendi\u011fin i\u00e7in te\u015fekk\u00fcrler! :sparkle:",
+                L"G\u00fcn ne kadar yo\u011fun olursa olsun hep yan\u0131nday\u0131m! :crown:"
+            };
+        }
+    }
+}
+
+void ReloadQuestsFromDisk() {
+    std::wstring path = GetSettingsPath();
+    for (auto& q : g_quests) {
+        q.progress  = GetPrivateProfileIntW(L"DailyQuests", (q.id + L"_p").c_str(), 0, path.c_str());
+        q.completed = GetPrivateProfileIntW(L"DailyQuests", (q.id + L"_c").c_str(), 0, path.c_str()) != 0;
+    }
+    for (auto& a : g_achievements) {
+        a.unlocked = GetPrivateProfileIntW(L"Achievements", a.id.c_str(), 0, path.c_str()) != 0;
+    }
 }
 
 static void LoadQuotesJSON() {
@@ -396,13 +410,17 @@ void AddKeyPress() {
     ProgressQuest(L"keys_2000", 1);
 }
 
-// ── Break reminder ────────────────────────────────────────────
+// ── Break reminder (suppressed while Pomodoro manages breaks!) ──
 void CheckBreakReminder(HWND /*hWnd*/) {
     static ULONGLONG s_last = 0;
     if (s_last == 0) s_last = GetTickCount64();
+    if (g_pomodoroMode > 0) {
+        s_last = GetTickCount64();
+        return;
+    }
     if (GetTickCount64() - s_last > 45u * 60u * 1000u) {
         s_last = GetTickCount64();
-        s_bubbleText = L"45 dakikad\u0131r \u00e7al\u0131\u015f\u0131yorsun! Mola ver. \u2615";
+        s_bubbleText = Tr(L"bubble.breakReminder", L"45 dakikad\u0131r \u00e7al\u0131\u015f\u0131yorsun! K\u0131sa bir mola ver~ :coffee:");
         s_bubbleLife = 80;
         PlayCharacterSoundAsync(g_settings.character, g_settings.volume);
     }
@@ -413,7 +431,8 @@ void SpawnToy(ToyType type, int x, int y) {
     // Clamp to monitor work area so toy is always visible
     POINT pt = { x, y };
     HMONITOR hMon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
-    MONITORINFO mi = { sizeof(MONITORINFO) };
+    MONITORINFO mi = {};
+    mi.cbSize = sizeof(MONITORINFO);
     RECT rc = { 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
     if (GetMonitorInfoW(hMon, &mi)) rc = mi.rcWork;
     const int sz = 24;
@@ -498,29 +517,37 @@ void OnMouseClick(int /*clickX*/, int /*clickY*/) {
     if (!s_currentGift.empty()) {
         std::wstring gift = std::move(s_currentGift);
         s_currentGift.clear();
-        s_bubbleText  = isHuman
-            ? (L":gift: Sana hediyem: " + gift + L" Be\u011fendin mi? :heart:")
-            : (L":gift: Hediye: " + gift + L" Miyav! :heart:");
+        s_bubbleText = isHuman
+            ? TrFmt(L"bubble.giftHuman", L":gift: Sana hediyem: {gift} Be\u011fendin mi? :heart:", L"gift", gift)
+            : TrFmt(L"bubble.giftPet",   L":gift: Hediye: {gift} Miyav! :heart:", L"gift", gift);
         s_bubbleLife  = 28;
         StagePostBurst(L"gift", 8);
         PlayCharacterSoundAsync(g_settings.character, g_settings.volume);
         return;
     }
 
-    // Localized per-character dialogue loaded from assets/data/quotes_<lang>.json!
-    auto itChar = s_charQuotes.find(g_settings.character);
-    if (itChar != s_charQuotes.end() && !itChar->second.empty()) {
-        const auto& pool = itChar->second;
-        s_bubbleText = pool[std::uniform_int_distribution<int>(0, (int)pool.size() - 1)(GetFeatureRNG())];
+    // Bond Lv.5+ / Lv.10+ special warm dialogue chance!
+    int bondLv = GetCharacterBondLevel(g_settings.character);
+    int highBondChance = (bondLv >= 10) ? 40 : ((bondLv >= 5) ? 25 : 0);
+    if (highBondChance > 0 && !s_highBondQuotes.empty() &&
+        std::uniform_int_distribution<int>(0, 99)(GetFeatureRNG()) < highBondChance) {
+        s_bubbleText = s_highBondQuotes[std::uniform_int_distribution<int>(0, (int)s_highBondQuotes.size() - 1)(GetFeatureRNG())];
     } else {
-        const CharacterInfo* ci = FindCharacterInfo(g_settings.character);
-        const std::vector<std::wstring>* fallbackPool = &s_generalAnimeQuotes;
-        if (!isHuman && !s_generalPetQuotes.empty()) fallbackPool = &s_generalPetQuotes;
-        else if (ci && ci->species == SPECIES_NEKO_GIRL && !s_generalNekoQuotes.empty()) fallbackPool = &s_generalNekoQuotes;
-        if (fallbackPool && !fallbackPool->empty()) {
-            s_bubbleText = (*fallbackPool)[std::uniform_int_distribution<int>(0, (int)fallbackPool->size() - 1)(GetFeatureRNG())];
+        // Localized per-character dialogue loaded from assets/data/quotes_<lang>.json!
+        auto itChar = s_charQuotes.find(g_settings.character);
+        if (itChar != s_charQuotes.end() && !itChar->second.empty()) {
+            const auto& pool = itChar->second;
+            s_bubbleText = pool[std::uniform_int_distribution<int>(0, (int)pool.size() - 1)(GetFeatureRNG())];
         } else {
-            s_bubbleText = s_quotes[std::uniform_int_distribution<int>(0, (int)s_quotes.size() - 1)(GetFeatureRNG())];
+            const CharacterInfo* ci = FindCharacterInfo(g_settings.character);
+            const std::vector<std::wstring>* fallbackPool = &s_generalAnimeQuotes;
+            if (!isHuman && !s_generalPetQuotes.empty()) fallbackPool = &s_generalPetQuotes;
+            else if (ci && ci->species == SPECIES_NEKO_GIRL && !s_generalNekoQuotes.empty()) fallbackPool = &s_generalNekoQuotes;
+            if (fallbackPool && !fallbackPool->empty()) {
+                s_bubbleText = (*fallbackPool)[std::uniform_int_distribution<int>(0, (int)fallbackPool->size() - 1)(GetFeatureRNG())];
+            } else {
+                s_bubbleText = s_quotes[std::uniform_int_distribution<int>(0, (int)s_quotes.size() - 1)(GetFeatureRNG())];
+            }
         }
     }
     s_bubbleLife = 18;
@@ -604,9 +631,10 @@ void UpdateFeatures(double /*catX*/, double /*catY*/, int /*catSize*/) {
         if (g_happinessLevel >= 95) ProgressQuest(L"mood_happy");
         if (g_settings.coins >= 1000) UnlockAchievement(L"rich_waifu");
 
-        // Battery
-        SYSTEM_POWER_STATUS pwr;
+        // Battery status & automatic smart power saver detection
+        SYSTEM_POWER_STATUS pwr = {};
         if (GetSystemPowerStatus(&pwr)) {
+            g_onBatteryPower = ((pwr.ACLineStatus == 0) && (pwr.BatteryFlag != 128));
             if (pwr.BatteryLifePercent < 20 && pwr.BatteryLifePercent != 255 &&
                 !(pwr.ACLineStatus & 1) && s_bubbleLife == 0 && !s_lowBatteryQuotes.empty()) {
                 s_bubbleText = s_lowBatteryQuotes[std::uniform_int_distribution<int>(0, (int)s_lowBatteryQuotes.size() - 1)(GetFeatureRNG())];
@@ -615,163 +643,40 @@ void UpdateFeatures(double /*catX*/, double /*catY*/, int /*catSize*/) {
         }
 
         // RAM
-        MEMORYSTATUSEX mem; mem.dwLength = sizeof(mem);
+        MEMORYSTATUSEX mem = {}; mem.dwLength = sizeof(mem);
         if (GlobalMemoryStatusEx(&mem) && mem.dwMemoryLoad > 85 && s_bubbleLife == 0 && !s_highRamQuotes.empty()) {
             s_bubbleText = s_highRamQuotes[std::uniform_int_distribution<int>(0, (int)s_highRamQuotes.size() - 1)(GetFeatureRNG())];
             s_bubbleLife = 14;
         }
 
-        // Night owl quest
-        SYSTEMTIME lt; GetLocalTime(&lt);
-        if (lt.wHour >= 0 && lt.wHour < 6) ProgressQuest(L"night_owl");
+        // Night owl quest & optional Auto Night Sleep (01:00–06:00)
+        SYSTEMTIME lt = {}; GetLocalTime(&lt);
+        if (lt.wHour < 6) {
+            ProgressQuest(L"night_owl");
+            if (g_settings.autoNightSleep && lt.wHour >= 1 && g_pomodoroMode == 0 && !g_isFighting &&
+                g_currentState == STATE_IDLE && g_idleTicks > 180) {
+                int todayKey = (int)lt.wYear * 10000 + (int)lt.wMonth * 100 + (int)lt.wDay;
+                if (s_lastAutoNightSleepDay != todayKey) {
+                    s_lastAutoNightSleepDay = todayKey;
+                    if (g_hMainWnd) PostMessageW(g_hMainWnd, WM_COMMAND, IDM_SLEEP_BED, 0);
+                }
+            }
+        }
 
-        // Lively random quote/event (65% chance when no bubble active)
-        if (s_bubbleLife == 0 && std::uniform_int_distribution<int>(0, 99)(GetFeatureRNG()) < 65) {
+        // Lively random quote/event (60% chance when no bubble active, fully localized!)
+        if (s_bubbleLife == 0 && std::uniform_int_distribution<int>(0, 99)(GetFeatureRNG()) < 60) {
             if (IsHumanoidCharacter(g_settings.character)) {
-                int idx = std::uniform_int_distribution<int>(0, (int)(sizeof(s_animeQuotesFallback)/sizeof(s_animeQuotesFallback[0])) - 1)(GetFeatureRNG());
-                s_bubbleText = s_animeQuotesFallback[idx];
-                s_bubbleLife = 13;
+                auto itChar = s_charQuotes.find(g_settings.character);
+                if (itChar != s_charQuotes.end() && !itChar->second.empty()) {
+                    const auto& pool = itChar->second;
+                    s_bubbleText = pool[std::uniform_int_distribution<int>(0, (int)pool.size() - 1)(GetFeatureRNG())];
+                } else if (!s_generalAnimeQuotes.empty()) {
+                    s_bubbleText = s_generalAnimeQuotes[std::uniform_int_distribution<int>(0, (int)s_generalAnimeQuotes.size() - 1)(GetFeatureRNG())];
+                }
+                s_bubbleLife = 14;
             } else {
                 TriggerRandomEvent();
             }
-        }
-    }
-}
-
-// ── Toy drawing ───────────────────────────────────────────────
-static void DrawToyIcon(Graphics& g, ToyType type, int x, int y, int sz) {
-    Pen black(Color(255,0,0,0), 1.5f);
-
-    switch (type) {
-    case TOY_BALL_OF_YARN: {
-        SolidBrush red(Color(255,220,50,50));
-        g.FillEllipse(&red,   x, y, sz, sz);
-        g.DrawEllipse(&black, x, y, sz, sz);
-        g.DrawArc(&black, Rect(x+2,  y+2,  sz-4, sz-4), 45, 180);
-        g.DrawArc(&black, Rect(x+4,  y+4,  sz-8, sz-8), 135, 180);
-        break;
-    }
-    case TOY_LASER_DOT: {
-        SolidBrush glow(Color(120,255,100,100)), red(Color(255,255,0,0));
-        g.FillEllipse(&glow, x-4, y-4, sz+8, sz+8);
-        g.FillEllipse(&red,  x,   y,   sz,   sz);
-        break;
-    }
-    case TOY_WATER_BOWL: {
-        SolidBrush gray(Color(255,200,200,205)), blue(Color(255,80,160,240));
-        g.FillEllipse(&gray, x,   y+4, sz,   sz-4);
-        g.FillEllipse(&blue, x+2, y+6, sz-4, sz-8);
-        g.DrawEllipse(&black,x,   y+4, sz,   sz-4);
-        break;
-    }
-    case TOY_MOUSE_TOY: {
-        SolidBrush gray(Color(255,140,140,140));
-        g.FillEllipse(&gray, x+4, y+6, sz-8, sz-12);
-        g.DrawLine(&black, x+sz-4, y+10, x+sz+4, y+14); // tail
-        g.FillEllipse(&gray, x+2, y+4, 4, 4); // ear
-        g.FillEllipse(&gray, x+8, y+4, 4, 4);
-        break;
-    }
-    case TOY_FEATHER: {
-        SolidBrush purple(Color(255,180,80,220));
-        Pen stem(Color(255,120,60,30), 1.5f);
-        g.DrawLine(&stem, x+sz/2, y+sz, x+sz/2, y);
-        for (int i = 0; i < 5; ++i) {
-            g.DrawLine(&black,
-                x+sz/2, y+4+i*4,
-                x+sz/2 + (i%2==0?6:-6), y+2+i*4);
-        }
-        break;
-    }
-    case TOY_BOUNCY_BALL: {
-        SolidBrush ball(Color(255,60,200,100));
-        g.FillEllipse(&ball, x, y, sz, sz);
-        SolidBrush shine(Color(100,255,255,255));
-        g.FillEllipse(&shine, x+3, y+3, sz/3, sz/3);
-        break;
-    }
-    case TOY_CATNIP: {
-        SolidBrush green(Color(255,60,180,80));
-        g.FillEllipse(&green, x,     y+sz/3, sz,     2*sz/3);
-        g.FillEllipse(&green, x+sz/4, y,     sz/2,   sz/2);
-        break;
-    }
-    case TOY_FOOD_BOWL: {
-        SolidBrush gray(Color(255,200,200,200)), brown(Color(255,160,100,40));
-        g.FillEllipse(&gray,  x,   y+4, sz,   sz-4);
-        g.FillEllipse(&brown, x+2, y+6, sz-4, sz-8);
-        g.DrawEllipse(&black, x,   y+4, sz,   sz-4);
-        break;
-    }
-    default: {
-        SolidBrush box(Color(255,180,120,60));
-        g.FillRectangle(&box,  x, y+4, sz, sz-8);
-        g.DrawRectangle(&black,x, y+4, sz, sz-8);
-        break;
-    }
-    }
-}
-
-// ── DrawFeatures (called from render.cpp) ─────────────────────
-void DrawFeatures(Graphics& g, int catX, int catY, int catSize) {
-    // 1. Speech bubble
-    if (!s_bubbleText.empty()) {
-        Font    font(L"Segoe UI", 9, FontStyleRegular);
-        SolidBrush bg(Color(240,255,255,255)), fg(Color(255,20,20,20));
-        Pen     border(Color(255,180,180,190), 1.0f);
-
-        StringFormat fmt;
-        fmt.SetAlignment(StringAlignmentCenter);
-        fmt.SetLineAlignment(StringAlignmentCenter);
-        fmt.SetFormatFlags(StringFormatFlagsLineLimit);
-        fmt.SetTrimming(StringTrimmingWord);
-
-        RectF layout(0.f, 0.f, 220.f, 120.f);
-        RectF bbox;
-        g.MeasureString(s_bubbleText.c_str(), -1, &font, layout, &fmt, &bbox);
-
-        float bw = std::max(bbox.Width  + 24.f, 130.f);
-        float bh = std::max(bbox.Height + 16.f,  40.f);
-
-        float bx = catX + catSize / 2.0f - bw / 2.0f;
-        float by = (float)(catY - bh - 14);
-
-        // Keep bubble on screen (horizontal clamp)
-        bx = std::max(2.f, bx);
-
-        RectF br(bx, by, bw, bh);
-        g.FillRectangle(&bg, br);
-        g.DrawRectangle(&border, br);
-
-        // Tail triangle
-        PointF tail[] = {
-            PointF(catX + catSize/2.0f - 6.f, (float)(catY - 14)),
-            PointF(catX + catSize/2.0f + 6.f, (float)(catY - 14)),
-            PointF(catX + catSize/2.0f,        (float)(catY - 4))
-        };
-        g.FillPolygon(&bg, tail, 3);
-        g.DrawLine(&border, tail[0], tail[2]);
-        g.DrawLine(&border, tail[1], tail[2]);
-
-        RectF tr(bx+8.f, by+6.f, bw-16.f, bh-12.f);
-        g.DrawString(s_bubbleText.c_str(), -1, &font, tr, &fmt, &fg);
-    }
-
-    // 2. Cat name tag (subtle, small, below cat)
-    if (g_catName != L"Keday" && !g_catName.empty()) {
-        Font tagFont(L"Segoe UI", 7, FontStyleRegular);
-        SolidBrush tagFg(Color(200, 80, 80, 80));
-        g.DrawString(g_catName.c_str(), -1, &tagFont,
-                     PointF((float)(catX + catSize/2 - 20), (float)(catY + catSize + 2)),
-                     &tagFg);
-    }
-
-    // 3. Active toys (convert screen coordinates to local window DC space)
-    int winLeft = (int)g_nekoX - catX;
-    int winTop  = (int)g_nekoY - catY;
-    for (const auto& toy : g_toys) {
-        if (toy.active) {
-            DrawToyIcon(g, toy.type, toy.x - winLeft, toy.y - winTop, toy.size);
         }
     }
 }
@@ -780,7 +685,7 @@ void DrawFeatures(Graphics& g, int catX, int catY, int catSize) {
 std::wstring GetQuestsStatusString() {
     int done = 0;
     for (const auto& q : g_quests) if (q.completed) done++;
-    return TrFmt(L"tray.tooltipQuests", L"Keday \u2013 G\u00f6revler: {done}/{total} Tamamland\u0131",
+    return TrFmt(L"tray.tooltipQuests", L"SoraMate \u2013 G\u00f6revler: {done}/{total} Tamamland\u0131",
                  L"done", std::to_wstring(done), L"total", std::to_wstring(g_quests.size()));
 }
 
@@ -788,19 +693,12 @@ const std::wstring& GetCurrentBubbleText() {
     return s_bubbleText;
 }
 
-// ── Character Bond Level & XP System (%APPDATA%\Keday\bonds.ini) ──
+// ── Character Bond Level & XP System (%APPDATA%\SoraMate\bonds.ini) ──
 namespace {
 std::unordered_map<std::wstring, int> s_bondXpCache;
 
 std::wstring GetBondsPath() {
-    wchar_t path[MAX_PATH];
-    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, path))) {
-        PathAppendW(path, L"Keday");
-        CreateDirectoryW(path, NULL);
-        PathAppendW(path, L"bonds.ini");
-        return path;
-    }
-    return L"bonds.ini";
+    return GetAppDataDir() + L"\\bonds.ini";
 }
 
 std::wstring SanitizeBondKey(const std::wstring& id) {
@@ -816,6 +714,10 @@ std::wstring SanitizeBondKey(const std::wstring& id) {
     return out.empty() ? L"default" : out;
 }
 } // namespace
+
+void ReloadBondsCache() {
+    s_bondXpCache.clear();
+}
 
 int GetCharacterBondXp(const std::wstring& charId) {
     std::wstring key = SanitizeBondKey(charId);

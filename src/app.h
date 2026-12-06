@@ -1,4 +1,4 @@
-// app.h – Shared global application state for Keday (60 FPS Low-RAM Atlas Engine)
+// app.h – Shared global application state for SoraMate (60 FPS 3D Companion Engine)
 #ifndef APP_H
 #define APP_H
 
@@ -18,9 +18,6 @@
 
 // ── Constants & Menu IDs ─────────────────────────────────────
 #define BASE_CAT_SIZE         112
-#define ATLAS_CELL            144
-#define ATLAS_COLS            12
-#define ATLAS_ROWS            9
 
 #define WM_TRAY_ICON          (WM_USER + 1)
 #define IDM_SETTINGS          2001
@@ -40,6 +37,8 @@
 #define IDM_POMO_RESET        2015
 #define IDM_LANG_TR           2016
 #define IDM_LANG_EN           2017
+#define IDM_CENTER_STAGE      2018
+#define IDM_PHOTO_SNAP        2019
 #define IDM_WEATHER_BASE      2020
 #define IDM_WEATHER_COUNT     8
 #define IDM_FOOD_BASE         2100
@@ -62,6 +61,10 @@
 #define IDM_TOY_WATER         3008
 #define IDM_RENAME            3009
 #define IDM_TOY_CLEAR         3010
+
+#define HOTKEY_TOGGLE_VIS     101
+#define HOTKEY_TOGGLE_POMO    102
+#define HOTKEY_TOGGLE_CLICK   103
 
 // ── Neko States ─────────────────────────────────────────────
 enum NekoState {
@@ -92,13 +95,6 @@ enum NekoState {
     STATE_AFFECTION
 };
 
-struct AtlasQuery {
-    int  row;
-    int  startCol;
-    int  count;
-    bool mirrorX;
-};
-
 struct HeartParticle {
     double x, y;
     double vx, vy;
@@ -111,14 +107,9 @@ extern HINSTANCE    g_hInstance;
 extern HWND         g_hMainWnd;
 extern Settings     g_settings;
 extern bool         g_bVisible;
-
-// Single-Atlas Sprite Cache (~7.9 MB raw for active character ONLY!)
-extern Gdiplus::Bitmap* g_pAtlasBmp;
-extern int          g_atlasCellW;
-extern int          g_atlasCellH;
 extern std::wstring g_lastLoadedChar;
 
-// Neko position & state
+// Companion position & state
 extern double       g_nekoX;
 extern double       g_nekoY;
 extern NekoState    g_currentState;
@@ -170,6 +161,8 @@ extern int          g_activeToyTicks;
 extern int          g_pomodoroMode;      // 0=off, 1=work, 2=break
 extern bool         g_pomodoroPaused;
 extern int          g_pomodoroRemainSec;
+extern float        g_audioPeak;         // 0.0..1.0 smoothed WASAPI system audio peak
+extern bool         g_onBatteryPower;    // true when running on laptop battery
 
 void ReloadDataCatalogs();
 void LoadLanguagePack(const std::wstring& langCode);
@@ -226,12 +219,9 @@ bool IsHumanoidCharacter(const std::wstring& id);
 bool IsPureCatCharacter(const std::wstring& id);
 
 // ── Shared helper functions ───────────────────────────────────
-Gdiplus::Bitmap* LoadPngUnlocked(const std::wstring& path);
-AtlasQuery   GetAtlasAnimation(NekoState state, bool isDragging, bool isFalling, bool isFastRun = false);
-void         LoadCharacterSprite(const std::wstring& characterName);
-void         FreeCharacterSprite();
 std::wstring GetExeDir();
 std::wstring JsonEscapeW(const std::wstring& s);
 void         ApplyWindowSettings();
+void         SyncGlobalHotkeys(HWND hWnd);
 
 #endif // APP_H

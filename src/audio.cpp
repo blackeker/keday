@@ -1,4 +1,4 @@
-// audio.cpp – Thread-safe sound system implementation for Keday
+// audio.cpp – Thread-safe sound system implementation for SoraMate
 #define _USE_MATH_DEFINES
 #include "audio.h"
 #include "app.h"

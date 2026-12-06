@@ -1,4 +1,4 @@
-// settings_window.cpp – Modern WebView2 Settings Studio UI for Keday
+// settings_window.cpp – Modern WebView2 Settings Studio UI for SoraMate
 #include "settings_window.h"
 #include "app.h"
 #include "features.h"
@@ -12,6 +12,10 @@
 #include <atomic>
 #include <algorithm>
 #include <string>
+
+#ifndef WM_DPICHANGED
+#define WM_DPICHANGED 0x02E0
+#endif
 
 typedef HRESULT (STDAPICALLTYPE *PFN_CreateCoreWebView2EnvironmentWithOptions)(
     PCWSTR browserExecutableFolder,
@@ -55,13 +59,41 @@ static void RestoreBackupPreservingProgress() {
 }
 
 static void ShowWebViewInitError(HWND hOwner) {
-    MessageBoxW(
-        hOwner,
+    std::wstring msg = Tr(L"dlg.webviewErrMsg",
         L"Ayarlar aray\u00fcz\u00fc a\u00e7\u0131lamad\u0131.\n\n"
         L"WebView2Loader.dll dosyas\u0131n\u0131n uygulama klas\u00f6r\u00fcnde bulundu\u011fundan ve "
-        L"Microsoft Edge WebView2 Runtime'\u0131n kurulu oldu\u011fundan emin olun.",
-        L"Keday - Aray\u00fcz Hatas\u0131",
-        MB_OK | MB_ICONWARNING);
+        L"Microsoft Edge WebView2 Runtime'\u0131n kurulu oldu\u011fundan emin olun.");
+    std::wstring title = Tr(L"dlg.webviewErrTitle", L"SoraMate - Aray\u00fcz Hatas\u0131");
+    MessageBoxW(hOwner, msg.c_str(), title.c_str(), MB_OK | MB_ICONWARNING);
+}
+
+static std::wstring ReadTextFileW(const std::wstring& path) {
+    HANDLE hFile = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                               NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (hFile == INVALID_HANDLE_VALUE) return L"";
+    LARGE_INTEGER sz = {};
+    if (!GetFileSizeEx(hFile, &sz) || sz.QuadPart <= 0 || sz.QuadPart > 4 * 1024 * 1024) {
+        CloseHandle(hFile);
+        return L"";
+    }
+    std::string raw((size_t)sz.QuadPart, '\0');
+    DWORD rd = 0;
+    BOOL ok = ReadFile(hFile, &raw[0], (DWORD)sz.QuadPart, &rd, NULL);
+    CloseHandle(hFile);
+    if (!ok || rd == 0) return L"";
+    raw.resize(rd);
+    // Support UTF-16 LE BOM (Windows WritePrivateProfileStringW sometimes writes UTF-16) or UTF-8
+    if (raw.size() >= 2 && (unsigned char)raw[0] == 0xFF && (unsigned char)raw[1] == 0xFE) {
+        size_t wchars = (raw.size() - 2) / 2;
+        std::wstring w(wchars, L'\0');
+        memcpy(&w[0], raw.data() + 2, wchars * 2);
+        return w;
+    }
+    int wlen = MultiByteToWideChar(CP_UTF8, 0, raw.data(), (int)raw.size(), NULL, 0);
+    if (wlen <= 0) return L"";
+    std::wstring out((size_t)wlen, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, raw.data(), (int)raw.size(), &out[0], wlen);
+    return out;
 }
 
 static std::wstring ExtractStrField(const std::wstring& json, const std::wstring& key) {
@@ -161,6 +193,12 @@ static void SendInitJson() {
     j += L",\"pomodoroPaused\":" + std::wstring(g_pomodoroPaused ? L"true" : L"false");
     j += L",\"pomodoroRemainSec\":" + std::to_wstring(g_pomodoroRemainSec);
     j += L",\"activeToy\":" + std::to_wstring(g_activeToyType);
+    j += L",\"catName\":\"" + JsonEscapeW(g_pSettings->catName) + L"\"";
+    j += L",\"firstRunDone\":" + std::wstring(g_pSettings->firstRunDone ? L"true" : L"false");
+    j += L",\"batterySaver\":" + std::wstring(g_pSettings->batterySaver ? L"true" : L"false");
+    j += L",\"autoNightSleep\":" + std::wstring(g_pSettings->autoNightSleep ? L"true" : L"false");
+    j += L",\"globalHotkeys\":" + std::wstring(g_pSettings->globalHotkeys ? L"true" : L"false");
+    j += L",\"onBatteryPower\":" + std::wstring(g_onBatteryPower ? L"true" : L"false");
     int bondXp = GetCharacterBondXp(g_pSettings->character);
     int bondLv = GetCharacterBondLevel(g_pSettings->character);
     j += L",\"bondXp\":" + std::to_wstring(bondXp);
@@ -250,8 +288,104 @@ static void HandleUiMessage(const std::wstring& json) {
         else if (key == L"pomodoroBreakMin") {
             g_pSettings->pomodoroBreakMin = std::clamp(ExtractIntField(json, L"value", 5), 1, 60);
         }
+        else if (key == L"batterySaver") g_pSettings->batterySaver = ExtractIntField(json, L"value", 1) != 0;
+        else if (key == L"autoNightSleep") g_pSettings->autoNightSleep = ExtractIntField(json, L"value", 0) != 0;
+        else if (key == L"globalHotkeys") {
+            g_pSettings->globalHotkeys = ExtractIntField(json, L"value", 1) != 0;
+            if (g_hMainParent) SyncGlobalHotkeys(g_hMainParent);
+        }
+        else if (key == L"firstRunDone") g_pSettings->firstRunDone = ExtractIntField(json, L"value", 1) != 0;
+        if (key == L"language" && g_hSettingsWnd) {
+            std::wstring winTitle = Tr(L"app.windowTitle", L"SoraMate \u2014 3D Masa\u00fcst\u00fc Arkada\u015f\u0131m");
+            SetWindowTextW(g_hSettingsWnd, winTitle.c_str());
+        }
         if (key == L"character" || key == L"language") SendInitJson();
         if (g_onChanged) g_onChanged();
+        return;
+    }
+    if (type == L"completeOnboarding" && g_pSettings) {
+        g_pSettings->firstRunDone = true;
+        SaveSettings(*g_pSettings);
+        SetAutoStart(g_pSettings->autoLaunch);
+        SendInitJson();
+        if (g_onChanged) g_onChanged();
+        return;
+    }
+    if (type == L"capturePhoto" && g_hMainParent) {
+        PostMessageW(g_hMainParent, WM_COMMAND, IDM_PHOTO_SNAP, 0);
+        return;
+    }
+    if (type == L"centerStage" && g_hMainParent) {
+        PostMessageW(g_hMainParent, WM_COMMAND, IDM_CENTER_STAGE, 0);
+        return;
+    }
+    if (type == L"exportBackup" && g_pSettings) {
+        FlushPersistence();
+        SaveSettings(*g_pSettings);
+        wchar_t fileBuf[MAX_PATH] = L"SoraMate_Backup.json";
+        OPENFILENAMEW ofn = {};
+        ofn.lStructSize = sizeof(ofn);
+        ofn.hwndOwner = g_hSettingsWnd;
+        ofn.lpstrFilter = L"SoraMate Backup (*.json)\0*.json\0All Files (*.*)\0*.*\0";
+        ofn.lpstrFile = fileBuf;
+        ofn.nMaxFile = MAX_PATH;
+        ofn.lpstrDefExt = L"json";
+        ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+        std::wstring dlgT = Tr(L"dlg.exportBackupTitle", L"SoraMate Profil Yede\u011fini Kaydet");
+        ofn.lpstrTitle = dlgT.c_str();
+        bool ok = false;
+        if (GetSaveFileNameW(&ofn)) {
+            std::wstring setIni = ReadTextFileW(GetSettingsPath());
+            std::wstring bndIni = ReadTextFileW(GetAppDataDir() + L"\\bonds.ini");
+            std::wstring payload = L"{\n  \"app\": \"SoraMate\",\n  \"version\": 4,\n  \"settingsIni\": \"" +
+                JsonEscapeW(setIni) + L"\",\n  \"bondsIni\": \"" + JsonEscapeW(bndIni) + L"\"\n}\n";
+            ok = WriteUtf8FileW(fileBuf, payload);
+        }
+        if (s_pWv) {
+            std::wstring ack = L"{\"type\":\"backupDone\",\"action\":\"export\",\"ok\":" + std::wstring(ok ? L"true" : L"false") + L"}";
+            s_pWv->PostWebMessageAsJson(ack.c_str());
+        }
+        return;
+    }
+    if (type == L"importBackup" && g_pSettings) {
+        wchar_t fileBuf[MAX_PATH] = {};
+        OPENFILENAMEW ofn = {};
+        ofn.lStructSize = sizeof(ofn);
+        ofn.hwndOwner = g_hSettingsWnd;
+        ofn.lpstrFilter = L"SoraMate Backup (*.json)\0*.json\0All Files (*.*)\0*.*\0";
+        ofn.lpstrFile = fileBuf;
+        ofn.nMaxFile = MAX_PATH;
+        ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+        std::wstring dlgT = Tr(L"dlg.importBackupTitle", L"SoraMate Profil Yede\u011fini Geri Y\u00fckle");
+        ofn.lpstrTitle = dlgT.c_str();
+        bool ok = false;
+        if (GetOpenFileNameW(&ofn)) {
+            std::wstring raw = ReadTextFileW(fileBuf);
+            std::wstring setIni = ExtractStrField(raw, L"settingsIni");
+            std::wstring bndIni = ExtractStrField(raw, L"bondsIni");
+            if (!setIni.empty()) {
+                ok = WriteUtf8FileW(GetSettingsPath(), setIni);
+                if (!bndIni.empty()) {
+                    WriteUtf8FileW(GetAppDataDir() + L"\\bonds.ini", bndIni);
+                }
+                if (ok) {
+                    LoadSettings(*g_pSettings);
+                    g_catName = g_pSettings->catName;
+                    g_backupSettings = *g_pSettings;
+                    LoadLanguagePack(g_pSettings->language);
+                    ReloadQuotesForLanguage(g_pSettings->language);
+                    ReloadQuestsFromDisk();
+                    ReloadBondsCache();
+                    if (g_hMainParent) SyncGlobalHotkeys(g_hMainParent);
+                    SendInitJson();
+                    if (g_onChanged) g_onChanged();
+                }
+            }
+        }
+        if (s_pWv) {
+            std::wstring ack = L"{\"type\":\"backupDone\",\"action\":\"import\",\"ok\":" + std::wstring(ok ? L"true" : L"false") + L"}";
+            s_pWv->PostWebMessageAsJson(ack.c_str());
+        }
         return;
     }
     if (type == L"pomodoro" && g_pSettings) {
@@ -352,11 +486,12 @@ static void HandleUiMessage(const std::wstring& json) {
         OPENFILENAMEW ofn = {};
         ofn.lStructSize = sizeof(ofn);
         ofn.hwndOwner = g_hSettingsWnd;
-        ofn.lpstrFilter = L"3D Avatar Dosyalar\u0131 (*.vrm;*.glb)\0*.vrm;*.glb\0T\u00fcm Dosyalar (*.*)\0*.*\0";
+        ofn.lpstrFilter = L"3D Avatar (*.vrm;*.glb)\0*.vrm;*.glb\0All Files (*.*)\0*.*\0";
         ofn.lpstrFile = fileBuf;
         ofn.nMaxFile = MAX_PATH;
         ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
-        ofn.lpstrTitle = L"\u00d6zel 3D Model (.vrm veya .glb) Se\u00e7";
+        std::wstring vrmDlgTitle = Tr(L"dlg.importVrmTitle", L"\u00d6zel 3D Model (.vrm veya .glb) Se\u00e7");
+        ofn.lpstrTitle = vrmDlgTitle.c_str();
         if (GetOpenFileNameW(&ofn)) {
             std::wstring srcPath(fileBuf);
             std::wstring customRoot = GetExeDir() + L"\\assets\\custom";
@@ -365,9 +500,9 @@ static void HandleUiMessage(const std::wstring& json) {
             std::wstring fn = (fnPtr && wcslen(fnPtr) > 0) ? fnPtr : L"custom.vrm";
             std::wstring dstPath = customRoot + L"\\" + fn;
             if (!CopyFileW(srcPath.c_str(), dstPath.c_str(), FALSE)) {
-                MessageBoxW(g_hSettingsWnd,
-                    L"\u00d6zel 3D model dosyas\u0131 kopyalanamad\u0131. Dosya izinlerini veya disk alan\u0131n\u0131 kontrol edin.",
-                    L"Keday - \u0130\u00e7e Aktarma Hatas\u0131", MB_OK | MB_ICONERROR);
+                std::wstring errMsg = Tr(L"dlg.importErrMsg", L"\u00d6zel 3D model dosyas\u0131 kopyalanamad\u0131. Dosya izinlerini veya disk alan\u0131n\u0131 kontrol edin.");
+                std::wstring errTitle = Tr(L"dlg.importErrTitle", L"SoraMate - \u0130\u00e7e Aktarma Hatas\u0131");
+                MessageBoxW(g_hSettingsWnd, errMsg.c_str(), errTitle.c_str(), MB_OK | MB_ICONERROR);
                 return;
             }
             g_pSettings->character = L"vrm:" + fn;
@@ -480,13 +615,13 @@ public:
             ICoreWebView2_3* pWv3 = nullptr;
             if (SUCCEEDED(s_pWv->QueryInterface(IID_ICoreWebView2_3, (void**)&pWv3)) && pWv3) {
                 std::wstring assetsDir = GetExeDir() + L"\\assets";
-                pWv3->SetVirtualHostNameToFolderMapping(L"keday.local", assetsDir.c_str(), COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW);
+                pWv3->SetVirtualHostNameToFolderMapping(L"soramate.local", assetsDir.c_str(), COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW);
                 pWv3->Release();
             }
             SettingsMsgHandler* mh = new SettingsMsgHandler();
             s_pWv->add_WebMessageReceived(mh, &s_tok);
             mh->Release();
-            std::wstring url = L"https://keday.local/ui/settings.html?v=" + std::to_wstring(GetTickCount64());
+            std::wstring url = L"https://soramate.local/ui/settings.html?v=" + std::to_wstring(GetTickCount64());
             s_pWv->Navigate(url.c_str());
         }
         return S_OK;
@@ -526,15 +661,35 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
             s_pCtrl->put_Bounds(rc);
         }
         break;
+    case WM_DPICHANGED: {
+        const RECT* prcNew = reinterpret_cast<const RECT*>(lParam);
+        if (prcNew) {
+            SetWindowPos(hWnd, NULL, prcNew->left, prcNew->top,
+                         prcNew->right - prcNew->left, prcNew->bottom - prcNew->top,
+                         SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+        break;
+    }
     case WM_CLOSE:
         RestoreBackupPreservingProgress();
         DestroyWindow(hWnd);
         break;
-    case WM_DESTROY:
+    case WM_DESTROY: {
+        RECT wr = {};
+        if (g_pSettings && !IsIconic(hWnd) && !IsZoomed(hWnd) && GetWindowRect(hWnd, &wr)) {
+            int rw = wr.right - wr.left;
+            int rh = wr.bottom - wr.top;
+            if (rw >= 760 && rh >= 520) {
+                g_pSettings->settingsWinW = rw;
+                g_pSettings->settingsWinH = rh;
+                SaveSettings(*g_pSettings);
+            }
+        }
         if (s_pWv) { s_pWv->remove_WebMessageReceived(s_tok); s_pWv->Release(); s_pWv = nullptr; }
         if (s_pCtrl) { s_pCtrl->Close(); s_pCtrl->Release(); s_pCtrl = nullptr; }
         g_hSettingsWnd = NULL;
         break;
+    }
     default:
         return DefWindowProcW(hWnd, msg, wParam, lParam);
     }
@@ -559,9 +714,9 @@ void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSett
         WNDCLASSW wc = {};
         wc.lpfnWndProc = SettingsWndProc;
         wc.hInstance = hInstance;
-        wc.lpszClassName = L"KedayModernSettingsClass";
+        wc.lpszClassName = L"SoraMateModernSettingsClass";
         wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-        wc.hIcon = LoadIconW(hInstance, MAKEINTRESOURCE(IDI_APP_ICON));
+        wc.hIcon = LoadIconW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON));
         wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
         RegisterClassW(&wc);
         g_classRegistered = true;
@@ -569,10 +724,13 @@ void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSett
 
     int sw = GetSystemMetrics(SM_CXSCREEN);
     int sh = GetSystemMetrics(SM_CYSCREEN);
-    int w = (std::min)(1060, sw - 60);
-    int h = (std::min)(710, sh - 60);
+    int prefW = std::clamp(currentSettings.settingsWinW, 760, 2400);
+    int prefH = std::clamp(currentSettings.settingsWinH, 520, 1600);
+    int w = (std::min)(prefW, sw - 48);
+    int h = (std::min)(prefH, sh - 48);
+    std::wstring winTitle = Tr(L"app.windowTitle", L"SoraMate \u2014 3D Masa\u00fcst\u00fc Arkada\u015f\u0131m");
     g_hSettingsWnd = CreateWindowExW(
-        0, L"KedayModernSettingsClass", L"Keday \u2014 Masa\u00fcst\u00fc Arkada\u015f\u0131m",
+        0, L"SoraMateModernSettingsClass", winTitle.c_str(),
         WS_OVERLAPPEDWINDOW | WS_VISIBLE,
         (sw - w) / 2, (sh - h) / 2, w, h,
         NULL, NULL, hInstance, NULL);
@@ -589,11 +747,11 @@ void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSett
     }
     if (s_hLoader) {
         auto pfn = reinterpret_cast<PFN_CreateCoreWebView2EnvironmentWithOptions>(
-            GetProcAddress(s_hLoader, "CreateCoreWebView2EnvironmentWithOptions"));
+            reinterpret_cast<void*>(GetProcAddress(s_hLoader, "CreateCoreWebView2EnvironmentWithOptions")));
         if (pfn) {
             wchar_t appData[MAX_PATH] = {};
             std::wstring ud = SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, appData))
-                ? (std::wstring(appData) + L"\\Keday\\WebView2")
+                ? (std::wstring(appData) + L"\\SoraMate\\WebView2")
                 : (GetExeDir() + L"\\WebView2Data");
             SettingsEnvHandler* eh = new SettingsEnvHandler();
             HRESULT hr = pfn(nullptr, ud.c_str(), nullptr, eh);

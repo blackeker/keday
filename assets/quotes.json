@@ -1,5 +1,5 @@
 {
-  "_info": "Keday Turkce Karakter Sohbetleri — Her karakterin kendi id anahtari altinda ozel konusma balonlarini duzenleyebilir veya yenilerini ekleyebilirsiniz. Ozel SVG sembolleri icin :heart:, :sparkle:, :coin:, :flame:, :sakura: gibi kodlar kullanin.",
+  "_info": "SoraMate Turkce Karakter Sohbetleri — Her karakterin kendi id anahtari altinda ozel konusma balonlarini duzenleyebilir veya yenilerini ekleyebilirsiniz. Ozel SVG sembolleri icin :heart:, :sparkle:, :coin:, :flame:, :sakura: gibi kodlar kullanin.",
   "characters": {
     "rias_gremory": [
       "Gremory Hanesi'nin Kızıl Prensesi her zaman yanında! :flame:",
@@ -482,10 +482,10 @@
       "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
     ],
     "oneko": [
-      "Miyav~! Keday patileriyle klavyene eşlik ediyor! :paw:",
-      "Mırrr... Keday kucağında biraz kestirmek istiyor~ :zzz:",
+      "Miyav~! SoraMate patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... SoraMate kucağında biraz kestirmek istiyor~ :zzz:",
       "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
-      "Keday senin en sadık masaüstü dostun! :heart:"
+      "SoraMate senin en sadık masaüstü dostun! :heart:"
     ],
     "chonky": [
       "Miyav~! Boncuk Tekir patileriyle klavyene eşlik ediyor! :paw:",
@@ -716,5 +716,13 @@
   "high_ram": [
     "RAM dolmak üzere, kullanmadığın sekmelere bir göz atalım mı? :flame:",
     "Bellek biraz yoruldu, kısa bir temizlik iyi gelir~ :sparkle:"
+  ],
+  "bond_high": [
+    "Her gün yanında olmak kalbimi ışıl ışıl yapıyor~ :heart_spark:",
+    "Aramızdaki bağ çok özel... benimle ilgilendiğin için teşekkürler! :sparkle:",
+    "Gün ne kadar yoğun olursa olsun hep yanındayım! :crown:",
+    "Dijital dünyadaki en sevdiğim insan sensin~ :heart:",
+    "Masaüstünü her açtığında günüm aydınlanıyor! :sun:",
+    "Yüksek bağ seviyesi! Bugünü birlikte fethetmeye hazır mıyız? :star:"
   ]
 }

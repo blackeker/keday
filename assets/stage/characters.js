@@ -1366,7 +1366,7 @@ export const CHARACTER_LIST = [
   },
   {
     "id": "oneko",
-    "name": "Keday",
+    "name": "SoraMate",
     "desc": "Bembeyaz Masaüstü Kedisi",
     "cat": 3
   },

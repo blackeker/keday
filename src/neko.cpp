@@ -448,6 +448,36 @@ bool UpdateNekoLogic() {
         return true;
     }
 
+    // ── WASAPI Real-Time Music Beat Sync (15 Hz smooth) ──────
+    static ULONGLONG s_lastAudioPoll = 0;
+    static int s_musicActiveTicks = 0;
+    if (g_settings.musicMode && !g_soundPlaying.load(std::memory_order_relaxed)) {
+        if (currentTime - s_lastAudioPoll >= 65) {
+            s_lastAudioPoll = currentTime;
+            float rawPeak = GetSystemAudioPeakVolume();
+            g_audioPeak = g_audioPeak * 0.45f + rawPeak * 0.55f;
+            if (g_audioPeak > 0.045f) {
+                s_musicActiveTicks = std::min(30, s_musicActiveTicks + 2);
+                if (s_musicActiveTicks >= 6 && g_pomodoroMode != 1 &&
+                    g_currentState == STATE_IDLE && !g_isDragging && !g_isFalling && !g_isWanderActive) {
+                    g_currentState = STATE_DANCING;
+                    g_idleTicks = 0;
+                }
+            } else {
+                s_musicActiveTicks = std::max(0, s_musicActiveTicks - 1);
+                if (s_musicActiveTicks == 0 && g_currentState == STATE_DANCING) {
+                    g_currentState = STATE_IDLE;
+                }
+            }
+        }
+    } else {
+        g_audioPeak *= (float)std::exp(-8.0 * dtSec);
+        if (g_audioPeak < 0.005f) g_audioPeak = 0.0f;
+        if (g_currentState == STATE_DANCING && !g_settings.musicMode) {
+            g_currentState = STATE_IDLE;
+        }
+    }
+
     // ── Features (throttled; background clipboard polling disabled for privacy) ──
     if (logicSubTick && g_currentState != STATE_SLEEPING) {
         UpdateFeatures(g_nekoX, g_nekoY, catSize);
@@ -705,6 +735,17 @@ bool UpdateNekoLogic() {
         nekoCenterY = g_nekoY + catSize * 0.5;
     }
 
+    // Anchor companion calmly at their 3D Study Desk during Pomodoro Work Focus!
+    if (g_pomodoroMode == 1 && !g_isDragging && !g_isFalling) {
+        g_isWanderActive = false;
+        g_smoothVelX *= std::exp(-12.0 * dtSec);
+        g_smoothVelY *= std::exp(-12.0 * dtSec);
+        if (g_currentState >= STATE_N && g_currentState <= STATE_NW) {
+            g_currentState = STATE_IDLE;
+        }
+        return true;
+    }
+
     bool shouldFollow = g_settings.followMouse;
     bool mouseIsIdle = (!shouldFollow || s_mouseStillTicks > 45);
     if (mouseIsIdle) {
@@ -841,23 +882,6 @@ bool UpdateNekoLogic() {
         SpawnHearts(catSize / 2.0, 20.0, 1, L'Z');
     }
 
-    // ── Music dance mode (throttled check) ────────────────────
-    if (logicSubTick && g_settings.musicMode) {
-        float peak = GetSystemAudioPeakVolume();
-        if (peak > 0.015f) {
-            if (g_currentState != STATE_CODING && g_currentState != STATE_EATING &&
-                !(g_currentState >= STATE_N && g_currentState <= STATE_NW) &&
-                !g_isDragging && !g_isFalling) {
-                g_currentState = STATE_DANCING;
-                g_idleTicks = 0;
-            }
-        } else if (g_currentState == STATE_DANCING) {
-            g_currentState = STATE_IDLE;
-        }
-    } else if (!g_settings.musicMode && g_currentState == STATE_DANCING) {
-        g_currentState = STATE_IDLE;
-    }
-
     // ── Happiness decay ───────────────────────────────────────
     if (logicSubTick) {
         static int s_happTimer = 0;
@@ -867,10 +891,9 @@ bool UpdateNekoLogic() {
         }
     }
 
-    // ── Advance 12-frame mocap atlas animation smoothly! ──────
+    // ── Lightweight frame counter (for smooth state animation rhythm) ──
     bool isRunning = (g_currentState >= STATE_N && g_currentState <= STATE_NW);
     double smoothSpeed = std::hypot(g_smoothVelX, g_smoothVelY);
-    bool isFastRun = (smoothSpeed >= 195.0);
     double speedRatio = isRunning ? std::clamp(smoothSpeed / 260.0, 0.55, 1.85) : 1.0;
     double framePeriod = isRunning ? (0.055 / speedRatio) :
                          (g_isDragging ? 0.11 :
@@ -880,8 +903,7 @@ bool UpdateNekoLogic() {
     if (s_frameStepAccum >= framePeriod) {
         s_frameStepAccum -= framePeriod;
         if (s_frameStepAccum > framePeriod) s_frameStepAccum = 0.0;
-        AtlasQuery aq = GetAtlasAnimation(g_currentState, g_isDragging, g_isFalling, isFastRun);
-        g_currentFrameIndex = (g_currentFrameIndex + 1) % std::max(1, aq.count);
+        g_currentFrameIndex = (g_currentFrameIndex + 1) % 12;
     }
 
     return true;

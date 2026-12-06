@@ -1,5 +1,5 @@
 // ============================================================================
-// Keday Anime Combat VFX, Blood & Injury Physics, Frame-Motion & 80 K.O. Engine
+// SoraMate Anime Combat VFX, Blood & Injury Physics, Frame-Motion & 80 K.O. Engine
 // - Zero expanding circular wave rings (100% crisp anime flares, lightning, smears)
 // - 3D Directional Blood Droplets + Persistent Ground Blood Splatters + VRM Hit-Tint
 // - Progressive Fighter Wounds / Lacerations & Dripping Blood at low HP

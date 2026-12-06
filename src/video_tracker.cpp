@@ -78,8 +78,10 @@ static bool IsIgnoredShellOrCloaked(HWND hwnd, HWND mainWnd) {
     GetClassNameW(hwnd, clsBuf, 256);
     std::wstring cls(clsBuf);
     return (cls == L"Progman" || cls == L"WorkerW" || cls == L"Shell_TrayWnd" ||
-            cls == L"Shell_SecondaryTrayWnd" || cls == L"KedaySettingsWndClass" ||
-            cls == L"KedayModernSettingsClass" || cls == L"KedayMainWindowClass");
+            cls == L"Shell_SecondaryTrayWnd" || cls == L"SoraMateSettingsWndClass" ||
+            cls == L"SoraMateModernSettingsClass" || cls == L"SoraMateMainWindowClass" ||
+            cls == L"KedaySettingsWndClass" || cls == L"KedayModernSettingsClass" ||
+            cls == L"KedayMainWindowClass");
 }
 
 enum VideoWndKind {
@@ -190,7 +192,7 @@ static std::wstring BstrToLower(BSTR b) {
 }
 
 // Engine A: Query Windows UIAutomation at sample points inside the webpage to find exact <video>/#movie_player <div>!
-static bool FindDomVideoRectUIA(IUIAutomation* pUia, IUIAutomationTreeWalker* pWalker, const RECT& rcWeb, const RECT& rcKeday, RECT& outRect) {
+static bool FindDomVideoRectUIA(IUIAutomation* pUia, IUIAutomationTreeWalker* pWalker, const RECT& rcWeb, const RECT& rcStage, RECT& outRect) {
     if (!pUia || !pWalker) return false;
     int webW = rcWeb.right - rcWeb.left;
     int webH = rcWeb.bottom - rcWeb.top;
@@ -210,9 +212,9 @@ static bool FindDomVideoRectUIA(IUIAutomation* pUia, IUIAutomationTreeWalker* pW
             rcWeb.left + (LONG)(webW * sampleUV[i][0]),
             rcWeb.top  + (LONG)(webH * sampleUV[i][1])
         };
-        if (PtInRect(&rcKeday, pt)) {
-            LONG rightShift = rcKeday.right + 16L;
-            LONG leftShift  = rcKeday.left - 16L;
+        if (PtInRect(&rcStage, pt)) {
+            LONG rightShift = rcStage.right + 16L;
+            LONG leftShift  = rcStage.left - 16L;
             if (rightShift < rcWeb.right - 20L) pt.x = rightShift;
             else if (leftShift > rcWeb.left + 20L) pt.x = leftShift;
             else continue;

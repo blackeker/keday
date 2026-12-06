@@ -1,5 +1,5 @@
 {
-  "_info": "Keday Market Esyalari — Yeni esya eklemek veya fiyat/isim degistirmek icin bu dosyayi duzenleyebilirsiniz. Kullanilabilir icon adlari assets/stage/symbols.js icindedir.",
+  "_info": "SoraMate Market Esyalari — Yeni esya eklemek veya fiyat/isim degistirmek icin bu dosyayi duzenleyebilirsiniz. Kullanilabilir icon adlari assets/stage/symbols.js icindedir.",
   "marketItems": [
     {
       "idx": 0,
@@ -9,9 +9,12 @@
       "slot": "aura",
       "val": 1,
       "rarity": "Epik",
+      "rarity_en": "Epic",
       "icon": "sakura",
       "name": "Dökülen Sakura Aurası",
-      "desc": "Etrafında sürekli pembe kiraz çiçekleri süzülür"
+      "name_en": "Falling Sakura Aura",
+      "desc": "Etrafında sürekli pembe kiraz çiçekleri süzülür",
+      "desc_en": "Soft pink cherry blossom petals drift around your companion"
     },
     {
       "idx": 1,
@@ -21,9 +24,12 @@
       "slot": "aura",
       "val": 2,
       "rarity": "Epik",
+      "rarity_en": "Epic",
       "icon": "lightning",
       "name": "Yıldırım Elektrik Aurası",
-      "desc": "Çevresinde mavi-altın şimşek kıvılcımları çakar"
+      "name_en": "Thunderstorm Electric Aura",
+      "desc": "Çevresinde mavi-altın şimşek kıvılcımları çakar",
+      "desc_en": "Electric cyan-gold lightning arcs crackle around your companion"
     },
     {
       "idx": 2,
@@ -33,9 +39,12 @@
       "slot": "aura",
       "val": 3,
       "rarity": "Efsanevi",
+      "rarity_en": "Legendary",
       "icon": "flame",
       "name": "Kızıl İblis Alevi Aurası",
-      "desc": "Yükselen kızıl-altın kor küreleri ve ateş halesi"
+      "name_en": "Crimson Flame Aura",
+      "desc": "Yükselen kızıl-altın kor küreleri ve ateş halesi",
+      "desc_en": "Rising crimson-gold embers and radiant fire ring"
     },
     {
       "idx": 3,
@@ -45,9 +54,12 @@
       "slot": "aura",
       "val": 4,
       "rarity": "Epik",
+      "rarity_en": "Epic",
       "icon": "snowflake",
       "name": "Kristal Kar Aurası",
-      "desc": "Zarifçe süzülen 3D buz kristalleri ve kar taneleri"
+      "name_en": "Crystal Snow Aura",
+      "desc": "Zarifçe süzülen 3D buz kristalleri ve kar taneleri",
+      "desc_en": "Delicate 3D ice crystals and glowing snowflakes drift gracefully"
     },
     {
       "idx": 4,
@@ -57,9 +69,12 @@
       "slot": "aura",
       "val": 5,
       "rarity": "Efsanevi",
+      "rarity_en": "Legendary",
       "icon": "star",
       "name": "Altın İdol Yıldız Aurası",
-      "desc": "Yörüngede dönen parıltılı altın yıldızlar"
+      "name_en": "Golden Idol Starlight Aura",
+      "desc": "Yörüngede dönen parıltılı altın yıldızlar",
+      "desc_en": "Orbiting golden starlight sparkles fit for a stage idol"
     },
     {
       "idx": 5,
@@ -69,9 +84,12 @@
       "slot": "gear",
       "val": 1,
       "rarity": "Epik",
+      "rarity_en": "Epic",
       "icon": "crown",
       "name": "Kraliyet Elmas Tacı",
-      "desc": "Başında parlayan mücevherli 3D altın taç"
+      "name_en": "Royal Diamond Crown",
+      "desc": "Başında parlayan mücevherli 3D altın taç",
+      "desc_en": "A jeweled 3D golden crown shining atop their head"
     },
     {
       "idx": 6,
@@ -81,9 +99,12 @@
       "slot": "gear",
       "val": 2,
       "rarity": "Epik",
+      "rarity_en": "Epic",
       "icon": "halo",
       "name": "Kutsal Melek Halesi",
-      "desc": "Başının üzerinde süzülen ışıklı altın hale"
+      "name_en": "Celestial Angel Halo",
+      "desc": "Başının üzerinde süzülen ışıklı altın hale",
+      "desc_en": "A luminous golden halo floating serenely overhead"
     },
     {
       "idx": 7,
@@ -93,9 +114,12 @@
       "slot": "bed",
       "val": 1,
       "rarity": "Efsanevi",
+      "rarity_en": "Legendary",
       "icon": "bed",
       "name": "Kraliyet Lüks Yatak Seti",
-      "desc": "Uyku yatağını altın işlemeli kadife yatağa yükseltir"
+      "name_en": "Royal Luxury Bed Suite",
+      "desc": "Uyku yatağını altın işlemeli kadife yatağa yükseltir",
+      "desc_en": "Upgrades the 3D sleep bed into a gold-trimmed royal velvet suite"
     }
   ]
 }

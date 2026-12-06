@@ -1,4 +1,4 @@
-// audio.h – Sound system for Keday
+// audio.h – Sound system for SoraMate
 #ifndef AUDIO_H
 #define AUDIO_H
 

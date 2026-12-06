@@ -1,4 +1,4 @@
-// stage_host.cpp – Transparent Win32 WebView2 3D Stage Host for Keday
+// stage_host.cpp – Transparent Win32 WebView2 3D Stage Host for SoraMate
 #include "stage_host.h"
 #include "app.h"
 #include "neko.h"
@@ -12,6 +12,7 @@
 #include <shlwapi.h>
 #include <atomic>
 #include <cmath>
+#include <vector>
 
 typedef HRESULT (STDAPICALLTYPE *PFN_CreateCoreWebView2EnvironmentWithOptions)(
     PCWSTR browserExecutableFolder,
@@ -26,6 +27,80 @@ static ICoreWebView2*            s_pWebView     = nullptr;
 static bool                      s_stageReady   = false;
 static bool                      s_hoverOver    = false;
 static EventRegistrationToken    s_msgToken     = {};
+static EventRegistrationToken    s_failToken    = {};
+static int                       s_recoverCount = 0;
+
+static std::vector<BYTE> DecodeBase64W(const std::wstring& b64) {
+    static const int8_t kDec[128] = {
+        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,62,-1,-1,-1,63,
+        52,53,54,55,56,57,58,59,60,61,-1,-1,-1,-1,-1,-1,
+        -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,
+        15,16,17,18,19,20,21,22,23,24,25,-1,-1,-1,-1,-1,
+        -1,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,
+        41,42,43,44,45,46,47,48,49,50,51,-1,-1,-1,-1,-1
+    };
+    std::vector<BYTE> out;
+    out.reserve((b64.size() * 3) / 4);
+    int val = 0, valb = -8;
+    for (wchar_t wc : b64) {
+        if (wc > 127) continue;
+        if (wc == L'=') break;
+        int8_t d = kDec[(int)wc];
+        if (d < 0) continue;
+        val = (val << 6) + d;
+        valb += 6;
+        if (valb >= 0) {
+            out.push_back((BYTE)((val >> valb) & 0xFF));
+            valb -= 8;
+        }
+    }
+    return out;
+}
+
+static void SavePhotoSnapshotFromJson(const std::wstring& json) {
+    const std::wstring pat = L"\"data\":\"";
+    size_t p = json.find(pat);
+    if (p == std::wstring::npos) return;
+    p += pat.size();
+    size_t end = json.find(L'"', p);
+    if (end == std::wstring::npos || end <= p) return;
+    std::wstring raw = json.substr(p, end - p);
+    size_t comma = raw.find(L',');
+    if (comma != std::wstring::npos) raw = raw.substr(comma + 1);
+    std::vector<BYTE> bytes = DecodeBase64W(raw);
+    if (bytes.size() < 64) return;
+
+    wchar_t desk[MAX_PATH] = {};
+    std::wstring outDir;
+    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_DESKTOPDIRECTORY, NULL, 0, desk))) {
+        outDir = std::wstring(desk) + L"\\SoraMate_Photos";
+    } else {
+        outDir = GetExeDir() + L"\\Photos";
+    }
+    CreateDirectoryW(outDir.c_str(), NULL);
+
+    SYSTEMTIME st = {};
+    GetLocalTime(&st);
+    wchar_t fname[96] = {};
+    swprintf_s(fname, L"SoraMate_%04u%02u%02u_%02u%02u%02u.png",
+               st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+    std::wstring fullPath = outDir + L"\\" + fname;
+
+    HANDLE h = CreateFileW(fullPath.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h != INVALID_HANDLE_VALUE) {
+        DWORD wr = 0;
+        BOOL ok = WriteFile(h, bytes.data(), (DWORD)bytes.size(), &wr, NULL);
+        CloseHandle(h);
+        if (ok && wr == (DWORD)bytes.size()) {
+            SetCustomBubble(TrFmt(L"bubble.photoSaved", L"3D foto\u011fraf kaydedildi! ({file}) :sparkle:", L"file", fname), 42);
+            StagePostBurst(L"sparkle", 8);
+            PlayCharacterSoundAsync(g_settings.character, g_settings.volume);
+            UpdateNekoWindow(true);
+        }
+    }
+}
 
 static void UpdateWindowClickThrough() {
     if (!s_hHostWnd) return;
@@ -57,7 +132,7 @@ static void WriteDebugLog(const std::wstring& line) {
     wchar_t appData[MAX_PATH] = {};
     std::wstring p;
     if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, appData))) {
-        std::wstring dir = std::wstring(appData) + L"\\Keday";
+        std::wstring dir = std::wstring(appData) + L"\\SoraMate";
         CreateDirectoryW(dir.c_str(), NULL);
         p = dir + L"\\stage_debug.log";
     } else {
@@ -155,11 +230,53 @@ static void HandleStageMessage(const std::wstring& json) {
         return;
     }
 
+    if (json.find(L"\"type\":\"wakeBed\"") != std::wstring::npos) {
+        PostMessageW(s_hHostWnd, WM_COMMAND, IDM_WAKE_BED, 0);
+        return;
+    }
+
+    if (json.find(L"\"type\":\"photoData\"") != std::wstring::npos) {
+        SavePhotoSnapshotFromJson(json);
+        return;
+    }
+
     if (json.find(L"\"type\":\"contextmenu\"") != std::wstring::npos) {
         TrayShowCatMenu(s_hHostWnd);
         return;
     }
 }
+
+class ProcessFailedHandler : public ICoreWebView2ProcessFailedEventHandler {
+    std::atomic<ULONG> m_ref{1};
+public:
+    virtual ~ProcessFailedHandler() = default;
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override {
+        if (!ppv) return E_POINTER;
+        if (riid == IID_IUnknown || riid == IID_ICoreWebView2ProcessFailedEventHandler) {
+            *ppv = static_cast<ICoreWebView2ProcessFailedEventHandler*>(this);
+            AddRef();
+            return S_OK;
+        }
+        *ppv = nullptr;
+        return E_NOINTERFACE;
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return ++m_ref; }
+    ULONG STDMETHODCALLTYPE Release() override {
+        ULONG r = --m_ref;
+        if (r == 0) delete this;
+        return r;
+    }
+    HRESULT STDMETHODCALLTYPE Invoke(ICoreWebView2* sender, ICoreWebView2ProcessFailedEventArgs*) override {
+        WriteDebugLog(L"[C++] WebView2 ProcessFailed detected -> auto-recovering 3D stage");
+        s_stageReady = false;
+        if (sender && s_recoverCount < 5) {
+            ++s_recoverCount;
+            std::wstring url = L"https://soramate.local/stage/stage.html?v=" + std::to_wstring(GetTickCount64());
+            sender->Navigate(url.c_str());
+        }
+        return S_OK;
+    }
+};
 
 // ── Lightweight MinGW-compatible COM Handlers ───────────────────
 class WebMessageHandler : public ICoreWebView2WebMessageReceivedEventHandler {
@@ -248,12 +365,12 @@ public:
                 pSettings->Release();
             }
 
-            // Map local assets folder to https://keday.local/
+            // Map local assets folder to https://soramate.local/
             ICoreWebView2_3* pWv3 = nullptr;
             if (SUCCEEDED(s_pWebView->QueryInterface(IID_ICoreWebView2_3, (void**)&pWv3)) && pWv3) {
                 std::wstring assetsDir = GetExeDir() + L"\\assets";
                 pWv3->SetVirtualHostNameToFolderMapping(
-                    L"keday.local",
+                    L"soramate.local",
                     assetsDir.c_str(),
                     COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW);
                 pWv3->Release();
@@ -263,7 +380,13 @@ public:
             s_pWebView->add_WebMessageReceived(msgHandler, &s_msgToken);
             msgHandler->Release();
 
-            std::wstring url = L"https://keday.local/stage/stage.html?v=" + std::to_wstring(GetTickCount64());
+            ProcessFailedHandler* failHandler = new ProcessFailedHandler();
+            s_pWebView->add_ProcessFailed(failHandler, &s_failToken);
+            failHandler->Release();
+
+            s_recoverCount = 0;
+            std::wstring url = L"https://soramate.local/stage/stage.html?v=" + std::to_wstring(GetTickCount64());
+            WriteDebugLog(L"[C++] Navigating stage to: " + url);
             s_pWebView->Navigate(url.c_str());
         }
         return S_OK;
@@ -356,6 +479,7 @@ public:
 };
 
 bool StageInit(HWND hWnd) {
+    WriteDebugLog(L"[C++] StageInit starting");
     s_hHostWnd = hWnd;
     if (!s_hLoaderDll) {
         std::wstring dllPath = GetExeDir() + L"\\WebView2Loader.dll";
@@ -365,13 +489,13 @@ bool StageInit(HWND hWnd) {
     if (!s_hLoaderDll) return false;
 
     auto pfnCreateEnv = reinterpret_cast<PFN_CreateCoreWebView2EnvironmentWithOptions>(
-        GetProcAddress(s_hLoaderDll, "CreateCoreWebView2EnvironmentWithOptions"));
+        reinterpret_cast<void*>(GetProcAddress(s_hLoaderDll, "CreateCoreWebView2EnvironmentWithOptions")));
     if (!pfnCreateEnv) return false;
 
     wchar_t appData[MAX_PATH] = {};
     std::wstring userDataDir;
     if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, appData))) {
-        userDataDir = std::wstring(appData) + L"\\Keday\\WebView2Stage";
+        userDataDir = std::wstring(appData) + L"\\SoraMate\\WebView2Stage";
     } else {
         userDataDir = GetExeDir() + L"\\WebView2StageData";
     }
@@ -395,6 +519,7 @@ void StageShutdown() {
     s_stageReady = false;
     if (s_pWebView) {
         s_pWebView->remove_WebMessageReceived(s_msgToken);
+        s_pWebView->remove_ProcessFailed(s_failToken);
         s_pWebView->Release();
         s_pWebView = nullptr;
     }
@@ -417,5 +542,11 @@ void StagePostStateJson(const std::wstring& json) {
 void StagePostBurst(const std::wstring& symbol, int count) {
     if (!s_stageReady || !s_pWebView) return;
     std::wstring json = L"{\"type\":\"burst\",\"symbol\":\"" + JsonEscapeW(symbol) + L"\",\"count\":" + std::to_wstring(count) + L"}";
+    s_pWebView->PostWebMessageAsJson(json.c_str());
+}
+
+void StagePostCommand(const std::wstring& cmdType) {
+    if (!s_stageReady || !s_pWebView) return;
+    std::wstring json = L"{\"type\":\"" + JsonEscapeW(cmdType) + L"\"}";
     s_pWebView->PostWebMessageAsJson(json.c_str());
 }

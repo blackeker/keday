@@ -1,5 +1,5 @@
 // ============================================================================
-// Keday 3D Motion-Capture Fight Engine v3 (Anime Combat + Blood/Injury + 80 KOs)
+// SoraMate 3D Motion-Capture Fight Engine v3 (Anime Combat + Blood/Injury + 80 KOs)
 // - 59 Real Mocap Clips (MMA-Lab 20, Tekken Unarmed 13, IC 6, Mixamo 11, UAL 9)
 // - ZERO circular wave rings — 100% sharp anime cross-flares, speed-lines,
 //   limb motion-smear ribbons, dash afterimages & 1-frame Manga Impact Frames
@@ -11,12 +11,12 @@
 
 import { FBXLoader } from './lib/FBXLoader.js';
 import { createVRMAnimationClip } from '@pixiv/three-vrm-animation';
-import { CHARACTER_LIST } from './characters.js?v=37';
-import { createAnimeFightVfx, KO_FINISHERS } from './fight_vfx.js?v=37';
-import { createKoChoreographer } from './ko_animations.js?v=37';
-import { getAudioBus, disposeObject3D } from './audio_bus.js?v=37';
-import { MIXAMO_VRM_RIG_MAP as MIXAMO_VRM_MAP } from './ik_utils.js?v=37';
-import { renderRichText } from './symbols.js?v=37';
+import { CHARACTER_LIST } from './characters.js?v=38';
+import { createAnimeFightVfx, KO_FINISHERS } from './fight_vfx.js?v=38';
+import { createKoChoreographer } from './ko_animations.js?v=38';
+import { getAudioBus, disposeObject3D } from './audio_bus.js?v=38';
+import { MIXAMO_VRM_RIG_MAP as MIXAMO_VRM_MAP } from './ik_utils.js?v=38';
+import { renderRichText } from './symbols.js?v=38';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;

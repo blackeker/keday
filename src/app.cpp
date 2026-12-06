@@ -1,20 +1,14 @@
-// app.cpp – Single-Atlas Low-RAM State & Unlocked PNG Loader
+// app.cpp – SoraMate Core State, Localized JSON Catalogs & Character Registry
 #include "app.h"
 #include <shlwapi.h>
 #include <fstream>
 #include <vector>
 #include <unordered_map>
 
-using namespace Gdiplus;
-
 HINSTANCE    g_hInstance         = NULL;
 HWND         g_hMainWnd          = NULL;
 Settings     g_settings;
 bool         g_bVisible          = true;
-
-Bitmap*      g_pAtlasBmp         = nullptr;
-int          g_atlasCellW        = ATLAS_CELL;
-int          g_atlasCellH        = ATLAS_CELL;
 std::wstring g_lastLoadedChar    = L"";
 
 double       g_nekoX             = 220.0;
@@ -69,12 +63,20 @@ int          g_activeToyTicks      = 0;
 int          g_pomodoroMode        = 0;
 bool         g_pomodoroPaused      = false;
 int          g_pomodoroRemainSec   = 1500;
+float        g_audioPeak           = 0.0f;
+bool         g_onBatteryPower      = false;
 
 namespace {
 
 struct FoodCatalogEntry {
     int price = 30;
     std::wstring name;
+    std::wstring nameEn;
+};
+
+struct LocalizedLabel {
+    std::wstring tr;
+    std::wstring en;
 };
 
 struct MarketCatalogEntry {
@@ -86,8 +88,8 @@ struct MarketCatalogEntry {
 
 std::vector<FoodCatalogEntry>   s_foodCatalog;
 std::vector<MarketCatalogEntry> s_marketCatalog;
-std::vector<std::wstring>       s_affectionLabels;
-std::vector<std::wstring>       s_sleepLabels;
+std::vector<LocalizedLabel>     s_affectionLabels;
+std::vector<LocalizedLabel>     s_sleepLabels;
 bool                            s_catalogsLoaded = false;
 std::unordered_map<std::wstring, std::wstring> s_langDict;
 std::wstring                    s_loadedLangCode;
@@ -231,6 +233,7 @@ static void EnsureCatalogsLoaded() {
             ExtractJsonIntField(obj, L"price", e.price);
             if (e.price < 0) e.price = 0;
             ExtractJsonStringField(obj, L"name", e.name);
+            ExtractJsonStringField(obj, L"name_en", e.nameEn);
             if (!e.name.empty()) s_foodCatalog.push_back(e);
         }
     }
@@ -250,7 +253,7 @@ static void EnsureCatalogsLoaded() {
             L"Pembe \u00c7ilekli S\u00fct", L"K\u00f6p\u00fckl\u00fc Matcha Latte", L"Buz Gibi Karpuz Dilimi"
         };
         for (int i = 0; i < IDM_FOOD_COUNT; ++i) {
-            s_foodCatalog.push_back({ kDefaultFoodPrices[i], kDefaultFoodNames[i] });
+            s_foodCatalog.push_back({ kDefaultFoodPrices[i], kDefaultFoodNames[i], kDefaultFoodNames[i] });
         }
     }
 
@@ -285,15 +288,17 @@ static void EnsureCatalogsLoaded() {
     if (!lifeJson.empty()) {
         for (const auto& obj : ExtractJsonArrayObjects(lifeJson, L"affectionAnimations")) {
             if (s_affectionLabels.size() >= 50) break;
-            std::wstring lbl;
-            if (ExtractJsonStringField(obj, L"label", lbl) && !lbl.empty()) {
+            LocalizedLabel lbl;
+            if (ExtractJsonStringField(obj, L"label", lbl.tr) && !lbl.tr.empty()) {
+                ExtractJsonStringField(obj, L"label_en", lbl.en);
                 s_affectionLabels.push_back(lbl);
             }
         }
         for (const auto& obj : ExtractJsonArrayObjects(lifeJson, L"bedSleepAnimations")) {
             if (s_sleepLabels.size() >= 50) break;
-            std::wstring lbl;
-            if (ExtractJsonStringField(obj, L"label", lbl) && !lbl.empty()) {
+            LocalizedLabel lbl;
+            if (ExtractJsonStringField(obj, L"label", lbl.tr) && !lbl.tr.empty()) {
+                ExtractJsonStringField(obj, L"label_en", lbl.en);
                 s_sleepLabels.push_back(lbl);
             }
         }
@@ -307,7 +312,7 @@ static void EnsureCatalogsLoaded() {
             L"09 \u2022 Zarif Kraliyet Reverans\u0131", L"10 \u2022 Ponponlu Amigo Tezah\u00fcrat\u0131",
             L"11 \u2022 Ba\u015f \u00dcst\u00fc I\u015f\u0131kl\u0131 Dev Kalp", L"12 \u2022 S\u00fcrpriz G\u00fcl Buketi Uzatma"
         };
-        for (int i = 0; i < IDM_AFFECTION_COUNT; ++i) s_affectionLabels.push_back(kDefAff[i]);
+        for (int i = 0; i < IDM_AFFECTION_COUNT; ++i) s_affectionLabels.push_back({ kDefAff[i], kDefAff[i] });
     }
     if (s_sleepLabels.empty()) {
         static const wchar_t* kDefSlp[IDM_SLEEP_COUNT] = {
@@ -316,7 +321,7 @@ static void EnsureCatalogsLoaded() {
             L"05 \u2022 Yorgan\u0131n Alt\u0131ndan G\u00f6zetleme", L"06 \u2022 Y\u00fcz\u00fcst\u00fc Uzan\u0131p Ayak Sallama",
             L"07 \u2022 Yatak Kenar\u0131nda Uyuklay\u0131p \u0130rkilme", L"08 \u2022 Yatakta Oturup Esneyerek Gerinme"
         };
-        for (int i = 0; i < IDM_SLEEP_COUNT; ++i) s_sleepLabels.push_back(kDefSlp[i]);
+        for (int i = 0; i < IDM_SLEEP_COUNT; ++i) s_sleepLabels.push_back({ kDefSlp[i], kDefSlp[i] });
     }
 }
 
@@ -437,8 +442,11 @@ int GetFoodPrice(int foodIdx) {
 std::wstring GetFoodName(int foodIdx) {
     EnsureCatalogsLoaded();
     int n = (int)s_foodCatalog.size();
-    if (n <= 0) return L"Yemek";
+    if (n <= 0) return g_settings.language == L"en" ? L"Food" : L"Yemek";
     int idx = ((foodIdx % n) + n) % n;
+    if (g_settings.language == L"en" && !s_foodCatalog[idx].nameEn.empty()) {
+        return s_foodCatalog[idx].nameEn;
+    }
     return s_foodCatalog[idx].name;
 }
 
@@ -479,9 +487,12 @@ int GetAffectionCount() {
 std::wstring GetAffectionLabel(int idx) {
     EnsureCatalogsLoaded();
     int n = (int)s_affectionLabels.size();
-    if (n <= 0) return L"Sevgi";
+    if (n <= 0) return g_settings.language == L"en" ? L"Affection" : L"Sevgi";
     int safe = ((idx % n) + n) % n;
-    return s_affectionLabels[safe];
+    if (g_settings.language == L"en" && !s_affectionLabels[safe].en.empty()) {
+        return s_affectionLabels[safe].en;
+    }
+    return s_affectionLabels[safe].tr;
 }
 
 int GetSleepCount() {
@@ -492,9 +503,12 @@ int GetSleepCount() {
 std::wstring GetSleepLabel(int idx) {
     EnsureCatalogsLoaded();
     int n = (int)s_sleepLabels.size();
-    if (n <= 0) return L"Uyku";
+    if (n <= 0) return g_settings.language == L"en" ? L"Sleep" : L"Uyku";
     int safe = ((idx % n) + n) % n;
-    return s_sleepLabels[safe];
+    if (g_settings.language == L"en" && !s_sleepLabels[safe].en.empty()) {
+        return s_sleepLabels[safe].en;
+    }
+    return s_sleepLabels[safe].tr;
 }
 
 static const CharacterInfo s_allCharacters[] = {
@@ -578,7 +592,7 @@ static const CharacterInfo s_allCharacters[] = {
     { L"liya_3d", L"Liya Kisaragi", L"Gece Kelebeği • Keskin Tekme", CAT_SCHOOL_CASUAL, SPECIES_ANIME_HUMAN },
     { L"shibu_girl", L"Shibu Sendagaya", L"Harajuku Yıldızı • Çevik Boksör", CAT_SCHOOL_CASUAL, SPECIES_ANIME_HUMAN },
     { L"fem_vroid", L"Miyu Hoshino", L"Kayan Yıldız • Genç Şampiyon", CAT_SCHOOL_CASUAL, SPECIES_ANIME_HUMAN },
-    { L"oneko", L"Keday", L"Bembeyaz Masaüstü Kedisi", CAT_PETS_ANIMALS, SPECIES_CAT },
+    { L"oneko", L"Sora Neko", L"Bembeyaz Masaüstü Kedisi", CAT_PETS_ANIMALS, SPECIES_CAT },
     { L"chonky", L"Boncuk Tekir", L"Göbekli Mahalle Kabadayısı", CAT_PETS_ANIMALS, SPECIES_CAT },
     { L"silver_cat", L"Gümüş Pati", L"Asil Gümüş İran Kedisi", CAT_PETS_ANIMALS, SPECIES_CAT },
     { L"cosmic_cat", L"Nebula", L"Yıldız Tozu Gece Kedisi", CAT_PETS_ANIMALS, SPECIES_CAT },
@@ -671,154 +685,4 @@ std::wstring JsonEscapeW(const std::wstring& s) {
         }
     }
     return out;
-}
-
-// Loads a PNG into an independent memory Bitmap without keeping a file lock or compressed stream alive!
-Bitmap* LoadPngUnlocked(const std::wstring& path) {
-    HANDLE hFile = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile == INVALID_HANDLE_VALUE) return nullptr;
-    DWORD sz = GetFileSize(hFile, NULL);
-    if (sz == 0 || sz == INVALID_FILE_SIZE) { CloseHandle(hFile); return nullptr; }
-    std::vector<BYTE> buf(sz);
-    DWORD rd = 0;
-    BOOL ok = ReadFile(hFile, buf.data(), sz, &rd, NULL);
-    CloseHandle(hFile);
-    if (!ok || rd != sz) return nullptr;
-
-    IStream* pStream = SHCreateMemStream(buf.data(), sz);
-    if (!pStream) return nullptr;
-    Bitmap tmp(pStream);
-    Bitmap* result = nullptr;
-    if (tmp.GetLastStatus() == Ok && tmp.GetWidth() > 0 && tmp.GetHeight() > 0) {
-        // Clone into pure 32bpp pre-multiplied ARGB RAM buffer so GDI+ blits at max speed & stream can be freed!
-        result = tmp.Clone(0, 0, tmp.GetWidth(), tmp.GetHeight(), PixelFormat32bppPARGB);
-    }
-    pStream->Release();
-    return result;
-}
-
-AtlasQuery GetAtlasAnimation(NekoState state, bool isDragging, bool isFalling, bool isFastRun) {
-    if (isDragging || isFalling) {
-        return { 7, 0, 6, false }; // Row 7, cols 0..5: mid-air kicking dangle
-    }
-    switch (state) {
-    case STATE_IDLE:           return { 0, 0, 12, false }; // 12-frame mocap idle + blink
-    case STATE_ALERT:          return { 5, 0, 6,  false }; // 6-frame wave / alert
-    case STATE_SCRATCH_SELF:   return { 5, 6, 6,  false }; // 6-frame dance / cute pose
-    case STATE_SCRATCH_WALL_N: return { 4, 0, 12, false };
-    case STATE_SCRATCH_WALL_S: return { 5, 0, 6,  false };
-    case STATE_SCRATCH_WALL_E: return { 5, 0, 6,  false };
-    case STATE_SCRATCH_WALL_W: return { 5, 0, 6,  true  };
-    case STATE_TIRED:          return { 6, 0, 6,  false }; // 6-frame sleepy yawn
-    case STATE_SLEEPING:       return { 6, 6, 6,  false }; // 6-frame seated sleep
-    case STATE_N:              return { 4, 0, 12, false }; // 12-frame mocap North walk
-    case STATE_NE:             return { isFastRun ? 2 : 1, 0, 12, false }; // Walk (row 1) vs Fast Run (row 2)
-    case STATE_E:              return { isFastRun ? 2 : 1, 0, 12, false };
-    case STATE_SE:             return { isFastRun ? 2 : 1, 0, 12, false };
-    case STATE_S:              return { 3, 0, 12, false }; // 12-frame mocap South walk
-    case STATE_SW:             return { isFastRun ? 2 : 1, 0, 12, true  }; // Mirrored West Walk / Fast Run
-    case STATE_W:              return { isFastRun ? 2 : 1, 0, 12, true  };
-    case STATE_NW:             return { isFastRun ? 2 : 1, 0, 12, true  };
-    case STATE_EXPECT_FOOD:    return { 5, 0, 6,  false };
-    case STATE_EATING:         return { 7, 6, 6,  false }; // 6-frame munching treat
-    case STATE_CODING:         return { 8, 0, 6,  false }; // 6-frame coding behind laptop
-    case STATE_BOX:            return { 8, 6, 6,  false }; // 6-frame cardboard box peek
-    case STATE_DANCING:        return { 5, 6, 6,  false }; // 6-frame dance groove
-    default:                   return { 0, 0, 12, false };
-    }
-}
-
-void FreeCharacterSprite() {
-    if (g_pAtlasBmp) {
-        delete g_pAtlasBmp;
-        g_pAtlasBmp = nullptr;
-    }
-}
-
-// Builds a 12x9 atlas on the fly if user imported a custom Shimeji folder (shime1..shime46.png)
-static Bitmap* BuildShimejiAtlas(const std::wstring& folderPath) {
-    const int cell = ATLAS_CELL;
-    Bitmap* atlas = new Bitmap(cell * ATLAS_COLS, cell * ATLAS_ROWS, PixelFormat32bppPARGB);
-    Graphics g(atlas);
-    g.Clear(Color(0, 0, 0, 0));
-    g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-
-    std::unordered_map<int, Bitmap*> frameCache;
-    auto getShime = [&](int shimeNum) -> Bitmap* {
-        auto it = frameCache.find(shimeNum);
-        if (it != frameCache.end()) return it->second;
-        Bitmap* f = LoadPngUnlocked(folderPath + L"\\shime" + std::to_wstring(shimeNum) + L".png");
-        if (!f && shimeNum != 1) {
-            auto it1 = frameCache.find(1);
-            if (it1 != frameCache.end()) {
-                frameCache[shimeNum] = nullptr;
-                return it1->second;
-            }
-            Bitmap* f1 = LoadPngUnlocked(folderPath + L"\\shime1.png");
-            frameCache[1] = f1;
-            frameCache[shimeNum] = nullptr;
-            return f1;
-        }
-        frameCache[shimeNum] = f;
-        return f;
-    };
-
-    auto pasteShime = [&](int shimeNum, int row, int col, bool flipX) {
-        Bitmap* f = getShime(shimeNum);
-        if (f) {
-            if (flipX) {
-                Bitmap* cloned = f->Clone(0, 0, f->GetWidth(), f->GetHeight(), PixelFormat32bppPARGB);
-                if (cloned) {
-                    cloned->RotateFlip(RotateNoneFlipX);
-                    g.DrawImage(cloned, Rect(col * cell, row * cell, cell, cell), 0, 0, cloned->GetWidth(), cloned->GetHeight(), UnitPixel);
-                    delete cloned;
-                }
-            } else {
-                g.DrawImage(f, Rect(col * cell, row * cell, cell, cell), 0, 0, f->GetWidth(), f->GetHeight(), UnitPixel);
-            }
-        }
-    };
-
-    for (int c = 0; c < 12; ++c) pasteShime(1, 0, c, false);                       // Row 0: Idle
-    int walkFrames[4] = { 1, 2, 1, 3 };
-    for (int c = 0; c < 12; ++c) pasteShime(walkFrames[c % 4], 1, c, true);        // Row 1: Walk East (Shimeji faces left -> flip)
-    for (int c = 0; c < 12; ++c) pasteShime(walkFrames[c % 4], 2, c, true);        // Row 2: Run East
-    for (int c = 0; c < 12; ++c) pasteShime(walkFrames[c % 4], 3, c, false);       // Row 3: Walk South
-    for (int c = 0; c < 12; ++c) pasteShime(walkFrames[c % 4], 4, c, false);       // Row 4: Walk North
-    for (int c = 0; c < 6; ++c)  pasteShime(11 + (c % 2), 5, c, false);            // Row 5 (0..5): Wave/Jump
-    for (int c = 6; c < 12; ++c) pasteShime(11 + (c % 2), 5, c, false);            // Row 5 (6..11): Dance
-    for (int c = 0; c < 6; ++c)  pasteShime(18, 6, c, false);                      // Row 6 (0..5): Tired
-    for (int c = 6; c < 12; ++c) pasteShime(20 + (c % 2), 6, c, false);            // Row 6 (6..11): Sleep
-    for (int c = 0; c < 6; ++c)  pasteShime(5 + (c % 3), 7, c, false);             // Row 7 (0..5): Dangle
-    for (int c = 6; c < 12; ++c) pasteShime(15 + (c % 2), 7, c, false);            // Row 7 (6..11): Eat
-    for (int c = 0; c < 6; ++c)  pasteShime(11, 8, c, false);                      // Row 8 (0..5): Code
-    for (int c = 6; c < 12; ++c) pasteShime(11, 8, c, false);                      // Row 8 (6..11): Box
-
-    for (auto& kv : frameCache) {
-        delete kv.second;
-    }
-    return atlas;
-}
-
-void LoadCharacterSprite(const std::wstring& characterName) {
-    FreeCharacterSprite();
-    std::wstring baseDir = GetExeDir();
-
-    if (characterName.rfind(L"shimeji:", 0) == 0) {
-        std::wstring pack = characterName.substr(8);
-        g_pAtlasBmp = BuildShimejiAtlas(baseDir + L"\\assets\\custom\\" + pack);
-        g_atlasCellW = ATLAS_CELL;
-        g_atlasCellH = ATLAS_CELL;
-        return;
-    }
-
-    std::wstring atlasPath = baseDir + L"\\assets\\atlases\\" + characterName + L"\\atlas.png";
-    g_pAtlasBmp = LoadPngUnlocked(atlasPath);
-    if (!g_pAtlasBmp) {
-        g_pAtlasBmp = LoadPngUnlocked(baseDir + L"\\assets\\atlases\\maid_neko\\atlas.png");
-    }
-    if (g_pAtlasBmp) {
-        g_atlasCellW = g_pAtlasBmp->GetWidth() / ATLAS_COLS;
-        g_atlasCellH = g_pAtlasBmp->GetHeight() / ATLAS_ROWS;
-    }
 }

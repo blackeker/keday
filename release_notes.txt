@@ -1,90 +1,14 @@
-# Keday v3.2.0 - "Miyav Garanti" Sürümü
-
-## 🚀 Yenilikler ve Geliştirmeler
-
-- **Türkçe kurulum arayüzü eklendi:**  
-  Artık uygulama kurulumunda Türkçe dil seçeneği sunuluyor.
-
-- **Eğlenceli kurulum mesajları ve animasyonlar:**  
-  Kurulum sırasında kullanıcıların ilgisini çekecek eğlenceli animasyonlar ve mesajlar sunuluyor.
-
-- **Özelleştirilmiş kurulum sihirbazı:**  
-  Kurulum sihirbazı görsel olarak yenilendi ve kullanıcılar kurulum klasörünü seçebiliyor, masaüstü ve başlat menüsü kısayolları otomatik oluşturuluyor.
-
-- **Türkçe dil desteği:**  
-  Uygulama artık Türkçe dil desteği sunuyor.
-
-- **Geliştirilmiş kaldırma işlemi:**  
-  Kurulum ve kaldırma işlemleri için özel mesajlar eklendi ve kaldırma işlemi sırasındaki hatalar düzeltildi.
-
-## 🐾 Teknik Detaylar
-
-- **Native C++ / Win32 API / GDI+:**  
-  Uygulama tamamen Native C++ / Win32 API / GDI+ kullanılarak geliştirildi.
-
-- **NSIS:**  
-  Kurulum işlemleri NSIS kullanılarak gerçekleştirildi.
-
-- **Windows x64 desteği:**  
-  Uygulama Windows x64 platformunda çalışıyor.
-
-- **Türkçe dil paketi entegrasyonu:**  
-  Uygulama Türkçe dil paketi entegrasyonu için güncellendi.
-
-## 📝 Notlar
-
-- **Bazı sistemlerde kurulum sırasında dil dosyaları uyarısı görülebilir (etkilemez):**  
-  Bazı sistemlerde kurulum sırasında dil dosyaları uyarısı görülebilir, ancak bu etkilemez.
-
-- **Windows 7'de bazı görsel efektler sınırlı olabilir:**  
-  Windows 7'de bazı görsel efektler sınırlı olabilir.
-
-- **Bu sürüm Windows 10 ve üzeri sistemlerde en iyi performansı gösterir:**  
-  Bu sürüm Windows 10 ve üzeri sistemlerde en iyi performansı gösterir.
-
-- **Kurulum sırasında antivirüs programları uyarı verebilir (yalancı pozitif):**  
-  Kurulum sırasında antivirüs programları uyarı verebilir (yalancı pozitif).
-
-- **Sistem yeniden başlatıldığında otomatik başlatma seçeneği aktif olacaktır:**  
-  Sistem yeniden başlatıldığında otomatik başlatma seçeneği aktif olacaktır.
-
-## 🌟 Gelecek Sürüm Planları
-
-- **Daha fazla karakter seçeneği:**  
-  Daha fazla karakter seçeneği eklenecek.
-
-- **Özelleştirilebilir animasyonlar:**  
-  Özelleştirilebilir animasyonlar eklenecek.
-
-- **Gelişmiş ayarlar menüsü:**  
-  Gelişmiş ayarlar menüsü eklenecek.
-
-- **Çoklu dil desteği:**  
-  Çoklu dil desteği eklenecek.
-
-- **Otomatik güncelleme sistemi:**  
-  Otomatik güncelleme sistemi eklenecek.
-
-## 📧 İletişim
-
-- **GitHub:**  
-  [https://github.com/blackeker/keday](https://github.com/blackeker/keday)
-
-- **E-posta:**  
-  [blackeker@gmail.com](mailto:blackeker@gmail.com)
-
-- **Discord:**  
-  [https://discord.gg/blackeker](https://discord.gg/blackeker)
-
-## 🤝 Teşekkürler
-
-- **Tüm test edicilere:**  
-  Uygulama test edicilerine teşekkür ederiz.
-
-- **Geri bildirim sağlayan kullanıcılara:**  
-  Geri bildirim sağlayan kullanıcılara teşekkür ederiz.
-
----
-
-Yapımcı: Blackeker  
-Son Güncelleme: 17 Haziran 2025 
+SoraMate v4.0.0 Release Notes
+=============================
+- Full Rebrand to SoraMate with bespoke Windows 11 Glassmorphism 3D icon pack (16-256px ICO + PNG + SVG)
+- Automatic one-time lossless data migration from legacy %APPDATA%\Keday -> %APPDATA%\SoraMate
+- 100% end-to-end TR/EN localization across UI, 3D stage HUD, Win32 dialogs, right-click menus, and editable JSON catalogs
+- Runtime Mixamo/Unity/VRMA external motion clip retargeting (custom_clip_player.js via clipUrl)
+- Interactive 3D toys: live mouse-guided Laser Pointer and click-to-toss Yarn Ball
+- 1-click floating Wake Up pill on the 3D bed stage + high-bond Lv.5+/Lv.10+ dialogue pool
+- Global desktop hotkeys (Ctrl+Alt+H Hide/Show, Ctrl+Alt+P Pomodoro, Ctrl+Alt+T Click-Through)
+- WASAPI real-time Music Beat-Reactive bounce & pulsing 3D aura
+- 1-click transparent PNG 3D Photo Snapshot (saved to Desktop\SoraMate_Photos)
+- Smart Laptop Battery Saver (30 FPS), Auto Night Sleep, Profile Backup Export/Import, First-Run Welcome Wizard
+- Stability hardening: WebView2 ProcessFailed auto-recovery, WebGL context lost/restored recovery, PerMonitorV2 DPI + WM_DPICHANGED, Pomodoro desk anchor fix, persistent companion rename & desktop position, multi-monitor clamping, 0 compiler warnings (-Wall -Wextra)
+- Freed 26.77 MB by removing 26 unused legacy 2D atlas.png files & dead GDI+ code; professional bilingual TR/EN NSIS installer
