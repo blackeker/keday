@@ -1,117 +1,130 @@
 // ============================================================================
-// Keday 3D Life, Affection (12), Bed-Sleeping (8), Character Transformation (6)
-// & Market Aura / Royal Wardrobe Engine
+// Keday 3D Life Engine v2 — Complete Full-Body Choreography & 3D Props
+// - 12 Distinct Full-Body 3D Affection Animations + 8 Sculpted 3D Love Props
+// - 8 Living 3D Bed-Sleeping Animations + Get-In / Wake-Up-Out-Of-Bed Sequence
+//   (Zero camera zoom/size jump, persistent sleep until explicitly woken!)
+// - 6 Character-Switch Henshin Magic Circles + 5 Market Auras + Crown/Halo
 // ============================================================================
+
+import { getAudioBus } from './audio_bus.js?v=37';
+import { solveArmIK } from './ik_utils.js?v=37';
+import {
+  FOOD_PRICES,
+  MARKET_ITEMS,
+  AFFECTION_ANIMATIONS,
+  BED_SLEEP_ANIMATIONS,
+  MOOD_SLEEP_BUBBLES,
+} from './data_loader.js?v=37';
+
+export {
+  FOOD_PRICES,
+  MARKET_ITEMS,
+  AFFECTION_ANIMATIONS,
+  BED_SLEEP_ANIMATIONS,
+  MOOD_SLEEP_BUBBLES,
+};
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// ── 1. Coin Prices for All 24 Gourmet Foods ─────────────────────────────────
-export const FOOD_PRICES = [
-  45, // 0: Tonkotsu Ramen
-  55, // 1: Somon Nigiri & Maki
-  15, // 2: Üçgen Onigiri
-  25, // 3: Üç Renkli Hanami Dango
-  25, // 4: Çikolatalı Taiyaki
-  35, // 5: Osaka Takoyaki
-  50, // 6: Özel Okul Bentosu
-  45, // 7: Çıtır Katsu Köri
-  50, // 8: Çilekli Shortcake
-  20, // 9: Pembe Soslu Donut
-  30, // 10: Üç Top Dondurma
-  55, // 11: Çilekli Kupa Parfe
-  60, // 12: Fransız Makaron Seti
-  40, // 13: Altın Yaldızlı Çikolata
-  30, // 14: Karamelli Purin Puding
-  35, // 15: Uzayan Peynirli Pizza
-  40, // 16: Çift Katlı Cheeseburger
-  35, // 17: Soslu Hatay Dürüm Döner
-  30, // 18: Çıtır Limonlu Lahmacun
-  65, // 19: Antep Fıstıklı Baklava
-  35, // 20: Tapiokalı Bubble Tea
-  20, // 21: Pembe Çilekli Süt
-  30, // 22: Köpüklü Matcha Latte
-  20, // 23: Buz Gibi Karpuz Dilimi
+const SLEEP_PRESET_IDS = [
+  'side_curl', 'back_peaceful', 'hug_bolster', 'toss_and_turn',
+  'tucked_deep', 'dream_kick', 'sit_nod_off', 'morning_stretch',
+];
+const AFFECTION_PRESET_IDS = [
+  'headpat_melt', 'flying_kiss', 'idol_neon_heart', 'shy_blush_twist',
+  'closeup_warm_hug', 'ballet_twirl_peace', 'cushion_cheek_melt', 'neko_paw_dance',
+  'royal_curtsy', 'pompom_cheer', 'overhead_ribbon_heart', 'gift_rose_bouquet',
 ];
 
-// ── 2. Permanent Unlockable Market Luxury Items (Bitmask 0..7) ──────────────
-export const MARKET_ITEMS = [
-  { idx: 0, bit: 1,   price: 120, slot: 'aura', val: 1, emoji: '🌸', name: 'Dökülen Sakura Aurası',    desc: 'Etrafında sürekli pembe kiraz çiçekleri süzülür' },
-  { idx: 1, bit: 2,   price: 150, slot: 'aura', val: 2, emoji: '⚡', name: 'Yıldırım Elektrik Aurası', desc: 'Çevresinde mavi-altın şimşek kıvılcımları çakar' },
-  { idx: 2, bit: 4,   price: 180, slot: 'aura', val: 3, emoji: '🔥', name: 'Kızıl İblis Alevi Aurası', desc: 'Yükselen kızıl-altın kor küreleri ve ateş halesi' },
-  { idx: 3, bit: 8,   price: 140, slot: 'aura', val: 4, emoji: '❄️', name: 'Kristal Kar Aurası',       desc: 'Zarifçe süzülen 3D buz kristalleri ve kar taneleri' },
-  { idx: 4, bit: 16,  price: 200, slot: 'aura', val: 5, emoji: '🌟', name: 'Altın İdol Yıldız Aurası', desc: 'Yörüngede dönen parıltılı altın yıldızlar' },
-  { idx: 5, bit: 32,  price: 160, slot: 'gear', val: 1, emoji: '👑', name: 'Kraliyet Elmas Tacı',      desc: 'Başında parlayan mücevherli 3D altın taç' },
-  { idx: 6, bit: 64,  price: 175, slot: 'gear', val: 2, emoji: '😇', name: 'Kutsal Melek Halesi',      desc: 'Başının üzerinde süzülen ışıklı altın hale' },
-  { idx: 7, bit: 128, price: 220, slot: 'bed',  val: 1, emoji: '🛏️', name: 'Kraliyet Lüks Yatak Seti', desc: 'Uyku yatağını altın işlemeli kadife yatağa yükseltir' },
-];
-
-// ── 3. 12 Distinct 3D Love & Affection Animations ───────────────────────────
-export const AFFECTION_ANIMATIONS = [
-  { idx: 0,  id: 'headpat_melt',     emoji: '🫳', label: '01 • Baş Okşama & Göz Kapatıp Mayışma', bubble: 'Mmm~ Başımın okşanmasına bayılıyorum... ♥' },
-  { idx: 1,  id: 'flying_kiss',      emoji: '💋', label: '02 • Ekrana Uçan Öpücük (Chu~)',        bubble: 'Chu~! Bu öpücük sadece senin için! 💋♥' },
-  { idx: 2,  id: 'double_heart',     emoji: '🫶', label: '03 • Çift El Kalp & Göz Kırpma',       bubble: 'Kalbim hep seninle atıyor~! 🫶✨' },
-  { idx: 3,  id: 'shy_fidget',       emoji: '👉', label: '04 • Utangaç Kızarma & Parmak Oynatma', bubble: 'Ş-şey... Bana öyle bakınca utanıyorum... 😳💕' },
-  { idx: 4,  id: 'warm_hug',         emoji: '🤗', label: '05 • Kollarını Açıp Sarılma İsteği',   bubble: 'Gel buraya, sana sımsıkı sarılacağım~! 🤗♥' },
-  { idx: 5,  id: 'joy_spin_hop',     emoji: '✨', label: '06 • Sevinçten Dönerek Zıplama',       bubble: 'Yaşasın! Seninle vakit geçirmek harika! ✨💖' },
-  { idx: 6,  id: 'cheek_cup_bliss',  emoji: '🥰', label: '07 • Yanaklarını Tutup Erime',         bubble: 'Çok tatlısın, mutluluktan eriyorum~! 🥰' },
-  { idx: 7,  id: 'neko_paw_nya',     emoji: '🐾', label: '08 • Kedi Patisi (Nyaa~) Şirinliği',   bubble: 'Nyaa~! Beni hep böyle şımart olur mu? 🐾♥' },
-  { idx: 8,  id: 'princess_curtsy',  emoji: '👗', label: '09 • Zarif Prenses Reveransı',          bubble: 'Gününüz aydın olsun, efendim~ ✨💖' },
-  { idx: 9,  id: 'cheer_pump',       emoji: '🎉', label: '10 • Enerjik Tezahürat (Ganbatte!)',   bubble: 'Ganbatte~! Sana sonuna kadar inanıyorum! 💪♥' },
-  { idx: 10, id: 'overhead_heart',   emoji: '💖', label: '11 • Baş Üstü Kocaman Kalp Pozu',      bubble: 'Sana kocamaaan bir sevgi gönderiyorum! 💖' },
-  { idx: 11, id: 'sweet_giggle',     emoji: '🤭', label: '12 • Tatlı Kıkırdama (Ufufu~)',        bubble: 'Ufufu~ Yanımda olman içimi ısıtıyor! 🤭💕' },
-];
-
-// ── 4. 8 Distinct 3D Bed-Sleeping Animations ────────────────────────────────
-export const BED_SLEEP_ANIMATIONS = [
-  { idx: 0, id: 'side_curl',       emoji: '🌙', label: '01 • Yastığa Sarılıp Yan Kıvrılma',       bubble: 'İyi geceler... Tatlı rüyalar~ 🌙💤' },
-  { idx: 1, id: 'back_peaceful',   emoji: '😴', label: '02 • Sırtüstü Prenses Uykusu',            bubble: 'Yastık bulut kadar yumuşak... Zzz... 😴' },
-  { idx: 2, id: 'hug_bolster',     emoji: '🧸', label: '03 • Peluş Yastığa (Dakimakura) Sarılma', bubble: 'Sarılma yastığım sıcacık, seni düşünüyorum~ 💤♥' },
-  { idx: 3, id: 'toss_and_turn',   emoji: '🔄', label: '04 • Sağa-Sola Dönerek Uyuma',            bubble: 'Mmh... Beş dakika daha uyuyayım... 💤' },
-  { idx: 4, id: 'tucked_deep',     emoji: '🛌', label: '05 • Yorganın Altından Gözetleme',        bubble: 'Yorganın altı çok güvenli ve sıcak~ 🛌💕' },
-  { idx: 5, id: 'dream_kick',      emoji: '🍰', label: '06 • Yüzüstü Uzanıp Ayak Sallama',        bubble: 'Hihi~ Rüyamda çilekli pasta yiyorum~! 🍰💤' },
-  { idx: 6, id: 'sit_nod_off',     emoji: '🥱', label: '07 • Yatak Kenarında Uyuklayıp İrkilme',  bubble: 'Huaaah~ Başım düşüyor, gözlerim kapanıyor... 🥱' },
-  { idx: 7, id: 'morning_stretch', emoji: '🌅', label: '08 • Yatakta Esneyip Gerinerek Uyanma',   bubble: 'Günaydııın~! Harika uyudum! 🌅✨' },
-];
-
-// ── 5. Transformation Chime & Affection Audio ───────────────────────────────
 class LifeAudio {
-  constructor() { this.ctx = null; }
-  ensure() {
-    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-      try { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); } catch (_) {}
-    }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-    return this.ctx;
-  }
   playHenshin() {
-    const c = this.ensure();
-    if (!c) return;
-    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-    notes.forEach((f, i) => {
+    const bus = getAudioBus();
+    if (!bus) return;
+    const { ctx: c, dest } = bus;
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
       const now = c.currentTime + i * 0.055;
       const osc = c.createOscillator(), gain = c.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(f, now);
       osc.frequency.exponentialRampToValueAtTime(f * 1.06, now + 0.16);
-      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.setValueAtTime(0.075, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      osc.connect(gain).connect(c.destination);
+      osc.connect(gain).connect(dest);
       osc.start(now); osc.stop(now + 0.19);
     });
   }
+  playBedChime(waking = false) {
+    const bus = getAudioBus();
+    if (!bus) return;
+    const { ctx: c, dest } = bus;
+    const notes = waking ? [440, 554.37, 659.25, 880] : [659.25, 587.33, 523.25, 392];
+    notes.forEach((f, i) => {
+      const now = c.currentTime + i * 0.085;
+      const osc = c.createOscillator(), gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain).connect(dest);
+      osc.start(now); osc.stop(now + 0.25);
+    });
+  }
+}
+
+const LIFE_FINGER_NAMES = [
+  'leftIndexProximal', 'leftIndexIntermediate', 'leftMiddleProximal', 'leftMiddleIntermediate',
+  'leftRingProximal', 'leftRingIntermediate', 'leftLittleProximal', 'leftLittleIntermediate',
+  'rightIndexProximal', 'rightIndexIntermediate', 'rightMiddleProximal', 'rightMiddleIntermediate',
+  'rightRingProximal', 'rightRingIntermediate', 'rightLittleProximal', 'rightLittleIntermediate',
+];
+
+const LIFE_NEUTRAL_BONES = [
+  'hips', 'spine', 'chest', 'upperChest', 'neck', 'head',
+  'leftShoulder', 'rightShoulder', 'leftHand', 'rightHand',
+  'leftUpperLeg', 'rightUpperLeg', 'leftLowerLeg', 'rightLowerLeg',
+];
+
+const LIFE_AURA_COLORS = {
+  1: [0xf472b6, 0xfbcfe8],
+  2: [0x22d3ee, 0xfacc15],
+  3: [0xef4444, 0xf97316],
+  4: [0x7dd3fc, 0xffffff],
+  5: [0xfacc15, 0xfef08a],
+};
+const LIFE_AURA_DEFAULT = [0xf472b6, 0xffffff];
+
+// Build a sculpted 3D puffy heart mesh using two angled capsules!
+function buildSculptedHeart(THREE, colorHex, emissiveHex, scale = 1.0) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color: colorHex,
+    emissive: emissiveHex,
+    emissiveIntensity: 0.52,
+    roughness: 0.25,
+  });
+  const lobeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.068, 8, 14), mat);
+  lobeL.position.set(-0.026, 0.01, 0);
+  lobeL.rotation.z = 0.58;
+  const lobeR = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.068, 8, 14), mat);
+  lobeR.position.set(0.026, 0.01, 0);
+  lobeR.rotation.z = -0.58;
+  g.add(lobeL, lobeR);
+  g.scale.set(scale, scale, scale * 0.58);
+  return g;
 }
 
 export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLerp, spawnBurstParticles }) {
   const audio = new LifeAudio();
 
-  // Analytical 2-Bone Arm IK
-  const _e0 = new THREE.Vector3(), _T = new THREE.Vector3(), _uDir = new THREE.Vector3();
-  const _P = new THREE.Vector3(), _pPerp = new THREE.Vector3(), _elbow = new THREE.Vector3();
-  const _dir1 = new THREE.Vector3(), _dir2 = new THREE.Vector3(), _localDir2 = new THREE.Vector3();
-  const _qU = new THREE.Quaternion(), _qUInv = new THREE.Quaternion(), _qL = new THREE.Quaternion();
+  const BASE_CAM_Y = 1.20;
+  const BASE_CAM_Z = 4.78;
+  const BASE_LOOK_Y = 1.08;
+
+  // Orthonormal Bed Basis scratch state
   const _bX = new THREE.Vector3(), _bY = new THREE.Vector3(), _bZ = new THREE.Vector3();
   const _bMat = new THREE.Matrix4(), _qBedTarget = new THREE.Quaternion(), _qIdent = new THREE.Quaternion();
+  const _tmpPos = new THREE.Vector3(), _tmpPos2 = new THREE.Vector3();
 
   function buildBedBasisQuat(yx, yy, yz, zx, zy, zz) {
     _bY.set(yx, yy, yz).normalize();
@@ -123,212 +136,289 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
 
   function curlFingers(vrm, curlRad, alpha) {
     if (!vrm?.humanoid) return;
-    const fNames = [
-      'leftIndexProximal', 'leftIndexIntermediate', 'leftMiddleProximal', 'leftMiddleIntermediate',
-      'leftRingProximal', 'leftRingIntermediate', 'leftLittleProximal', 'leftLittleIntermediate',
-      'rightIndexProximal', 'rightIndexIntermediate', 'rightMiddleProximal', 'rightMiddleIntermediate',
-      'rightRingProximal', 'rightRingIntermediate', 'rightLittleProximal', 'rightLittleIntermediate',
-    ];
-    for (const fn of fNames) {
-      const s = fn.startsWith('left') ? -1 : 1;
+    for (let i = 0; i < LIFE_FINGER_NAMES.length; i++) {
+      const fn = LIFE_FINGER_NAMES[i];
+      const s = i < 8 ? -1 : 1;
       setVrmBoneLerp(vrm, fn, 0, 0, s * curlRad, alpha);
     }
   }
 
-  function solveArmIK(vrm, isLeft, tx, ty, tz, poleX, poleY, poleZ, alpha) {
-    const ndUA = vrm?.humanoid?.getNormalizedBoneNode(isLeft ? 'leftUpperArm' : 'rightUpperArm');
-    const ndLA = vrm?.humanoid?.getNormalizedBoneNode(isLeft ? 'leftLowerArm' : 'rightLowerArm');
-    if (!ndUA || !ndLA) return;
-    const s = isLeft ? 1 : -1;
-    const L1 = 0.23, L2 = 0.22;
-    _e0.set(s, 0, 0);
-    _T.set(tx, ty, tz);
-    const d = clamp(_T.length(), 0.07, L1 + L2 - 0.006);
-    _uDir.copy(_T).normalize();
-    _P.set(poleX, poleY, poleZ).normalize();
-    _pPerp.copy(_P).addScaledVector(_uDir, -_P.dot(_uDir));
-    if (_pPerp.lengthSq() < 1e-5) _pPerp.set(s * 0.4, -1, 0.2);
-    _pPerp.normalize();
-    const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
-    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
-    _elbow.copy(_uDir).multiplyScalar(cosA * L1).addScaledVector(_pPerp, sinA * L1);
-    _dir1.copy(_elbow).normalize();
-    _dir2.copy(_uDir).multiplyScalar(d).sub(_elbow).normalize();
-    _qU.setFromUnitVectors(_e0, _dir1);
-    _qUInv.copy(_qU).invert();
-    _localDir2.copy(_dir2).applyQuaternion(_qUInv);
-    _qL.setFromUnitVectors(_e0, _localDir2);
-    if (vrm.meta?.metaVersion === '0') {
-      _qU.x = -_qU.x; _qU.z = -_qU.z;
-      _qL.x = -_qL.x; _qL.z = -_qL.z;
+  function resetBodyNeutral(vrm, alpha) {
+    if (!vrm?.humanoid) return;
+    const hips = vrm.humanoid.getNormalizedBoneNode('hips');
+    const restH = vrm.humanoid?.normalizedRestPose?.hips?.position?.[1] || 0.85;
+    if (hips) hips.position.set(0, lerp(hips.position.y, restH, alpha), 0);
+    for (let i = 0; i < LIFE_NEUTRAL_BONES.length; i++) {
+      setVrmBoneLerp(vrm, LIFE_NEUTRAL_BONES[i], 0, 0, 0, alpha);
     }
-    ndUA.quaternion.slerp(_qU, alpha);
-    ndLA.quaternion.slerp(_qL, alpha);
+    setVrmBoneLerp(vrm, 'leftFoot', 0.05, 0, 0, alpha);
+    setVrmBoneLerp(vrm, 'rightFoot', 0.05, 0, 0, alpha);
   }
 
-  // ── A. Sculpted Kawaii Anime 3D Bed + Plushie + Nightstand Star Lamp! ─────
+  // ── A. Compact Proportioned 3D Kawaii Bed (Fits Window Cleanly, Zero Size Jump!) ──
   const bedRoot = new THREE.Group();
   bedRoot.visible = false;
   scene.add(bedRoot);
 
-  const woodMat = new THREE.MeshStandardMaterial({ color: 0xf5d0c5, emissive: 0xfecdd3, emissiveIntensity: 0.12, roughness: 0.45 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.16, roughness: 0.4 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0xf5d0c5, emissive: 0xfecdd3, emissiveIntensity: 0.14, roughness: 0.45 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.18, roughness: 0.4 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.30, roughness: 0.22, metalness: 0.78 });
-  const mattressMat = new THREE.MeshStandardMaterial({ color: 0xfff8fa, emissive: 0xffe4e6, emissiveIntensity: 0.18, roughness: 0.72 });
-  const sheetMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fafc, emissiveIntensity: 0.22, roughness: 0.6 });
+  const mattressMat = new THREE.MeshStandardMaterial({ color: 0xfff8fa, emissive: 0xffe4e6, emissiveIntensity: 0.20, roughness: 0.72 });
+  const sheetMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fafc, emissiveIntensity: 0.24, roughness: 0.6 });
   const blanketMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, emissive: 0xf472b6, emissiveIntensity: 0.22, roughness: 0.58 });
-  const rugMat = new THREE.MeshStandardMaterial({ color: 0xfce7f3, emissive: 0xfbcfe8, emissiveIntensity: 0.15, roughness: 0.9 });
+  const rugMat = new THREE.MeshStandardMaterial({ color: 0xfce7f3, emissive: 0xfbcfe8, emissiveIntensity: 0.16, roughness: 0.9 });
 
-  // Soft Oval Bedroom Rug under the bed
-  const cozyRug = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.012, 32), rugMat);
-  cozyRug.scale.set(1.18, 1, 0.78);
-  cozyRug.position.set(0, 0.008, 0.02);
+  const cozyRug = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 0.012, 32), rugMat);
+  cozyRug.scale.set(1.18, 1, 0.72);
+  cozyRug.position.set(-0.05, 0.008, 0.02);
 
-  // Rounded Bed Frame + 4 Cute Turned Legs
-  const bedBase = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.14, 0.92), woodMat);
-  bedBase.position.set(0, 0.15, 0);
-  for (const lx of [-0.76, 0.76]) {
-    for (const lz of [-0.40, 0.40]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.026, 0.16, 12), woodMat);
-      leg.position.set(lx, 0.08, lz);
-      bedRoot.add(leg);
+  const bedFrameGroup = new THREE.Group();
+  const bedBase = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.13, 0.84), woodMat);
+  bedBase.position.set(-0.05, 0.14, 0);
+  bedFrameGroup.add(bedBase);
+  for (const lx of [-0.85, 0.75]) {
+    for (const lz of [-0.36, 0.36]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.024, 0.14, 12), woodMat);
+      leg.position.set(lx, 0.07, lz);
+      bedFrameGroup.add(leg);
     }
   }
 
-  // Arched Kawaii Cushioned Headboard (at x = -0.82) with Cat-Ear Silhouette!
-  const hbPanel = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.08, 24), woodMat);
+  const hbPanel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.07, 24), woodMat);
   hbPanel.rotation.z = Math.PI / 2;
-  hbPanel.scale.set(1.15, 1, 1);
-  hbPanel.position.set(-0.82, 0.46, 0);
-  const hbCushion = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.095, 22), trimMat);
+  hbPanel.scale.set(1.12, 1, 1);
+  hbPanel.position.set(-0.92, 0.44, 0);
+  const hbCushion = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.085, 22), trimMat);
   hbCushion.rotation.z = Math.PI / 2;
-  hbCushion.position.set(-0.80, 0.46, 0);
-  for (const ez of [-0.26, 0.26]) {
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 12), woodMat);
-    ear.position.set(-0.82, 0.92, ez);
-    bedRoot.add(ear);
+  hbCushion.position.set(-0.90, 0.44, 0);
+  bedFrameGroup.add(hbPanel, hbCushion);
+  for (const sgn of [-1, 1]) {
+    const catEar = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.15, 12), woodMat);
+    catEar.position.set(-0.92, 0.81, sgn * 0.23);
+    catEar.rotation.x = -sgn * 0.24;
+    bedFrameGroup.add(catEar);
   }
 
-  // Low Rounded Footboard (at x = +0.82)
-  const footboard = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.84, 8, 14), woodMat);
-  footboard.rotation.x = Math.PI / 2;
-  footboard.position.set(0.82, 0.30, 0);
+  const footboard = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.86), woodMat);
+  footboard.position.set(0.82, 0.22, 0);
+  bedFrameGroup.add(footboard);
 
-  // Thick Cloud Mattress (top surface at y = 0.36!)
-  const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.16, 0.86), mattressMat);
-  mattress.position.set(0, 0.28, 0);
+  const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.15, 0.78), mattressMat);
+  mattress.position.set(-0.05, 0.27, 0);
 
-  // Double Plump Pillows on Head Side (-X)
-  const headPillowBack = new THREE.Mesh(new THREE.CapsuleGeometry(0.10, 0.46, 10, 16), trimMat);
+  const pillowGroup = new THREE.Group();
+  const headPillowBack = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.38, 10, 16), trimMat);
   headPillowBack.rotation.x = Math.PI / 2;
-  headPillowBack.scale.set(1.1, 0.62, 1.0);
-  headPillowBack.position.set(-0.62, 0.42, 0);
+  headPillowBack.scale.set(1.0, 1.0, 0.62);
+  headPillowBack.position.set(-0.74, 0.40, -0.04);
 
-  const headPillow = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.44, 12, 18), sheetMat);
+  const headPillow = new THREE.Mesh(new THREE.CapsuleGeometry(0.092, 0.36, 10, 16), sheetMat);
   headPillow.rotation.x = Math.PI / 2;
-  headPillow.scale.set(1.15, 0.58, 1.0);
-  headPillow.position.set(-0.50, 0.41, 0);
+  headPillow.scale.set(1.08, 1.0, 0.65);
+  headPillow.position.set(-0.63, 0.39, 0.02);
 
-  // Cute Sleeping Bunny Plushie perched at top-back corner of pillow!
+  // Cute Sleeping Bunny Plushie
   const plushGroup = new THREE.Group();
-  const plushBody = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), sheetMat);
-  const plushHead = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 12), sheetMat);
-  plushHead.position.set(0.03, 0.085, 0.02);
+  const plushBody = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), sheetMat);
+  const plushHead = new THREE.Mesh(new THREE.SphereGeometry(0.056, 14, 12), sheetMat);
+  plushHead.position.set(0.025, 0.075, 0.02);
   for (const sgn of [-1, 1]) {
-    const pEar = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.07, 6, 10), trimMat);
-    pEar.position.set(0.03, 0.16, sgn * 0.028);
+    const pEar = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.062, 6, 10), trimMat);
+    pEar.position.set(0.025, 0.145, sgn * 0.025);
     pEar.rotation.z = -0.25;
     plushGroup.add(pEar);
   }
   plushGroup.add(plushBody, plushHead);
-  plushGroup.position.set(-0.64, 0.44, -0.30);
+  plushGroup.position.set(-0.74, 0.42, -0.28);
+  pillowGroup.add(headPillowBack, headPillow, plushGroup);
 
-  // Draped Soft Quilt Blanket + Folded White Top Cuff (breathes up & down!)
+  // Quilted Blanket + White Cuff
   const blanketGroup = new THREE.Group();
-  const blanketMain = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.94, 24, 1, false, 0, Math.PI), blanketMat);
+  const blanketMain = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.42, 0.96, 24, 1, false, 0, Math.PI), blanketMat);
   blanketMain.rotation.z = Math.PI / 2;
   blanketMain.rotation.x = -Math.PI / 2;
   blanketMain.scale.set(1.0, 1.0, 0.56);
-  blanketMain.position.set(0.24, 0.35, 0);
-  const blanketCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.13, 24, 1, false, 0, Math.PI), sheetMat);
+  blanketMain.position.set(0.24, 0.33, 0);
+  const blanketCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.13, 24, 1, false, 0, Math.PI), sheetMat);
   blanketCuff.rotation.z = Math.PI / 2;
   blanketCuff.rotation.x = -Math.PI / 2;
   blanketCuff.scale.set(1.0, 1.0, 0.58);
-  blanketCuff.position.set(-0.19, 0.355, 0);
+  blanketCuff.position.set(-0.22, 0.335, 0);
   blanketGroup.add(blanketMain, blanketCuff);
 
-  // Hug Bolster Pillow (Dakimakura) for anim #2!
-  const bolster = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.52, 10, 16), new THREE.MeshStandardMaterial({
-    color: 0xfda4af, emissive: 0xfb7185, emissiveIntensity: 0.25, roughness: 0.5,
+  // Dakimakura Bolster Pillow
+  const bolster = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.48, 10, 16), new THREE.MeshStandardMaterial({
+    color: 0xfda4af, emissive: 0xfb7185, emissiveIntensity: 0.26, roughness: 0.48,
   }));
   bolster.rotation.z = Math.PI * 0.47;
-  bolster.position.set(-0.10, 0.47, 0.18);
+  bolster.position.set(-0.08, 0.44, 0.17);
   bolster.visible = false;
 
-  // Cozy Bedside Nightstand + Warm Glowing Star Night-Lamp!
+  // Bedside Nightstand + Glowing Star Night-Lamp
   const nightStand = new THREE.Group();
-  const nsTable = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.34, 16), woodMat);
-  nsTable.position.set(-0.68, 0.17, -0.62);
-  const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, 0.14, 10), goldMat);
-  lampStem.position.set(-0.68, 0.40, -0.62);
-  const lampStar = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.085, 0),
-    new THREE.MeshBasicMaterial({ color: 0xfef08a })
-  );
-  lampStar.position.set(-0.68, 0.50, -0.62);
-  const warmSleepLight = new THREE.PointLight(0xffcf87, 1.45, 2.8);
-  warmSleepLight.position.set(-0.52, 0.82, -0.32);
+  const nsTable = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.30, 16), woodMat);
+  nsTable.position.set(-0.78, 0.15, -0.54);
+  const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.022, 0.12, 10), goldMat);
+  lampStem.position.set(-0.78, 0.36, -0.54);
+  const lampStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.072, 0), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  lampStar.position.set(-0.78, 0.45, -0.54);
+  const warmSleepLight = new THREE.PointLight(0xffcf87, 1.35, 2.8);
+  warmSleepLight.position.set(-0.56, 0.78, -0.30);
   nightStand.add(nsTable, lampStem, lampStar, warmSleepLight);
 
-  // Floating 3D Dream Stars above bed
   const dreamStars = [];
   for (let i = 0; i < 6; i++) {
     const dm = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.028, 0),
+      new THREE.OctahedronGeometry(0.024, 0),
       new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfef08a : 0xfbcfe8, transparent: true, opacity: 0.85 })
     );
     bedRoot.add(dm);
-    dreamStars.push({ m: dm, phase: (i / 6) * Math.PI * 2, r: 0.35 + (i % 2) * 0.18 });
+    dreamStars.push({ m: dm, phase: (i / 6) * Math.PI * 2, r: 0.30 + (i % 2) * 0.15 });
   }
 
-  // Royal Bed Upgrade Golden Canopy Posts & Crown Finials
   const royalGroup = new THREE.Group();
-  for (const sx of [-0.80, 0.80]) {
-    for (const sz of [-0.42, 0.42]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.86, 10), goldMat);
-      post.position.set(sx, 0.46, sz);
-      const finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.052, 0), goldMat);
-      finial.position.set(sx, 0.92, sz);
+  for (const sx of [-0.88, 0.79]) {
+    for (const sz of [-0.38, 0.38]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.78, 10), goldMat);
+      post.position.set(sx, 0.42, sz);
+      const finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.044, 0), goldMat);
+      finial.position.set(sx, 0.84, sz);
       royalGroup.add(post, finial);
     }
   }
   royalGroup.visible = false;
 
   bedRoot.add(
-    cozyRug, bedBase, hbPanel, hbCushion, footboard, mattress,
-    headPillowBack, headPillow, plushGroup, blanketGroup, bolster, nightStand, royalGroup
+    cozyRug, bedFrameGroup, mattress, pillowGroup, blanketGroup, bolster, nightStand, royalGroup
   );
 
-  // ── B. 3D Affection Props (Glowing Headpat Hand + Flying Kiss Heart!) ─────
+  // ── B. 8 Sculpted 3D Props for the 12 Rewritten Affection Animations! ─────
+  const affPropsGroup = new THREE.Group();
+  scene.add(affPropsGroup);
+
+  // 1. Headpat Hand (#01)
   const patHandGroup = new THREE.Group();
   const patPalm = new THREE.Mesh(
-    new THREE.SphereGeometry(0.085, 14, 10),
-    new THREE.MeshStandardMaterial({ color: 0xffe4e6, emissive: 0xfda4af, emissiveIntensity: 0.45, transparent: true, opacity: 0.88 })
+    new THREE.SphereGeometry(0.082, 14, 10),
+    new THREE.MeshStandardMaterial({ color: 0xffe4e6, emissive: 0xfda4af, emissiveIntensity: 0.45, transparent: true, opacity: 0.9 })
   );
-  patPalm.scale.set(1.15, 0.38, 1.25);
+  patPalm.scale.set(1.15, 0.36, 1.25);
   patHandGroup.add(patPalm);
   patHandGroup.visible = false;
-  scene.add(patHandGroup);
+  affPropsGroup.add(patHandGroup);
 
-  const kissHeart = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.085, 1),
-    new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xfb7185, emissiveIntensity: 0.65, roughness: 0.2 })
-  );
-  kissHeart.scale.set(1.2, 1.1, 0.55);
+  // 2. Flying Kiss Sculpted 3D Heart (#02)
+  const kissHeart = buildSculptedHeart(THREE, 0xf43f5e, 0xfb7185, 1.25);
   kissHeart.visible = false;
-  scene.add(kissHeart);
+  affPropsGroup.add(kissHeart);
 
-  // ── C. 3D Character Transformation (Henshin Magic Circle + Spiral Gems!) ──
+  // 3. Idol Neon Chest Heart (#03)
+  const neonHeart = buildSculptedHeart(THREE, 0xff4d94, 0xf472b6, 1.35);
+  neonHeart.visible = false;
+  affPropsGroup.add(neonHeart);
+
+  // 4. Shy Glowing Blush Cheeks (#04)
+  const blushGroup = new THREE.Group();
+  const blushMat = new THREE.MeshBasicMaterial({ color: 0xff6b9d, transparent: true, opacity: 0.65 });
+  for (const sgn of [-1, 1]) {
+    const bl = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), blushMat);
+    bl.scale.set(1.3, 0.65, 0.5);
+    bl.position.set(sgn * 0.056, -0.015, 0.095);
+    blushGroup.add(bl);
+  }
+  blushGroup.visible = false;
+  affPropsGroup.add(blushGroup);
+
+  // 5. Magical Pirouette Star Ring (#06)
+  const twirlStarsGroup = new THREE.Group();
+  const twirlStars = [];
+  for (let i = 0; i < 8; i++) {
+    const st = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.032, 0),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfef08a : 0xf472b6 })
+    );
+    twirlStarsGroup.add(st);
+    twirlStars.push(st);
+  }
+  twirlStarsGroup.visible = false;
+  affPropsGroup.add(twirlStarsGroup);
+
+  // 6. Plump Pink Heart Floor Cushion (#07)
+  const heartCushion = buildSculptedHeart(THREE, 0xf472b6, 0xec4899, 3.6);
+  heartCushion.rotation.x = -Math.PI / 2;
+  heartCushion.position.set(0, 0.07, 0);
+  heartCushion.visible = false;
+  affPropsGroup.add(heartCushion);
+
+  // 7. Twin Fluffy Cheerleader Pom-Poms (#10)
+  function buildPomPom() {
+    const g = new THREE.Group();
+    const cols = [0xf472b6, 0xfacc15, 0xffffff];
+    for (let i = 0; i < 12; i++) {
+      const puff = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.044, 0),
+        new THREE.MeshStandardMaterial({ color: cols[i % 3], emissive: cols[i % 3], emissiveIntensity: 0.32, roughness: 0.4 })
+      );
+      const a = (i / 12) * Math.PI * 2;
+      puff.position.set(Math.cos(a) * 0.045, Math.sin(a * 2) * 0.035, Math.sin(a) * 0.045);
+      g.add(puff);
+    }
+    return g;
+  }
+  const pomL = buildPomPom();
+  const pomR = buildPomPom();
+  pomL.visible = false;
+  pomR.visible = false;
+  affPropsGroup.add(pomL, pomR);
+
+  // 8. Giant Overhead Glowing Heart (#11)
+  const overheadHeart = buildSculptedHeart(THREE, 0xf43f5e, 0xfef08a, 1.95);
+  overheadHeart.visible = false;
+  affPropsGroup.add(overheadHeart);
+
+  // 9. Sculpted Ribbon-Wrapped Rose Bouquet (#12)
+  const bouquetGroup = new THREE.Group();
+  const wrapCone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.11, 0.24, 14),
+    new THREE.MeshStandardMaterial({ color: 0xffe4e6, emissive: 0xfbcfe8, emissiveIntensity: 0.2, roughness: 0.5 })
+  );
+  wrapCone.rotation.x = Math.PI;
+  wrapCone.position.y = -0.06;
+  const ribbonBow = new THREE.Mesh(
+    new THREE.TorusGeometry(0.045, 0.014, 8, 16),
+    new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0xf43f5e, emissiveIntensity: 0.35 })
+  );
+  ribbonBow.position.set(0, -0.05, 0.06);
+  bouquetGroup.add(wrapCone, ribbonBow);
+  const roseCols = [0xe11d48, 0xf43f5e, 0xfb7185, 0xfda4af, 0xfef08a];
+  for (let i = 0; i < 7; i++) {
+    const rose = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.036, 1),
+      new THREE.MeshStandardMaterial({ color: roseCols[i % roseCols.length], emissive: roseCols[i % roseCols.length], emissiveIntensity: 0.25, roughness: 0.35 })
+    );
+    const a = (i / 6) * Math.PI * 2;
+    const r = i === 0 ? 0 : 0.055;
+    rose.position.set(Math.cos(a) * r, 0.075 + (i === 0 ? 0.015 : 0), Math.sin(a) * r);
+    bouquetGroup.add(rose);
+  }
+  bouquetGroup.rotation.x = 0.48;
+  bouquetGroup.visible = false;
+  affPropsGroup.add(bouquetGroup);
+
+  function hideAllAffProps() {
+    patHandGroup.visible = false;
+    kissHeart.visible = false;
+    neonHeart.visible = false;
+    blushGroup.visible = false;
+    twirlStarsGroup.visible = false;
+    heartCushion.visible = false;
+    pomL.visible = false;
+    pomR.visible = false;
+    overheadHeart.visible = false;
+    bouquetGroup.visible = false;
+  }
+
+  // ── C. 3D Character Transformation (Henshin Magic Circle + Spiral Gems) ───
   const henshinGroup = new THREE.Group();
   henshinGroup.visible = false;
   scene.add(henshinGroup);
@@ -352,12 +442,12 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
   }
 
   const HENSHIN_PALETTES = [
-    [0xf472b6, 0xfbcfe8, '🌸'], // Sakura Storm
-    [0xfacc15, 0xfef08a, '✨'], // Magical Star Seal
-    [0x22d3ee, 0xbae6fd, '⚡'], // Cyber Teleport
-    [0xf43f5e, 0xfda4af, '🔥'], // Crimson Flame
-    [0x60a5fa, 0xe0f2fe, '❄️'], // Crystal Prism
-    [0xa855f7, 0xe9d5ff, '🌙'], // Moonlight Goddess
+    [0xf472b6, 0xfbcfe8, 'sakura'],
+    [0xfacc15, 0xfef08a, 'sparkle'],
+    [0x22d3ee, 0xbae6fd, 'lightning'],
+    [0xf43f5e, 0xfda4af, 'flame'],
+    [0x60a5fa, 0xe0f2fe, 'snowflake'],
+    [0xa855f7, 0xe9d5ff, 'moon'],
   ];
 
   // ── D. 3D Market Auras (5 Themes) & Head Gear (Crown / Halo) ──────────────
@@ -393,10 +483,24 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
   headGearGroup.add(crownMesh, haloMesh);
 
   let henshinTimer = 0;
-  let henshinDur = 1.25;
+  let henshinDur = 1.20;
   let henshinTheme = 0;
   let affBlend = 0;
+  let affElapsed = 0;
+  let lastAffIdx = -1;
   let bedBlend = 0;
+  let sleepElapsed = 0;
+  let wakeElapsed = 0;
+  let lastSleepIdx = -99;
+  let resolvedSleepIdx = 0;
+  let sleepPoseBlend = 1.0;
+  let bedSetupSparkled = false;
+  let blanketSlide = 0.0;
+  let bolsterScale = 0.0;
+  const _wakeStartPos = new THREE.Vector3();
+  const _wakeStartQuat = new THREE.Quaternion();
+  let wakeCaptured = false;
+  let wasAffActive = false;
   let zzzTimer = 0;
   let heartTimer = 0;
   const _headPos = new THREE.Vector3();
@@ -411,7 +515,7 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
     henshinTimer = henshinDur;
     henshinGroup.visible = true;
     audio.playHenshin();
-    if (spawnBurstParticles) spawnBurstParticles(pal[2], 7);
+    if (spawnBurstParticles) spawnBurstParticles(pal[2], 6);
   }
 
   function updateAurasAndGear(t, activeAura, activeGear, isBusyHidden, currentVrm) {
@@ -419,14 +523,8 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
       auraGroup.visible = false;
     } else {
       auraGroup.visible = true;
-      auraGroup.position.set(rootPivot.position.x, 0, 0);
-      const auraCols = {
-        1: [0xf472b6, 0xfbcfe8], // Sakura
-        2: [0x22d3ee, 0xfacc15], // Lightning
-        3: [0xef4444, 0xf97316], // Demon Flame
-        4: [0x7dd3fc, 0xffffff], // Snow Crystal
-        5: [0xfacc15, 0xfef08a], // Idol Stars
-      }[activeAura] || [0xf472b6, 0xffffff];
+      auraGroup.position.set(rootPivot.position.x, 0, rootPivot.position.z);
+      const auraCols = LIFE_AURA_COLORS[activeAura] || LIFE_AURA_DEFAULT;
 
       for (let i = 0; i < auraOrbs.length; i++) {
         const o = auraOrbs[i];
@@ -434,15 +532,12 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
         const a = o.phase + t * (activeAura === 2 ? 4.8 : 1.9);
         let y = 0.6;
         if (activeAura === 1 || activeAura === 4) {
-          // Falling petals / snow crystals!
           y = 1.55 - ((t * 0.55 + o.yPhase) % 1.50);
           o.m.scale.set(1.2, 0.45, 0.9);
         } else if (activeAura === 3) {
-          // Rising crimson flames!
           y = 0.08 + ((t * 0.95 + o.yPhase) % 1.45);
           o.m.scale.set(0.8, 1.5, 0.8);
         } else {
-          // Orbiting stars / lightning sparks!
           y = 0.35 + ((i / auraOrbs.length) * 1.1) + Math.sin(t * 3.5 + i) * 0.08;
           o.m.scale.setScalar(activeAura === 2 ? (0.6 + Math.random() * 0.8) : 1.0);
         }
@@ -458,6 +553,7 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
       headGearGroup.visible = true;
       crownMesh.visible = activeGear === 1;
       haloMesh.visible = activeGear === 2;
+      try { currentVrm.humanoid.update(); } catch (_) {}
       currentVrm.scene.updateMatrixWorld(true);
       headNode.getWorldPosition(_headPos);
       headNode.getWorldQuaternion(_headQuat);
@@ -472,19 +568,21 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
       nekoState,
       affectionIdx = 0,
       sleepIdx = 0,
+      isBedWaking = false,
+      happiness = 85,
       activeAura = 0,
       activeGear = 0,
+      royalBedEnabled = true,
       unlockedMask = 0,
       isFighting = false,
-      isDragging = false,
       isFalling = false,
       currentVrm,
     } = opts;
 
-    // 1. Update Henshin Character-Switch Magic Circle & Scale-Spin Entrance!
+    // 1. Character-Switch Henshin Magic Circle
     if (henshinTimer > 0) {
       henshinTimer = Math.max(0, henshinTimer - dt);
-      const u = 1.0 - (henshinTimer / henshinDur); // 0 -> 1
+      const u = 1.0 - (henshinTimer / henshinDur);
       const fade = u < 0.7 ? 1.0 : (1.0 - (u - 0.7) / 0.3);
       magicRing1.rotation.z = t * 3.8;
       magicRing2.rotation.z = -t * 5.2;
@@ -503,12 +601,9 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
         s.m.material.opacity = fade;
       }
 
-      if (!isFighting) {
-        const popScale = u < 0.35 ? lerp(0.25, 1.08, u / 0.35) : lerp(1.08, 1.0, (u - 0.35) / 0.65);
+      if (!isFighting && nekoState !== 'sleep') {
+        const popScale = u < 0.35 ? lerp(0.55, 1.05, u / 0.35) : lerp(1.05, 1.0, (u - 0.35) / 0.65);
         rootPivot.scale.setScalar(popScale);
-        if (u < 0.45) {
-          rootPivot.rotation.y += dt * (1.0 - u / 0.45) * 14.0;
-        }
       }
       if (henshinTimer <= 0) {
         henshinGroup.visible = false;
@@ -516,346 +611,761 @@ export function createLifeEngine({ THREE, scene, camera, rootPivot, setVrmBoneLe
       }
     }
 
-    const wantBed = !isFighting && !isDragging && !isFalling && nekoState === 'sleep';
-    const wantAff = !isFighting && !isDragging && !isFalling && nekoState === 'affection';
+    const wantBed = !isFighting && !isFalling && nekoState === 'sleep';
+    const wantAff = !isFighting && !isFalling && nekoState === 'affection';
 
-    // 2. Update Sculpted 3D Kawaii Bed, 3/4 Cozy Camera & 8 Living Sleep Animations!
-    bedBlend = lerp(bedBlend, wantBed ? 1.0 : 0.0, Math.min(1, dt * 5.5));
+    // 2. Persistent 3D Bed Sleep: Staged 3D Bed Assembly + Mood/Time-Aware Sleep + 3-Stage Wake-Up!
+    const smooth01 = (x) => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
+    const easeOutBack = (x) => {
+      const c = clamp(x, 0, 1);
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    };
+
+    if (wantBed) {
+      if (lastSleepIdx === -99) {
+        // Fresh bed session: pick mood & time-of-day aware pose if sleepIdx < 0!
+        sleepElapsed = 0;
+        sleepPoseBlend = 1.0;
+        bedSetupSparkled = false;
+        audio.playBedChime(false);
+        if (sleepIdx < 0) {
+          const hr = new Date().getHours();
+          if (hr >= 6 && hr < 11) {
+            resolvedSleepIdx = happiness >= 85 ? 5 : 7; // Happy morning dream kick or morning stretch
+          } else if (hr >= 0 && hr < 6) {
+            resolvedSleepIdx = happiness < 55 ? 4 : 0;  // Deep midnight tucked/side curl
+          } else if (happiness >= 85) {
+            resolvedSleepIdx = Math.random() < 0.5 ? 5 : 2; // Playful dream_kick or hug_bolster
+          } else if (happiness < 55) {
+            resolvedSleepIdx = Math.random() < 0.55 ? 4 : 3; // Comfort tucked_deep or toss_and_turn
+          } else {
+            const calmPool = [0, 1, 6];
+            resolvedSleepIdx = calmPool[Math.floor(Math.random() * calmPool.length)];
+          }
+        } else {
+          resolvedSleepIdx = ((sleepIdx % BED_SLEEP_ANIMATIONS.length) + BED_SLEEP_ANIMATIONS.length) % BED_SLEEP_ANIMATIONS.length;
+        }
+        lastSleepIdx = sleepIdx;
+      } else if (lastSleepIdx !== sleepIdx && sleepIdx >= 0) {
+        resolvedSleepIdx = ((sleepIdx % BED_SLEEP_ANIMATIONS.length) + BED_SLEEP_ANIMATIONS.length) % BED_SLEEP_ANIMATIONS.length;
+        lastSleepIdx = sleepIdx;
+        sleepPoseBlend = 0.0; // Smooth roll/shift into newly selected pose!
+      }
+      sleepElapsed += dt;
+      sleepPoseBlend = Math.min(1.0, sleepPoseBlend + dt * 2.4);
+      if (isBedWaking) {
+        if (!wakeCaptured) {
+          wakeCaptured = true;
+          _wakeStartPos.copy(rootPivot.position);
+          _wakeStartQuat.copy(rootPivot.quaternion);
+          audio.playBedChime(true);
+        }
+        wakeElapsed += dt;
+      } else {
+        wakeElapsed = 0;
+        wakeCaptured = false;
+      }
+    } else {
+      sleepElapsed = 0;
+      wakeElapsed = 0;
+      lastSleepIdx = -99;
+      wakeCaptured = false;
+      bedSetupSparkled = false;
+      sleepPoseBlend = 1.0;
+    }
+
+    bedBlend = lerp(bedBlend, wantBed ? 1.0 : 0.0, 1 - Math.exp(-6.5 * dt));
     if (bedBlend > 0.01) {
       bedRoot.visible = true;
-      bedRoot.scale.setScalar(lerp(0.85, 1.0, bedBlend));
-      royalGroup.visible = (unlockedMask & 128) !== 0;
+      bedRoot.scale.setScalar(0.94);
+      royalGroup.visible = ((unlockedMask & 128) !== 0) && royalBedEnabled;
 
-      // Smoothly glide camera to a warm 3/4 overhead bedroom view so bed & sleeping face look gorgeous!
-      if (camera && !isFighting) {
-        camera.position.set(
-          lerp(0, 0.22, bedBlend),
-          lerp(1.02, 1.92, bedBlend),
-          lerp(4.02, 3.25, bedBlend)
-        );
-        camera.lookAt(
-          lerp(0, -0.04, bedBlend),
-          lerp(0.90, 0.46, bedBlend),
-          0
-        );
+      // ── Staged 3D Bed Assembly (0.0 -> 0.85s) & Reverse Pack-Away on Wake (1.0 -> 1.48s) ──
+      const packFactor = isBedWaking ? (1.0 - smooth01((wakeElapsed - 0.98) / 0.48)) : 1.0;
+      const rugK      = smooth01(sleepElapsed / 0.22) * packFactor;
+      const frameK    = easeOutBack((sleepElapsed - 0.08) / 0.28) * packFactor;
+      const mattressK = easeOutBack((sleepElapsed - 0.20) / 0.28) * packFactor;
+      const pillowK   = easeOutBack((sleepElapsed - 0.32) / 0.28) * packFactor;
+      const standK    = easeOutBack((sleepElapsed - 0.42) / 0.30) * packFactor;
+
+      cozyRug.scale.set(1.16 * Math.max(0.001, rugK), 1.0, 0.76 * Math.max(0.001, rugK));
+
+      bedFrameGroup.scale.setScalar(Math.max(0.001, frameK));
+      bedFrameGroup.position.y = (1.0 - clamp(frameK, 0, 1.15)) * 0.18;
+
+      const matSc = Math.max(0.001, mattressK);
+      const matSquish = mattressK > 0.7 && mattressK < 1.08 ? (1.0 - Math.sin(clamp((mattressK - 0.7) / 0.38, 0, 1) * Math.PI) * 0.14) : 1.0;
+      mattress.scale.set(matSc, matSc * matSquish, matSc);
+      mattress.position.y = 0.27 + (1.0 - clamp(mattressK, 0, 1.12)) * 0.24;
+
+      const pilSc = Math.max(0.001, pillowK);
+      pillowGroup.scale.setScalar(pilSc);
+      pillowGroup.position.y = (1.0 - clamp(pillowK, 0, 1.12)) * 0.22;
+
+      const stSc = Math.max(0.001, standK);
+      nightStand.scale.setScalar(stSc);
+      nightStand.position.y = (1.0 - clamp(standK, 0, 1.12)) * -0.18;
+      if (royalGroup.visible) {
+        royalGroup.scale.set(1.0, Math.max(0.001, stSc), 1.0);
       }
 
-      // Animate floating dream stars & gentle star-lamp pulse
-      lampStar.rotation.y = t * 1.4;
-      warmSleepLight.intensity = 1.35 + Math.sin(t * 2.2) * 0.25;
+      if (!bedSetupSparkled && sleepElapsed >= 0.48 && !isBedWaking) {
+        bedSetupSparkled = true;
+        if (spawnBurstParticles) spawnBurstParticles('sparkle', 5);
+      }
+
+      // ── Mood & Time-of-Day Bedside Atmosphere Lighting ──
+      const hourNow = new Date().getHours();
+      const isNight = (hourNow >= 22 || hourNow < 6);
+      const isMorning = (hourNow >= 6 && hourNow < 11);
+      if (happiness >= 85) {
+        warmSleepLight.color.setHex(0xffb6d9);
+        lampStar.material.color.setHex(0xfde047);
+      } else if (happiness < 55 || isNight) {
+        warmSleepLight.color.setHex(0x93c5fd);
+        lampStar.material.color.setHex(0xbae6fd);
+      } else if (isMorning) {
+        warmSleepLight.color.setHex(0xfde68a);
+        lampStar.material.color.setHex(0xfef08a);
+      } else {
+        warmSleepLight.color.setHex(0xffcf87);
+        lampStar.material.color.setHex(0xfef08a);
+      }
+
+      if (camera && !isFighting) {
+        const viewAlpha = isBedWaking
+          ? (1.0 - smooth01(wakeElapsed / 1.42)) * bedBlend
+          : smooth01(bedBlend);
+        camera.position.set(
+          -0.04 * viewAlpha,
+          lerp(BASE_CAM_Y, 1.62, viewAlpha),
+          lerp(BASE_CAM_Z, 5.28, viewAlpha)
+        );
+        camera.lookAt(-0.04 * viewAlpha, lerp(BASE_LOOK_Y, 0.78, viewAlpha), 0);
+      }
+
+      lampStar.rotation.y = t * 1.15;
+      lampStar.position.y = 0.45 + Math.sin(t * 2.0) * 0.012;
+      warmSleepLight.intensity = (1.32 + Math.sin(t * 1.9) * 0.18) * packFactor;
+      plushGroup.rotation.z = Math.sin(t * 1.4) * 0.045;
       for (let i = 0; i < dreamStars.length; i++) {
         const ds = dreamStars[i];
-        const a = ds.phase + t * 0.75;
+        const a = ds.phase + t * 0.68;
+        const hPhase = (t * 0.19 + i * 0.18) % 1.0;
         ds.m.position.set(
-          -0.20 + Math.cos(a) * ds.r,
-          0.78 + ((t * 0.22 + i * 0.18) % 0.55),
+          -0.16 + Math.cos(a) * ds.r,
+          0.72 + hPhase * 0.52,
           Math.sin(a) * (ds.r * 0.65)
         );
-        ds.m.rotation.set(t * 2, a, 0);
+        ds.m.material.opacity = Math.sin(hPhase * Math.PI) * 0.82 * packFactor;
+        ds.m.rotation.set(t * 1.8, a, 0);
       }
 
-      const sAnim = BED_SLEEP_ANIMATIONS[((sleepIdx % BED_SLEEP_ANIMATIONS.length) + BED_SLEEP_ANIMATIONS.length) % BED_SLEEP_ANIMATIONS.length];
-      bolster.visible = sAnim.id === 'hug_bolster';
-      const isSittingEdge = sAnim.id === 'sit_nod_off' || sAnim.id === 'morning_stretch';
+      const rawSleepAnim = BED_SLEEP_ANIMATIONS[resolvedSleepIdx] || BED_SLEEP_ANIMATIONS[0];
+      const sleepPresetId = SLEEP_PRESET_IDS.includes(rawSleepAnim?.id)
+        ? rawSleepAnim.id
+        : (SLEEP_PRESET_IDS[((rawSleepAnim?.posePreset ?? resolvedSleepIdx) % SLEEP_PRESET_IDS.length + SLEEP_PRESET_IDS.length) % SLEEP_PRESET_IDS.length] || 'side_curl');
+      const sAnim = { ...rawSleepAnim, id: sleepPresetId };
+      const isSittingPose = sAnim.id === 'sit_nod_off' || sAnim.id === 'morning_stretch';
       const isProneKick = sAnim.id === 'dream_kick';
-      blanketGroup.visible = !isSittingEdge && !isProneKick;
+      // Character climbs in right after bed frame & mattress land (~0.32 -> 0.96s)!
+      const settleK = smooth01((sleepElapsed - 0.30) / 0.62);
 
-      const breathe = Math.sin(t * 2.0);
-      blanketGroup.scale.y = 1.0 + breathe * 0.035;
-      blanketGroup.position.x = sAnim.id === 'tucked_deep' ? -0.10 : 0.0;
+      const wantBolster = !isBedWaking && sAnim.id === 'hug_bolster' && settleK > 0.25;
+      bolsterScale = lerp(bolsterScale, wantBolster ? 1.0 : 0.0, 1 - Math.exp(-7.5 * dt));
+      bolster.visible = bolsterScale > 0.02;
+      if (bolster.visible) {
+        const hugPulse = Math.sin(t * 1.8) * 0.03;
+        bolster.scale.set(bolsterScale * (1.0 - hugPulse), bolsterScale * (1.0 + hugPulse), bolsterScale);
+      }
+
+      const wantBlanket = !isSittingPose && !isProneKick && (!isBedWaking || wakeElapsed < 0.42) && settleK > 0.30;
+      blanketSlide = lerp(blanketSlide, wantBlanket ? 1.0 : 0.0, 1 - Math.exp(-(isBedWaking ? 8.5 : 5.2) * dt));
+      blanketGroup.visible = blanketSlide > 0.02;
+
+      const breathFreq = happiness < 55 ? 1.45 : (happiness >= 85 ? 2.05 : 1.75);
+      const breathe = Math.sin(t * breathFreq);
+      const breatheDeep = Math.sin(t * breathFreq - 0.5);
+      headPillow.scale.set(1.05 + breathe * 0.02, 1.0, 0.65 - breathe * 0.025);
+
+      const peekCycle = sAnim.id === 'tucked_deep' ? smooth01((Math.sin(t * 1.15) - 0.15) / 0.55) : 0;
+      const baseBlanketX = sAnim.id === 'tucked_deep' ? lerp(-0.15, -0.04, peekCycle) : 0.0;
+      blanketGroup.position.x = lerp(0.58, baseBlanketX, blanketSlide);
+      blanketGroup.position.y = lerp(-0.04, 0.0, blanketSlide) + breathe * 0.008;
+      blanketGroup.scale.set(lerp(0.55, 1.0, blanketSlide), 1.0 + breathe * 0.032, 1.0);
 
       zzzTimer -= dt;
-      if (zzzTimer <= 0 && spawnBurstParticles && sAnim.id !== 'morning_stretch') {
-        zzzTimer = 1.45;
-        spawnBurstParticles('💤', 1);
+      if (zzzTimer <= 0 && spawnBurstParticles && !isBedWaking && sleepElapsed > 0.9) {
+        zzzTimer = happiness >= 85 ? 1.65 : 2.1;
+        const sym = sAnim.id === 'morning_stretch' ? 'sun'
+                  : (happiness >= 85 && Math.random() < 0.45 ? 'heart_spark'
+                  : (isNight ? 'moon' : 'zzz'));
+        spawnBurstParticles(sym, 1);
       }
 
       if (currentVrm?.humanoid) {
         const hips = currentVrm.humanoid.getNormalizedBoneNode('hips');
         const restH = currentVrm.humanoid?.normalizedRestPose?.hips?.position?.[1] || 0.85;
-        // Neutralize shoulders/neck/feet from previous clips and softly curl fingers!
-        setVrmBoneLerp(currentVrm, 'leftShoulder',  0, 0, 0, bedBlend);
-        setVrmBoneLerp(currentVrm, 'rightShoulder', 0, 0, 0, bedBlend);
-        setVrmBoneLerp(currentVrm, 'upperChest',    breathe * 0.025, 0, 0, bedBlend);
-        setVrmBoneLerp(currentVrm, 'neck',          0, 0, 0, bedBlend);
-        setVrmBoneLerp(currentVrm, 'leftFoot',      0.18, 0, 0, bedBlend);
-        setVrmBoneLerp(currentVrm, 'rightFoot',     0.18, 0, 0, bedBlend);
-        curlFingers(currentVrm, 0.58, bedBlend);
+        const poseK = 1 - Math.exp(-8.5 * dt);
+        const softBlend = clamp(bedBlend * (0.25 + 0.75 * smooth01(sleepPoseBlend)), 0.08, 1.0);
+        const boneAlpha = Math.min(1.0, Math.max(poseK, 0.14) * softBlend);
+        resetBodyNeutral(currentVrm, boneAlpha * 0.42);
+        curlFingers(currentVrm, 0.52, boneAlpha);
 
-        if (isSittingEdge) {
-          // #07 Bedside Nod-Off & Snap Awake  |  #08 Morning Yawn & Big Stretch!
-          rootPivot.position.set(0, 0.06 * bedBlend, 0.34 * bedBlend);
-          rootPivot.quaternion.slerp(_qIdent, bedBlend);
-          if (hips) hips.position.set(0, lerp(hips.position.y, restH * 0.48, bedBlend), 0);
-          const legSwing = Math.sin(t * 2.6) * 0.10;
-          setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -1.36, 0,  0.09, bedBlend);
-          setVrmBoneLerp(currentVrm, 'rightUpperLeg', -1.36, 0, -0.09, bedBlend);
-          setVrmBoneLerp(currentVrm, 'leftLowerLeg',   1.38 + legSwing, 0, 0, bedBlend);
-          setVrmBoneLerp(currentVrm, 'rightLowerLeg',  1.38 - legSwing, 0, 0, bedBlend);
+        if (isBedWaking) {
+          // ── Cinematic 3-Stage Wake-Up FROM exact last bed position: Sit Up -> Stretch & Yawn -> Step Down! ──
+          const sitUpK = smooth01(wakeElapsed / 0.52);
+          const stretchK = Math.sin(smooth01((wakeElapsed - 0.42) / 0.60) * Math.PI);
+          const standMoveK = smooth01((wakeElapsed - 0.96) / 0.50);
+
+          const edgeX = 0.0, edgeY = 0.04, edgeZ = 0.30;
+          rootPivot.position.set(
+            lerp(lerp(_wakeStartPos.x, edgeX, sitUpK), 0.0, standMoveK),
+            lerp(lerp(_wakeStartPos.y, edgeY, sitUpK), 0.0, standMoveK),
+            lerp(lerp(_wakeStartPos.z, edgeZ, sitUpK), 0.0, standMoveK)
+          );
+          rootPivot.quaternion.copy(_wakeStartQuat).slerp(_qIdent, smooth01(wakeElapsed / 0.58));
+
+          if (hips) hips.position.set(0, lerp(lerp(restH * 0.85, restH * 0.48, sitUpK), restH, standMoveK), 0);
+
+          setVrmBoneLerp(currentVrm, 'leftUpperLeg',  lerp(-1.32, 0, standMoveK), 0,  0.08 * (1 - standMoveK), 0.35);
+          setVrmBoneLerp(currentVrm, 'rightUpperLeg', lerp(-1.32, 0, standMoveK), 0, -0.08 * (1 - standMoveK), 0.35);
+          setVrmBoneLerp(currentVrm, 'leftLowerLeg',  lerp(1.36, 0, standMoveK), 0, 0, 0.35);
+          setVrmBoneLerp(currentVrm, 'rightLowerLeg', lerp(1.36, 0, standMoveK), 0, 0, 0.35);
+          setVrmBoneLerp(currentVrm, 'spine', -0.20 * stretchK, 0, Math.sin(wakeElapsed * 3.5) * 0.04 * stretchK, 0.35);
+          setVrmBoneLerp(currentVrm, 'chest', -0.12 * stretchK, 0, 0, 0.35);
+          setVrmBoneLerp(currentVrm, 'head',  -0.14 * stretchK, Math.sin(wakeElapsed * 2.2) * 0.08, 0.06 * stretchK, 0.35);
+
+          solveArmIK(currentVrm, true,  lerp(-0.04, 0.14, stretchK), lerp(-0.20, 0.34, stretchK), lerp(0.14, 0.06, stretchK),  0.42, -0.55, 0.2, 0.35);
+          solveArmIK(currentVrm, false, lerp( 0.04,-0.14, stretchK), lerp(-0.20, 0.34, stretchK), lerp(0.14, 0.06, stretchK), -0.42, -0.55, 0.2, 0.35);
+
+          if (currentVrm.expressionManager) {
+            try {
+              currentVrm.expressionManager.setValue('blink', stretchK > 0.35 ? 0.90 : 0.0);
+              currentVrm.expressionManager.setValue('aa', stretchK * 0.62);
+              currentVrm.expressionManager.setValue('oh', stretchK * 0.25);
+              currentVrm.expressionManager.setValue('happy', standMoveK > 0.2 ? 0.95 : 0.45);
+              currentVrm.expressionManager.setValue('surprised', 0);
+            } catch (_) {}
+          }
+        } else if (isSittingPose || settleK < 0.03) {
+          // ── #07 Bedside Nod-Off & Startle Eye-Rub  |  #08 Cozy Morning Stretch & Yawn ──
+          rootPivot.position.lerp(_tmpPos.set(0, 0.04 * bedBlend, 0.30 * bedBlend), poseK);
+          rootPivot.quaternion.slerp(_qIdent, poseK);
+          if (hips) hips.position.set(0, lerp(hips.position.y, lerp(restH, restH * 0.47, bedBlend), poseK), 0);
+          const legSwing = Math.sin(t * 2.1) * 0.11;
+          setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -1.36, 0,  0.09, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'rightUpperLeg', -1.36, 0, -0.09, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'leftLowerLeg',   1.38 + legSwing, 0, 0, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'rightLowerLeg',  1.38 - legSwing, 0, 0, boneAlpha);
 
           if (sAnim.id === 'sit_nod_off') {
-            // Slowly nods head down... snaps awake surprised... rubs eye!
-            const cyc = (t * 0.32) % 1.0; // ~3.1s loop
-            const nod = cyc < 0.62 ? (cyc / 0.62) : (cyc < 0.72 ? (1.0 - (cyc - 0.62) / 0.10) : 0.08);
-            const rubbing = cyc >= 0.74;
-            setVrmBoneLerp(currentVrm, 'spine', 0.06 + nod * 0.22, 0, Math.sin(t * 1.4) * 0.05, bedBlend);
-            setVrmBoneLerp(currentVrm, 'chest', nod * 0.12, 0, 0, bedBlend);
-            setVrmBoneLerp(currentVrm, 'head',  0.06 + nod * 0.48, 0, nod * 0.12, bedBlend);
+            const cyc = (t * 0.26) % 1.0;
+            const nod = cyc < 0.58
+              ? Math.pow(cyc / 0.58, 1.8)
+              : (cyc < 0.67 ? (1.0 - smooth01((cyc - 0.58) / 0.09)) : 0.05);
+            const rubbing = cyc >= 0.70 && cyc < 0.94;
+            setVrmBoneLerp(currentVrm, 'spine', 0.06 + nod * 0.28, 0, Math.sin(t * 1.1) * 0.055, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'chest', nod * 0.14 + breathe * 0.02, 0, 0, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'head',  0.06 + nod * 0.54, rubbing ? 0.08 : 0, nod * 0.15, boneAlpha);
             if (rubbing) {
-              const rub = Math.sin(t * 11) * 0.025;
-              solveArmIK(currentVrm, false, 0.07, 0.13 + rub, 0.15, -0.38, -1, 0.2, bedBlend);
+              const rub = Math.sin(t * 10.5) * 0.024;
+              solveArmIK(currentVrm, false, 0.065 + rub * 0.5, 0.135 + rub, 0.15, -0.38, -1, 0.2, boneAlpha);
             } else {
-              solveArmIK(currentVrm, false, 0.04, -0.22, 0.16, -0.40, -1, 0.15, bedBlend);
+              solveArmIK(currentVrm, false, 0.05, -0.22, 0.16, -0.40, -1, 0.15, boneAlpha);
             }
-            solveArmIK(currentVrm, true, -0.04, -0.22, 0.16, 0.40, -1, 0.15, bedBlend);
+            solveArmIK(currentVrm, true, -0.05, -0.22, 0.16, 0.40, -1, 0.15, boneAlpha);
             if (currentVrm.expressionManager) {
               try {
-                const snapWake = cyc >= 0.62 && cyc < 0.75;
-                currentVrm.expressionManager.setValue('blink', snapWake ? 0.0 : clamp(0.45 + nod * 0.55, 0, 1));
+                const snapWake = cyc >= 0.58 && cyc < 0.70;
+                currentVrm.expressionManager.setValue('blink', snapWake ? 0.0 : clamp(0.42 + nod * 0.58, 0, 1));
                 currentVrm.expressionManager.setValue('surprised', snapWake ? 0.82 : 0.0);
                 currentVrm.expressionManager.setValue('oh', snapWake ? 0.45 : 0.0);
+                currentVrm.expressionManager.setValue('aa', 0);
               } catch (_) {}
             }
           } else {
-            // #08 Morning Big Stretch & Sleepy Yawn!
-            const cyc = (Math.sin(t * 1.6) + 1) * 0.5; // 0..1 smooth stretch wave
-            setVrmBoneLerp(currentVrm, 'spine', lerp(0.04, -0.18, cyc), 0, Math.sin(t * 2.0) * 0.08, bedBlend);
-            setVrmBoneLerp(currentVrm, 'chest', lerp(0.02, -0.12, cyc), 0, 0, bedBlend);
-            setVrmBoneLerp(currentVrm, 'head',  lerp(0.04, -0.16, cyc), Math.sin(t * 1.5) * 0.12, 0.06, bedBlend);
-            solveArmIK(currentVrm, true,   lerp(-0.04, 0.10, cyc),  lerp(-0.18, 0.36, cyc), lerp(0.18, 0.05, cyc),  0.42, -0.5, 0.25, bedBlend);
-            solveArmIK(currentVrm, false,  lerp( 0.04,-0.10, cyc),  lerp(-0.18, 0.36, cyc), lerp(0.18, 0.05, cyc), -0.42, -0.5, 0.25, bedBlend);
+            const rawWave = (Math.sin(t * 1.25 - Math.PI * 0.5) + 1) * 0.5;
+            const cyc = smooth01(rawWave);
+            const tiltZ = Math.sin(t * 0.625) * 0.13 * cyc;
+            setVrmBoneLerp(currentVrm, 'spine', lerp(0.05, -0.20, cyc), 0, tiltZ, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'chest', lerp(0.02, -0.14, cyc) + breathe * 0.025, 0, tiltZ * 0.6, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'head',  lerp(0.05, -0.16, cyc), Math.sin(t * 1.1) * 0.10, tiltZ, boneAlpha);
+            solveArmIK(currentVrm, true,  lerp(-0.04, 0.13, cyc), lerp(-0.18, 0.32, cyc), lerp(0.18, 0.06, cyc),  0.42, -0.5, 0.25, boneAlpha);
+            solveArmIK(currentVrm, false, lerp( 0.04,-0.13, cyc), lerp(-0.18, 0.32, cyc), lerp(0.18, 0.06, cyc), -0.42, -0.5, 0.25, boneAlpha);
             if (currentVrm.expressionManager) {
               try {
-                currentVrm.expressionManager.setValue('blink', cyc > 0.45 ? 0.94 : 0.1);
-                currentVrm.expressionManager.setValue('aa', cyc > 0.5 ? (cyc - 0.5) * 1.4 : 0.0);
-                currentVrm.expressionManager.setValue('happy', cyc <= 0.5 ? 0.88 : 0.2);
+                currentVrm.expressionManager.setValue('blink', cyc > 0.42 ? 0.94 : 0.10);
+                currentVrm.expressionManager.setValue('aa', cyc > 0.48 ? (cyc - 0.48) * 1.25 : 0.0);
+                currentVrm.expressionManager.setValue('oh', cyc > 0.55 ? 0.22 : 0.0);
+                currentVrm.expressionManager.setValue('happy', cyc <= 0.48 ? 0.92 : 0.28);
+                currentVrm.expressionManager.setValue('surprised', 0);
               } catch (_) {}
             }
           }
         } else if (isProneKick) {
-          // #06 Lying on Stomach (Prone) Propped on Pillow Happily Kicking Both Feet in the Air!
-          if (hips) hips.position.set(0, restH, 0);
-          const qProne = buildBedBasisQuat(-0.96, 0.25, 0.04, -0.24, -0.88, 0.38);
-          rootPivot.position.set(lerp(0, 0.70, bedBlend), lerp(0, 0.43, bedBlend), lerp(0, 0.04, bedBlend));
-          rootPivot.quaternion.slerp(qProne, bedBlend);
+          // ── #06 Stomach-Lie Propped on Elbows, Cheek-Cupping & Playful Alternating Foot Kick! ──
+          if (hips) hips.position.set(0, lerp(hips.position.y, lerp(restH * 0.52, restH, settleK), poseK), 0);
+          const qProne = buildBedBasisQuat(-0.96, 0.24, 0.04, -0.22, -0.87, 0.41);
+          _tmpPos.set(lerp(0, 0.72, settleK), lerp(0.05, 0.38, settleK), lerp(0.28, 0.03, settleK));
+          rootPivot.position.lerp(_tmpPos, poseK);
+          rootPivot.quaternion.slerp(qProne, poseK);
 
-          const kick = Math.sin(t * 5.6) * 0.44;
-          setVrmBoneLerp(currentVrm, 'spine', -0.22 + breathe * 0.02, 0, 0, bedBlend);
-          setVrmBoneLerp(currentVrm, 'chest', -0.18, 0, 0, bedBlend);
-          setVrmBoneLerp(currentVrm, 'head',  -0.52, Math.sin(t * 2.0) * 0.16, Math.sin(t * 2.8) * 0.10, bedBlend);
-          // Cup chin/prop on pillow with both hands!
-          solveArmIK(currentVrm, true,  -0.06, 0.06, 0.20,  0.42, -1, 0.25, bedBlend);
-          solveArmIK(currentVrm, false,  0.06, 0.06, 0.20, -0.42, -1, 0.25, bedBlend);
-          // Alternate swinging calves up into the air!
-          setVrmBoneLerp(currentVrm, 'leftUpperLeg',   0.08, 0,  0.09, bedBlend);
-          setVrmBoneLerp(currentVrm, 'rightUpperLeg',  0.08, 0, -0.09, bedBlend);
-          setVrmBoneLerp(currentVrm, 'leftLowerLeg',   1.22 + kick, 0, 0, bedBlend);
-          setVrmBoneLerp(currentVrm, 'rightLowerLeg',  1.22 - kick, 0, 0, bedBlend);
+          const kickRate = happiness >= 85 ? 4.8 : 3.9;
+          const kickL = Math.sin(t * kickRate) * 0.42 + Math.sin(t * kickRate * 2) * 0.08;
+          const kickR = Math.sin(t * kickRate + Math.PI) * 0.42 + Math.sin(t * kickRate * 2 + Math.PI) * 0.08;
+          setVrmBoneLerp(currentVrm, 'spine', -0.24 + breathe * 0.025, 0, Math.sin(t * 2.2) * 0.04, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'chest', -0.20, 0, 0, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'head',  -0.50, Math.sin(t * 1.6) * 0.16, Math.sin(t * 2.2) * 0.11, boneAlpha);
+          solveArmIK(currentVrm, true,  -0.06, 0.085, 0.19,  0.42, -1, 0.25, boneAlpha);
+          solveArmIK(currentVrm, false,  0.06, 0.085, 0.19, -0.42, -1, 0.25, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'leftUpperLeg',   0.10, 0,  0.10, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'rightUpperLeg',  0.10, 0, -0.10, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'leftLowerLeg',   1.18 + kickL, 0, 0, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'rightLowerLeg',  1.18 + kickR, 0, 0, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'leftFoot',  0.22 + kickL * 0.25, 0, 0, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'rightFoot', 0.22 + kickR * 0.25, 0, 0, boneAlpha);
           if (currentVrm.expressionManager) {
             try {
-              currentVrm.expressionManager.setValue('happy', 0.92);
-              currentVrm.expressionManager.setValue('blink', 0.88);
-              currentVrm.expressionManager.setValue('oh', Math.max(0, Math.sin(t * 4.2)) * 0.38);
+              currentVrm.expressionManager.setValue('happy', happiness >= 80 ? 0.96 : 0.72);
+              currentVrm.expressionManager.setValue('blink', Math.sin(t * 0.9) > 0.75 ? 0.9 : 0.18);
+              currentVrm.expressionManager.setValue('oh', Math.max(0, Math.sin(t * 3.2)) * 0.28);
+              currentVrm.expressionManager.setValue('aa', 0);
+              currentVrm.expressionManager.setValue('surprised', 0);
             } catch (_) {}
           }
         } else {
-          // Lying Horizontally on Top of Cloud Mattress with Orthonormal Basis (Zero Clipping!)
-          if (hips) hips.position.set(0, restH, 0);
+          // ── #01..#05 Horizontal Mattress Sleep (Cushioned Alignment + Mood-Adaptive Breathing & Rolling!) ──
+          if (hips) hips.position.set(0, lerp(hips.position.y, lerp(restH * 0.52, restH, settleK), poseK), 0);
 
-          let rollBlend = 0; // -1 = facing away/back, 0 = supine (on back), +1 = side-curl facing camera!
+          let rollBlend = 0;
           if (sAnim.id === 'side_curl' || sAnim.id === 'hug_bolster') {
             rollBlend = 1.0;
           } else if (sAnim.id === 'toss_and_turn') {
-            rollBlend = Math.sin(t * 0.85); // Smoothly rolls from side -> back -> other side!
+            const s = Math.sin(t * 0.68);
+            rollBlend = clamp(s * 1.45, -1, 1);
           } else {
-            rollBlend = 0.0; // 'back_peaceful' & 'tucked_deep'
+            rollBlend = 0.0;
           }
 
-          const fz = lerp(0.42, 0.92, Math.abs(rollBlend)) * (rollBlend < -0.2 ? 0.5 : 1.0);
-          const fy = lerp(0.90, 0.38, Math.abs(rollBlend));
-          const qLie = buildBedBasisQuat(-0.99, 0.14, 0.02 * rollBlend, 0.10, fy, fz);
-          rootPivot.position.set(
-            lerp(0, 0.74, bedBlend),
-            lerp(0, 0.46, bedBlend),
-            lerp(0, 0.03 * rollBlend, bedBlend)
-          );
-          rootPivot.quaternion.slerp(qLie, bedBlend);
+          const absRoll = Math.abs(rollBlend);
+          const fz = lerp(0.40, 0.94, absRoll) * (rollBlend < -0.25 ? 0.45 : 1.0);
+          const fy = lerp(0.91, 0.34, absRoll);
+          const qLie = buildBedBasisQuat(-0.99, 0.13, 0.02 * rollBlend, 0.09, fy, fz);
+          _tmpPos.set(lerp(0, 0.74, settleK), lerp(0.05, 0.40, settleK) + breathe * 0.006, lerp(0.28, 0.025 * rollBlend, settleK));
+          rootPivot.position.lerp(_tmpPos, poseK);
+          rootPivot.quaternion.slerp(qLie, poseK);
 
-          const kneeCurl = Math.abs(rollBlend);
-          const nestle = Math.sin(t * 1.4) * 0.04;
-          setVrmBoneLerp(currentVrm, 'spine', lerp(0.03, 0.18, kneeCurl) + breathe * 0.025, rollBlend * 0.08, 0, bedBlend);
-          setVrmBoneLerp(currentVrm, 'chest', breathe * 0.03, 0, 0, bedBlend);
-          setVrmBoneLerp(currentVrm, 'head',  0.06 + nestle, lerp(0.18, 0.06, kneeCurl), nestle, bedBlend);
+          const kneeCurl = absRoll;
+          const nestle = Math.sin(t * 1.25) * 0.04;
+          setVrmBoneLerp(currentVrm, 'spine', lerp(0.03, 0.22, kneeCurl) + breathe * 0.024, rollBlend * 0.09, 0, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'chest', breathe * 0.038 + breatheDeep * 0.014, 0, 0, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'neck',  0.04 + breathe * 0.015, lerp(0.08, 0.02, kneeCurl), 0, boneAlpha);
+          setVrmBoneLerp(currentVrm, 'head',  0.08 + nestle, lerp(0.16, 0.04, kneeCurl) + (sAnim.id === 'tucked_deep' ? Math.sin(t * 2.1) * 0.14 * peekCycle : 0), nestle * 0.85, boneAlpha);
 
-          setVrmBoneLerp(currentVrm, 'leftUpperLeg',  lerp(-0.10, -0.72, kneeCurl), 0,  0.07, bedBlend);
-          setVrmBoneLerp(currentVrm, 'rightUpperLeg', lerp(-0.10, -0.84, kneeCurl), 0, -0.07, bedBlend);
-          setVrmBoneLerp(currentVrm, 'leftLowerLeg',  lerp( 0.18,  1.05, kneeCurl), 0, 0, bedBlend);
-          setVrmBoneLerp(currentVrm, 'rightLowerLeg', lerp( 0.18,  1.18, kneeCurl), 0, 0, bedBlend);
-
-          if (sAnim.id === 'side_curl' || sAnim.id === 'hug_bolster') {
-            // Hands tucked together cozily under blushing cheek / hugging bolster!
-            const hy = sAnim.id === 'hug_bolster' ? -0.02 : 0.08;
-            const hz = sAnim.id === 'hug_bolster' ? 0.24 : 0.17;
-            solveArmIK(currentVrm, true,  -0.07, hy, hz,  0.38, -1, 0.22, bedBlend);
-            solveArmIK(currentVrm, false,  0.07, hy - 0.02, hz + 0.02, -0.38, -1, 0.22, bedBlend);
-          } else if (sAnim.id === 'tucked_deep') {
-            // Both hands gripping the fluffy top cuff of the blanket near chin!
-            solveArmIK(currentVrm, true,  -0.06, 0.03, 0.19,  0.38, -1, 0.2, bedBlend);
-            solveArmIK(currentVrm, false,  0.06, 0.03, 0.19, -0.38, -1, 0.2, bedBlend);
+          if (sAnim.id === 'hug_bolster') {
+            const hugSqueeze = Math.sin(t * 1.8) * 0.015;
+            setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -1.04 + breathe * 0.035, 0.12,  0.16, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'rightUpperLeg', -0.56, 0, -0.06, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'leftLowerLeg',   1.30, 0, 0, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.84, 0, 0, boneAlpha);
+            solveArmIK(currentVrm, true,  -0.075 - hugSqueeze, -0.02, 0.24,  0.38, -1, 0.22, boneAlpha);
+            solveArmIK(currentVrm, false,  0.075 + hugSqueeze, -0.05, 0.24, -0.38, -1, 0.22, boneAlpha);
+          } else if (sAnim.id === 'back_peaceful') {
+            setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.08, 0,  0.07, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'rightUpperLeg', -0.14, 0, -0.07, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.16, 0, 0, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.26, 0, 0, boneAlpha);
+            solveArmIK(currentVrm, true,  -0.14, 0.05 + breathe * 0.01, 0.16,  0.42, -1, 0.18, boneAlpha);
+            solveArmIK(currentVrm, false, -0.02, -0.12 + breathe * 0.015, 0.20, -0.40, -1, 0.22, boneAlpha);
           } else {
-            // Peaceful folded hands / gentle shifting with toss_and_turn
-            const shift = rollBlend * 0.05;
-            solveArmIK(currentVrm, true,  -0.07 + shift, -0.10, 0.19,  0.40, -1, 0.18, bedBlend);
-            solveArmIK(currentVrm, false,  0.07 + shift, -0.10, 0.19, -0.40, -1, 0.18, bedBlend);
+            const footTwitch = Math.sin(t * 1.1) * 0.05;
+            setVrmBoneLerp(currentVrm, 'leftUpperLeg',  lerp(-0.10, -0.82, kneeCurl), 0,  0.07, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'rightUpperLeg', lerp(-0.10, -0.94, kneeCurl), 0, -0.07, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'leftLowerLeg',  lerp( 0.18,  1.16, kneeCurl) + footTwitch, 0, 0, boneAlpha);
+            setVrmBoneLerp(currentVrm, 'rightLowerLeg', lerp( 0.18,  1.28, kneeCurl) - footTwitch, 0, 0, boneAlpha);
+
+            if (sAnim.id === 'side_curl') {
+              solveArmIK(currentVrm, true,  -0.06, 0.10 + nestle * 0.4, 0.16,  0.38, -1, 0.22, boneAlpha);
+              solveArmIK(currentVrm, false,  0.05, 0.08 + nestle * 0.4, 0.18, -0.38, -1, 0.22, boneAlpha);
+            } else if (sAnim.id === 'tucked_deep') {
+              const tug = Math.sin(t * 2.0) * 0.014 - peekCycle * 0.03;
+              solveArmIK(currentVrm, true,  -0.06, 0.05 + tug, 0.19,  0.38, -1, 0.2, boneAlpha);
+              solveArmIK(currentVrm, false,  0.06, 0.05 + tug, 0.19, -0.38, -1, 0.2, boneAlpha);
+            } else {
+              const shift = rollBlend * 0.065;
+              solveArmIK(currentVrm, true,  -0.07 + shift, -0.08, 0.19,  0.40, -1, 0.18, boneAlpha);
+              solveArmIK(currentVrm, false,  0.07 + shift, -0.08, 0.19, -0.40, -1, 0.18, boneAlpha);
+            }
           }
 
           if (currentVrm.expressionManager) {
             try {
-              const peekBlink = sAnim.id === 'tucked_deep' ? (Math.sin(t * 1.2) > 0.7 ? 0.15 : 0.94) : 0.96;
-              currentVrm.expressionManager.setValue('blink', peekBlink);
-              currentVrm.expressionManager.setValue('relaxed', 0.88);
-              currentVrm.expressionManager.setValue('happy', 0.35);
+              const isPeeking = sAnim.id === 'tucked_deep' && peekCycle > 0.35;
+              const happyAmt = happiness >= 85 ? 0.68 : (happiness < 55 ? 0.18 : 0.42);
+              currentVrm.expressionManager.setValue('blink', isPeeking ? (Math.sin(t * 3.8) > 0.9 ? 0.9 : 0.05) : 0.96);
+              currentVrm.expressionManager.setValue('relaxed', 0.90);
+              currentVrm.expressionManager.setValue('happy', isPeeking ? Math.max(0.55, happyAmt) : happyAmt);
+              currentVrm.expressionManager.setValue('surprised', 0);
+              currentVrm.expressionManager.setValue('aa', 0);
+              currentVrm.expressionManager.setValue('oh', sAnim.id === 'toss_and_turn' ? Math.max(0, Math.sin(t * 2.2)) * 0.26 : 0);
             } catch (_) {}
           }
         }
       }
     } else if (bedRoot.visible) {
       bedRoot.visible = false;
+      blanketGroup.visible = false;
+      bolster.visible = false;
       if (!isFighting) {
         rootPivot.position.set(0, 0, 0);
         rootPivot.quaternion.identity();
+        if (currentVrm?.expressionManager) {
+          try {
+            currentVrm.expressionManager.setValue('aa', 0);
+            currentVrm.expressionManager.setValue('oh', 0);
+            currentVrm.expressionManager.setValue('relaxed', 0);
+            currentVrm.expressionManager.setValue('surprised', 0);
+          } catch (_) {}
+        }
         if (camera) {
-          camera.position.set(0, 1.02, 4.02);
-          camera.lookAt(0, 0.90, 0);
+          camera.position.set(0, BASE_CAM_Y, BASE_CAM_Z);
+          camera.lookAt(0, BASE_LOOK_Y, 0);
         }
       }
     }
 
-    // 3. Update 12 3D Love & Affection Animations!
-    affBlend = lerp(affBlend, wantAff ? 1.0 : 0.0, Math.min(1, dt * 8.0));
+    // 3. Complete Rewrite of All 12 Full-Body 3D Affection Animations!
+    if (wantAff) {
+      if (!wasAffActive || affectionIdx !== lastAffIdx) {
+        affElapsed = 0;
+        lastAffIdx = affectionIdx;
+      }
+      affElapsed += dt;
+      wasAffActive = true;
+    } else if (wasAffActive && affBlend < 0.03) {
+      wasAffActive = false;
+      hideAllAffProps();
+      if (currentVrm?.expressionManager) {
+        try {
+          currentVrm.expressionManager.setValue('blinkLeft', 0);
+          currentVrm.expressionManager.setValue('blinkRight', 0);
+          currentVrm.expressionManager.setValue('oh', 0);
+          currentVrm.expressionManager.setValue('aa', 0);
+        } catch (_) {}
+      }
+      if (!isFighting && !wantBed) {
+        rootPivot.position.set(0, 0, 0);
+        rootPivot.quaternion.identity();
+      }
+    }
+
+    affBlend = lerp(affBlend, wantAff ? 1.0 : 0.0, Math.min(1, dt * 8.5));
     if (affBlend > 0.02 && currentVrm?.humanoid) {
-      const aAnim = AFFECTION_ANIMATIONS[((affectionIdx % AFFECTION_ANIMATIONS.length) + AFFECTION_ANIMATIONS.length) % AFFECTION_ANIMATIONS.length];
+      const safeAffIdx = ((affectionIdx % AFFECTION_ANIMATIONS.length) + AFFECTION_ANIMATIONS.length) % AFFECTION_ANIMATIONS.length;
+      const rawAffAnim = AFFECTION_ANIMATIONS[safeAffIdx] || AFFECTION_ANIMATIONS[0];
+      const affPresetId = AFFECTION_PRESET_IDS.includes(rawAffAnim?.id)
+        ? rawAffAnim.id
+        : (AFFECTION_PRESET_IDS[((rawAffAnim?.motionPreset ?? safeAffIdx) % AFFECTION_PRESET_IDS.length + AFFECTION_PRESET_IDS.length) % AFFECTION_PRESET_IDS.length] || 'headpat_melt');
+      const aAnim = { ...rawAffAnim, id: affPresetId };
       const hips = currentVrm.humanoid.getNormalizedBoneNode('hips');
       const restH = currentVrm.humanoid?.normalizedRestPose?.hips?.position?.[1] || 0.85;
-      const sway = Math.sin(t * 4.2) * 0.10;
+      const tau = affElapsed;
 
-      patHandGroup.visible = aAnim.id === 'headpat_melt';
-      kissHeart.visible = aAnim.id === 'flying_kiss';
+      hideAllAffProps();
+      resetBodyNeutral(currentVrm, affBlend);
+      curlFingers(currentVrm, 0.48, affBlend);
+      rootPivot.position.set(0, 0, 0);
+      rootPivot.rotation.set(0, 0, 0);
 
       heartTimer -= dt;
       if (heartTimer <= 0 && spawnBurstParticles) {
-        heartTimer = 0.65;
-        spawnBurstParticles('♥', 2);
+        heartTimer = 0.85;
+        spawnBurstParticles('heart', 2);
       }
 
       if (aAnim.id === 'headpat_melt') {
-        const patY = Math.sin(t * 8.0) * 0.025;
-        const headNode = currentVrm.humanoid.getRawBoneNode('head') || currentVrm.humanoid.getNormalizedBoneNode('head');
-        if (headNode) {
-          currentVrm.scene.updateMatrixWorld(true);
-          headNode.getWorldPosition(_headPos);
-          patHandGroup.position.set(_headPos.x + Math.sin(t * 4) * 0.03, _headPos.y + 0.19 + patY, _headPos.z + 0.04);
+        // #01 Headpat Melt: Knees softly bent, hands clasped behind back, leaning head into 3D patting hand!
+        patHandGroup.visible = true;
+        const pat = Math.sin(tau * 8.2) * 0.026;
+        const sway = Math.sin(tau * 3.6) * 0.12;
+        if (hips) hips.position.set(sway * 0.04, lerp(restH, restH * 0.91 - Math.max(0, pat) * 0.4, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.22, 0,  0.07, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg', -0.22, 0, -0.07, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.42, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.42, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', 0.09, 0, sway * 0.55, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  0.14 - pat * 1.8, sway * 0.4, sway * 1.1, affBlend);
+        // Hands clasped cutely behind lower back!
+        solveArmIK(currentVrm, true,  -0.08, -0.26, -0.14,  0.35, -1, -0.3, affBlend);
+        solveArmIK(currentVrm, false,  0.08, -0.26, -0.14, -0.35, -1, -0.3, affBlend);
+
+        try { currentVrm.humanoid.update(); } catch (_) {}
+        currentVrm.scene.updateMatrixWorld(true);
+        const hn = currentVrm.humanoid.getRawBoneNode('head') || currentVrm.humanoid.getNormalizedBoneNode('head');
+        if (hn) {
+          hn.getWorldPosition(_headPos);
+          patHandGroup.position.set(_headPos.x + Math.sin(tau * 4.1) * 0.035, _headPos.y + 0.18 + pat, _headPos.z + 0.04);
         }
-        setVrmBoneLerp(currentVrm, 'head', 0.12 - patY * 1.5, sway * 0.5, sway, affBlend);
-        setVrmBoneLerp(currentVrm, 'spine', 0.06, 0, sway * 0.5, affBlend);
-        solveArmIK(currentVrm, true,  -0.06, -0.06, 0.18,  0.38, -1, 0.2, affBlend);
-        solveArmIK(currentVrm, false,  0.06, -0.06, 0.18, -0.38, -1, 0.2, affBlend);
       } else if (aAnim.id === 'flying_kiss') {
-        const cycle = (t * 0.85) % 1.0;
-        const kissLift = cycle < 0.35 ? (cycle / 0.35) : 1.0;
-        setVrmBoneLerp(currentVrm, 'spine', 0.14 * kissLift, 0, 0.06, affBlend);
-        setVrmBoneLerp(currentVrm, 'head',  0.06, -0.08, 0.10, affBlend);
-        solveArmIK(currentVrm, false, lerp(0.08, 0.16, cycle > 0.35 ? (cycle - 0.35) : 0), 0.08, lerp(0.18, 0.32, cycle), -0.38, -1, 0.2, affBlend);
-        solveArmIK(currentVrm, true, -0.04, -0.22, 0.14, 0.42, -1, 0.1, affBlend);
-        const headNode = currentVrm.humanoid.getRawBoneNode('head') || currentVrm.humanoid.getNormalizedBoneNode('head');
-        if (headNode) {
-          currentVrm.scene.updateMatrixWorld(true);
-          headNode.getWorldPosition(_headPos);
-          const u = clamp((cycle - 0.28) / 0.72, 0, 1);
-          kissHeart.position.set(_headPos.x + Math.sin(u * 6) * 0.05, _headPos.y - 0.04 + u * 0.12, _headPos.z + 0.16 + u * 0.95);
-          kissHeart.rotation.y = t * 5;
-          kissHeart.scale.setScalar((1 - u * 0.4) * 1.15);
+        // #02 Flying Kiss: Steps forward, leans chest forward, touches lips -> flings arm wide sending 3D Heart!
+        kissHeart.visible = true;
+        const cyc = (tau * 0.72) % 1.0;
+        const blow = clamp((cyc - 0.30) / 0.45, 0, 1);
+        rootPivot.position.z = lerp(0, 0.28, affBlend);
+        rootPivot.rotation.y = -0.18 * affBlend;
+        if (hips) hips.position.set(0, lerp(restH, restH * 0.94, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.24, 0,  0.08, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg',  0.22, 0, -0.08, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.36, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.48, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', 0.22, 0.10 * blow, 0.08, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  0.04, 0.14, 0.12, affBlend);
+        // Right hand touches lips (cyc < 0.3) then sweeps outward/forward!
+        solveArmIK(currentVrm, false, lerp(0.08, -0.16, blow), lerp(0.09, 0.12, blow), lerp(0.18, 0.34, blow), -0.40, -1, 0.2, affBlend);
+        solveArmIK(currentVrm, true,   0.10, -0.18, -0.06, 0.45, -1, 0.1, affBlend);
+
+        try { currentVrm.humanoid.update(); } catch (_) {}
+        currentVrm.scene.updateMatrixWorld(true);
+        const hn = currentVrm.humanoid.getRawBoneNode('head') || currentVrm.humanoid.getNormalizedBoneNode('head');
+        if (hn) {
+          hn.getWorldPosition(_headPos);
+          kissHeart.visible = cyc > 0.24;
+          const u = clamp((cyc - 0.24) / 0.76, 0, 1);
+          kissHeart.position.set(_headPos.x + Math.sin(u * 6.2) * 0.09, _headPos.y - 0.03 + Math.sin(u * Math.PI) * 0.14, _headPos.z + 0.16 + u * 1.15);
+          kissHeart.rotation.y = tau * 5.5;
+          kissHeart.scale.set(1.3 * (1 - u * 0.3), 1.3 * (1 - u * 0.3), 0.75);
         }
-      } else if (aAnim.id === 'double_heart' || aAnim.id === 'cheek_cup_bliss') {
-        const yTarget = aAnim.id === 'cheek_cup_bliss' ? 0.09 : 0.02;
-        const zTarget = aAnim.id === 'cheek_cup_bliss' ? 0.15 : 0.24;
-        setVrmBoneLerp(currentVrm, 'spine', 0.05, 0, sway * 0.7, affBlend);
-        setVrmBoneLerp(currentVrm, 'head',  0.04, 0, sway * 1.2, affBlend);
-        solveArmIK(currentVrm, true,  -0.08, yTarget, zTarget,  0.38, -1, 0.22, affBlend);
-        solveArmIK(currentVrm, false,  0.08, yTarget, zTarget, -0.38, -1, 0.22, affBlend);
-      } else if (aAnim.id === 'shy_fidget') {
-        const fid = Math.sin(t * 9.5) * 0.025;
-        setVrmBoneLerp(currentVrm, 'head', 0.20, Math.sin(t * 2.2) * 0.14, 0.10, affBlend);
-        setVrmBoneLerp(currentVrm, 'spine', 0.08, 0, sway * 0.4, affBlend);
-        solveArmIK(currentVrm, true,  -0.09 + fid, -0.11, 0.21,  0.35, -1, 0.2, affBlend);
-        solveArmIK(currentVrm, false,  0.09 - fid, -0.11, 0.21, -0.35, -1, 0.2, affBlend);
-      } else if (aAnim.id === 'warm_hug') {
-        const bounce = Math.abs(Math.sin(t * 5.0)) * 0.04;
-        if (hips) hips.position.y = lerp(hips.position.y, restH + bounce, affBlend);
-        setVrmBoneLerp(currentVrm, 'spine', 0.10, 0, sway * 0.4, affBlend);
-        solveArmIK(currentVrm, true,   0.08, 0.04, 0.34,  0.45, -1, 0.2, affBlend);
-        solveArmIK(currentVrm, false, -0.08, 0.04, 0.34, -0.45, -1, 0.2, affBlend);
-      } else if (aAnim.id === 'joy_spin_hop') {
-        const hop = Math.abs(Math.sin(t * 6.5)) * 0.11;
-        if (hips) hips.position.y = lerp(hips.position.y, restH + hop, affBlend);
-        rootPivot.rotation.y += dt * 4.4;
-        solveArmIK(currentVrm, true,   0.06, 0.26, 0.14,  0.45, -0.7, 0.25, affBlend);
-        solveArmIK(currentVrm, false, -0.06, 0.26, 0.14, -0.45, -0.7, 0.25, affBlend);
-      } else if (aAnim.id === 'neko_paw_nya') {
-        const paw = Math.sin(t * 7.5) * 0.04;
-        setVrmBoneLerp(currentVrm, 'head', 0.06, 0, 0.18 + paw, affBlend);
-        solveArmIK(currentVrm, true,   0.02, 0.14 + paw, 0.18,  0.42, -1, 0.25, affBlend);
-        solveArmIK(currentVrm, false, -0.02, 0.14 - paw, 0.18, -0.42, -1, 0.25, affBlend);
-      } else if (aAnim.id === 'princess_curtsy') {
-        const dip = clamp(Math.sin(t * 2.8) * 0.5 + 0.5, 0, 1);
-        if (hips) hips.position.y = lerp(hips.position.y, restH * (1.0 - dip * 0.18), affBlend);
-        setVrmBoneLerp(currentVrm, 'spine', 0.16 * dip, 0, 0, affBlend);
-        setVrmBoneLerp(currentVrm, 'head',  0.14 * dip, 0, 0.06, affBlend);
-        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.28 * dip, 0,  0.1, affBlend);
-        setVrmBoneLerp(currentVrm, 'rightUpperLeg',  0.22 * dip, 0, -0.1, affBlend);
-        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.52 * dip, 0, 0, affBlend);
-        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.45 * dip, 0, 0, affBlend);
-        solveArmIK(currentVrm, true,   0.12, -0.22, 0.14,  0.45, -1, 0.15, affBlend);
-        solveArmIK(currentVrm, false, -0.12, -0.22, 0.14, -0.45, -1, 0.15, affBlend);
-      } else if (aAnim.id === 'cheer_pump') {
-        const pump = Math.sin(t * 9.0) * 0.12;
-        solveArmIK(currentVrm, true,   0.04, 0.22 + pump, 0.18,  0.42, -0.8, 0.2, affBlend);
-        solveArmIK(currentVrm, false, -0.04, 0.22 - pump, 0.18, -0.42, -0.8, 0.2, affBlend);
-      } else if (aAnim.id === 'overhead_heart') {
-        setVrmBoneLerp(currentVrm, 'spine', -0.06, 0, sway * 0.5, affBlend);
-        solveArmIK(currentVrm, true,  -0.06, 0.34, 0.08,  0.48, -0.4, 0.25, affBlend);
-        solveArmIK(currentVrm, false,  0.06, 0.34, 0.08, -0.48, -0.4, 0.25, affBlend);
+      } else if (aAnim.id === 'idol_neon_heart') {
+        // #03 Idol Jump & Neon Heart: Cheerful idol hop with one heel kicked up behind + 3D Neon Heart at chest!
+        neonHeart.visible = true;
+        const hop = Math.abs(Math.sin(tau * 5.2));
+        const side = Math.sin(tau * 2.6);
+        if (hips) hips.position.set(side * 0.05, lerp(restH, restH + hop * 0.065, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.14, 0,  0.08, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg',  0.18, 0, -0.10, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.26, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.55 + hop * 0.85, 0, 0, affBlend); // Cute idol heel kick!
+        setVrmBoneLerp(currentVrm, 'spine', -0.06, side * 0.14, side * 0.10, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',   0.04, -side * 0.10, side * 0.16, affBlend);
+        solveArmIK(currentVrm, true,  -0.08, -0.02, 0.25,  0.42, -1, 0.22, affBlend);
+        solveArmIK(currentVrm, false,  0.08, -0.02, 0.25, -0.42, -1, 0.22, affBlend);
+
+        try { currentVrm.humanoid.update(); } catch (_) {}
+        currentVrm.scene.updateMatrixWorld(true);
+        const ch = currentVrm.humanoid.getRawBoneNode('chest') || currentVrm.humanoid.getNormalizedBoneNode('chest');
+        if (ch) {
+          ch.getWorldPosition(_tmpPos);
+          const pulse = 1.25 + Math.sin(tau * 9.0) * 0.18;
+          neonHeart.position.set(_tmpPos.x, _tmpPos.y + 0.04, _tmpPos.z + 0.26);
+          neonHeart.scale.set(pulse, pulse, pulse * 0.55);
+          neonHeart.rotation.z = side * 0.15;
+        }
+      } else if (aAnim.id === 'shy_blush_twist') {
+        // #04 Shy Pigeon-Toed Twist & Blush: Knees turned inward, twisting torso left/right, tapping fingers + 3D blush!
+        blushGroup.visible = true;
+        const twist = Math.sin(tau * 2.8) * 0.26;
+        const fid = Math.sin(tau * 10.5) * 0.022;
+        rootPivot.rotation.y = twist * 0.65 * affBlend;
+        if (hips) hips.position.set(0, lerp(restH, restH * 0.93, affBlend), 0);
+        // Pigeon-toed bashful leg stance!
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.16, -0.28, -0.05, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg', -0.16,  0.28,  0.05, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.32, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.32, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', 0.12, twist * 0.5, 0.05, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  0.24, -twist * 0.55, 0.12, affBlend);
+        curlFingers(currentVrm, 0.22, affBlend);
+        solveArmIK(currentVrm, true,  -0.09 + fid, -0.12, 0.22,  0.36, -1, 0.2, affBlend);
+        solveArmIK(currentVrm, false,  0.09 - fid, -0.12, 0.22, -0.36, -1, 0.2, affBlend);
+
+        try { currentVrm.humanoid.update(); } catch (_) {}
+        currentVrm.scene.updateMatrixWorld(true);
+        const hn = currentVrm.humanoid.getRawBoneNode('head') || currentVrm.humanoid.getNormalizedBoneNode('head');
+        if (hn) {
+          hn.getWorldPosition(_headPos);
+          hn.getWorldQuaternion(_headQuat);
+          blushGroup.position.copy(_headPos);
+          blushGroup.quaternion.copy(_headQuat);
+        }
+      } else if (aAnim.id === 'closeup_warm_hug') {
+        // #05 Close-Up Warm Hug: Walks right up toward the screen, spreads arms wide, then wraps in a warm hug!
+        const stepIn = clamp(tau / 0.55, 0, 1);
+        const embrace = clamp((Math.sin(tau * 2.4 - 0.8) + 1) * 0.5, 0, 1);
+        const walkBob = stepIn < 1 ? Math.abs(Math.sin(tau * 12)) * 0.04 : Math.sin(tau * 3.2) * 0.015;
+        rootPivot.position.z = lerp(0, 0.62, stepIn * affBlend);
+        if (hips) hips.position.set(0, lerp(restH, restH * 0.96 + walkBob, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'spine', 0.12 - embrace * 0.06, 0, Math.sin(tau * 2.8) * 0.08, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  0.06, 0, 0.14 * embrace, affBlend);
+        // Open arms wide (+0.18/-0.18) -> wrap warmly inward (-0.09/+0.09)!
+        solveArmIK(currentVrm, true,  lerp( 0.18, -0.09, embrace), lerp(0.05, -0.03, embrace), lerp(0.24, 0.26, embrace),  0.46, -0.8, 0.2, affBlend);
+        solveArmIK(currentVrm, false, lerp(-0.18,  0.09, embrace), lerp(0.05, -0.05, embrace), lerp(0.24, 0.28, embrace), -0.46, -0.8, 0.2, affBlend);
+      } else if (aAnim.id === 'ballet_twirl_peace') {
+        // #06 Magical Ballet Twirl -> Stops Facing Camera in One-Legged Idol V-Sign Pose!
+        twirlStarsGroup.visible = true;
+        const spinPhase = clamp(tau / 0.88, 0, 1);
+        const easeSpin = 1 - Math.pow(1 - spinPhase, 3);
+        const poseK = clamp((tau - 0.72) / 0.35, 0, 1);
+        rootPivot.rotation.y = easeSpin * Math.PI * 2;
+        if (hips) hips.position.set(0, lerp(restH, restH + Math.sin(spinPhase * Math.PI) * 0.08, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  lerp(-0.10, -0.08, poseK), 0, 0.08, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg', lerp(-0.35,  0.14, poseK), 0, -0.12, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg', lerp( 0.85,  0.65, poseK), 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', -0.08 * poseK, 0, 0.10 * poseK, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',   0.04, -0.08 * poseK, 0.14 * poseK, affBlend);
+        // Right hand Peace Sign beside cheek; left hand hip/flair!
+        solveArmIK(currentVrm, false, lerp(-0.16, 0.04, poseK), lerp(0.12, 0.14, poseK), lerp(0.16, 0.18, poseK), -0.45, -0.8, 0.25, affBlend);
+        solveArmIK(currentVrm, true,  lerp( 0.16, 0.08, poseK), lerp(0.12,-0.16, poseK), 0.12,  0.45, -0.9, 0.15, affBlend);
+        for (let i = 0; i < twirlStars.length; i++) {
+          const a = (i / twirlStars.length) * Math.PI * 2 + tau * 3.5;
+          const r = 0.36 + poseK * 0.10;
+          twirlStars[i].position.set(Math.cos(a) * r, 0.55 + (i % 3) * 0.32 + Math.sin(tau * 4 + i) * 0.05, Math.sin(a) * r);
+          twirlStars[i].rotation.set(tau * 4, a, 0);
+        }
+      } else if (aAnim.id === 'cushion_cheek_melt') {
+        // #07 Seated on 3D Pink Heart Cushion, Cupping Both Cheeks & Wiggling Happily!
+        heartCushion.visible = true;
+        const sitK = clamp(tau / 0.38, 0, 1);
+        const wig = Math.sin(tau * 4.6) * 0.14;
+        if (hips) hips.position.set(0, lerp(restH, restH * 0.45, sitK * affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  lerp(0, -1.34, sitK),  0.10,  0.10, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg', lerp(0, -1.34, sitK), -0.10, -0.10, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',  lerp(0,  2.14, sitK), 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg', lerp(0,  2.14, sitK), 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', 0.08, 0, wig * 0.75, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  0.04, wig * 0.35, wig * 1.15, affBlend);
+        solveArmIK(currentVrm, true,  -0.07, 0.09, 0.15,  0.38, -1, 0.24, affBlend);
+        solveArmIK(currentVrm, false,  0.07, 0.09, 0.15, -0.38, -1, 0.24, affBlend);
+      } else if (aAnim.id === 'neko_paw_dance') {
+        // #08 Playful Cat-Girl Crouch + Alternating Curled Cat-Paws & Hip Sway!
+        const beat = Math.sin(tau * 6.8);
+        const hipX = beat * 0.065;
+        curlFingers(currentVrm, 0.92, affBlend); // Tightly curled cute cat paws!
+        if (hips) hips.position.set(hipX, lerp(restH, restH * 0.87 + Math.abs(beat) * 0.035, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.30, 0,  0.12, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg', -0.30, 0, -0.12, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.56, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.56, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', 0.12, 0, -beat * 0.12, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  0.05, beat * 0.10, beat * 0.20, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftHand',  0.55, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightHand', 0.55, 0, 0, affBlend);
+        solveArmIK(currentVrm, true,   0.03, 0.14 + beat * 0.07, 0.19,  0.44, -1, 0.25, affBlend);
+        solveArmIK(currentVrm, false, -0.03, 0.14 - beat * 0.07, 0.19, -0.44, -1, 0.25, affBlend);
+      } else if (aAnim.id === 'royal_curtsy') {
+        // #09 Deep Graceful Royal Princess Curtsy Holding Skirt Wide!
+        const dip = Math.sin(clamp(tau / 1.8, 0, 1) * Math.PI);
+        const holdDip = tau < 1.8 ? dip : (0.5 + Math.sin((tau - 1.8) * 2.4) * 0.35);
+        if (hips) hips.position.set(0, lerp(restH, restH * (1.0 - holdDip * 0.24), affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.36 * holdDip, 0,  0.08, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg',  0.28 * holdDip, 0.18 * holdDip, -0.18 * holdDip, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.68 * holdDip, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.72 * holdDip, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', 0.22 * holdDip, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  0.20 * holdDip, 0, 0.08, affBlend);
+        // Spread both hands gracefully outward holding skirt hem!
+        solveArmIK(currentVrm, true,   0.17, -0.18 + holdDip * 0.04, 0.12,  0.48, -1, 0.15, affBlend);
+        solveArmIK(currentVrm, false, -0.17, -0.18 + holdDip * 0.04, 0.12, -0.48, -1, 0.15, affBlend);
+      } else if (aAnim.id === 'pompom_cheer') {
+        // #10 Cheerleader Side-Hops Pumping Twin 3D Fluffy Pom-Poms!
+        pomL.visible = true;
+        pomR.visible = true;
+        const pump = Math.sin(tau * 8.2);
+        const hopY = Math.abs(Math.cos(tau * 8.2)) * 0.065;
+        rootPivot.position.x = pump * 0.08 * affBlend;
+        if (hips) hips.position.set(0, lerp(restH, restH + hopY, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.16 + pump * 0.18, 0,  0.12, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg', -0.16 - pump * 0.18, 0, -0.12, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.35 + Math.max(0, pump) * 0.45, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.35 + Math.max(0, -pump) * 0.45, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', -0.06, 0, pump * 0.14, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',   0.02, 0, -pump * 0.12, affBlend);
+        solveArmIK(currentVrm, true,   0.10, 0.18 + pump * 0.14, 0.16,  0.48, -0.6, 0.25, affBlend);
+        solveArmIK(currentVrm, false, -0.10, 0.18 - pump * 0.14, 0.16, -0.48, -0.6, 0.25, affBlend);
+
+        try { currentVrm.humanoid.update(); } catch (_) {}
+        currentVrm.scene.updateMatrixWorld(true);
+        const lh = currentVrm.humanoid.getRawBoneNode('leftHand') || currentVrm.humanoid.getNormalizedBoneNode('leftHand');
+        const rh = currentVrm.humanoid.getRawBoneNode('rightHand') || currentVrm.humanoid.getNormalizedBoneNode('rightHand');
+        if (lh) { lh.getWorldPosition(_tmpPos); pomL.position.copy(_tmpPos); pomL.rotation.y = tau * 6; }
+        if (rh) { rh.getWorldPosition(_tmpPos2); pomR.position.copy(_tmpPos2); pomR.rotation.y = -tau * 6; }
+      } else if (aAnim.id === 'overhead_ribbon_heart') {
+        // #11 Giant Glowing 3D Heart Framed Cleanly Above Head + Happy Hip Sway!
+        overheadHeart.visible = true;
+        const sway = Math.sin(tau * 3.8) * 0.12;
+        if (hips) hips.position.set(sway * 0.35, lerp(restH, restH * 0.96, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.08, 0,  0.09, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg', -0.08, 0, -0.09, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', -0.05, 0, sway * 0.65, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  -0.04, 0, sway * 0.85, affBlend);
+        solveArmIK(currentVrm, true,  -0.04, 0.28, 0.10,  0.48, -0.35, 0.25, affBlend);
+        solveArmIK(currentVrm, false,  0.04, 0.28, 0.10, -0.48, -0.35, 0.25, affBlend);
+
+        try { currentVrm.humanoid.update(); } catch (_) {}
+        currentVrm.scene.updateMatrixWorld(true);
+        const hn = currentVrm.humanoid.getRawBoneNode('head') || currentVrm.humanoid.getNormalizedBoneNode('head');
+        if (hn) {
+          hn.getWorldPosition(_headPos);
+          const p = 1.85 + Math.sin(tau * 7.5) * 0.20;
+          overheadHeart.position.set(_headPos.x, _headPos.y + 0.26, _headPos.z + 0.08);
+          overheadHeart.scale.set(p, p, p * 0.52);
+          overheadHeart.rotation.y = Math.sin(tau * 3.0) * 0.22;
+        }
       } else {
-        // 'sweet_giggle'
-        const sh = Math.sin(t * 14.0) * 0.025;
-        setVrmBoneLerp(currentVrm, 'spine', 0.06 + sh, 0, 0.06, affBlend);
-        setVrmBoneLerp(currentVrm, 'head',  0.08, -0.10, 0.12, affBlend);
-        solveArmIK(currentVrm, false, 0.08, 0.07 + sh, 0.18, -0.38, -1, 0.2, affBlend);
-        solveArmIK(currentVrm, true, -0.04, -0.22, 0.14, 0.42, -1, 0.1, affBlend);
+        // #12 'gift_rose_bouquet': Steps forward & presents a sculpted 3D Rose Bouquet with both hands!
+        bouquetGroup.visible = true;
+        const present = clamp(tau / 0.55, 0, 1);
+        const sway = Math.sin(tau * 3.0) * 0.08;
+        rootPivot.position.z = lerp(0, 0.32, present * affBlend);
+        if (hips) hips.position.set(0, lerp(restH, restH * 0.94, affBlend), 0);
+        setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.18 * present, 0,  0.07, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightUpperLeg',  0.14 * present, 0, -0.07, affBlend);
+        setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.28 * present, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.28 * present, 0, 0, affBlend);
+        setVrmBoneLerp(currentVrm, 'spine', 0.15 * present, 0, sway * 0.4, affBlend);
+        setVrmBoneLerp(currentVrm, 'head',  0.08 * present, -0.06, 0.12 + sway * 0.5, affBlend);
+        solveArmIK(currentVrm, true,  lerp( 0.08, -0.06, present), lerp(-0.22, -0.04, present), lerp(-0.10, 0.30, present),  0.40, -1, 0.2, affBlend);
+        solveArmIK(currentVrm, false, lerp(-0.08,  0.06, present), lerp(-0.22, -0.04, present), lerp(-0.10, 0.30, present), -0.40, -1, 0.2, affBlend);
+
+        try { currentVrm.humanoid.update(); } catch (_) {}
+        currentVrm.scene.updateMatrixWorld(true);
+        const ch = currentVrm.humanoid.getRawBoneNode('chest') || currentVrm.humanoid.getNormalizedBoneNode('chest');
+        if (ch) {
+          ch.getWorldPosition(_tmpPos);
+          bouquetGroup.position.set(_tmpPos.x, _tmpPos.y - 0.04, _tmpPos.z + lerp(0.05, 0.34, present));
+          bouquetGroup.rotation.set(0.55, sway * 0.6, 0);
+          bouquetGroup.scale.setScalar(lerp(0.4, 1.15, present));
+        }
       }
 
       if (currentVrm.expressionManager) {
         try {
-          if (aAnim.id === 'headpat_melt' || aAnim.id === 'cheek_cup_bliss') {
-            currentVrm.expressionManager.setValue('blink', 0.92);
-            currentVrm.expressionManager.setValue('happy', 0.95);
+          const em = currentVrm.expressionManager;
+          em.setValue('blinkLeft', 0);
+          em.setValue('surprised', 0);
+          if (aAnim.id === 'headpat_melt' || aAnim.id === 'cushion_cheek_melt' || aAnim.id === 'closeup_warm_hug') {
+            em.setValue('blink', 0.92);
+            em.setValue('happy', 0.96);
           } else if (aAnim.id === 'flying_kiss') {
-            currentVrm.expressionManager.setValue('blinkLeft', 0.95);
-            currentVrm.expressionManager.setValue('oh', 0.65);
-          } else if (aAnim.id === 'double_heart') {
-            currentVrm.expressionManager.setValue('blinkLeft', 0.95);
-            currentVrm.expressionManager.setValue('happy', 0.90);
+            em.setValue('blinkLeft', 0.96);
+            em.setValue('oh', 0.62);
+            em.setValue('happy', 0.55);
+          } else if (aAnim.id === 'idol_neon_heart' || aAnim.id === 'ballet_twirl_peace') {
+            em.setValue('blinkLeft', 0.92);
+            em.setValue('happy', 0.95);
+          } else if (aAnim.id === 'shy_blush_twist') {
+            em.setValue('relaxed', 0.75);
+            em.setValue('oh', 0.28);
           } else {
-            currentVrm.expressionManager.setValue('happy', 0.92);
+            em.setValue('happy', 0.95);
+            em.setValue('aa', aAnim.id === 'pompom_cheer' || aAnim.id === 'neko_paw_dance' ? Math.max(0, Math.sin(tau * 7)) * 0.45 : 0);
           }
         } catch (_) {}
       }
-    } else {
-      patHandGroup.visible = false;
-      kissHeart.visible = false;
     }
 
-    // 4. Update Equipped Market 3D Auras & Crown/Halo!
+    // 4. Equipped Market 3D Auras & Crown/Halo
     updateAurasAndGear(t, activeAura, activeGear, isFighting || wantBed, currentVrm);
   }
 

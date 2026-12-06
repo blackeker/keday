@@ -55,6 +55,7 @@ Section "Install"
   
   # Copy files
   File "Keday.exe"
+  File "WebView2Loader.dll"
   
   # Copy assets recursively
   SetOutPath "$INSTDIR\assets"
@@ -81,9 +82,13 @@ SectionEnd
 Section "Uninstall"
   # Delete files
   Delete "$INSTDIR\Keday.exe"
+  Delete "$INSTDIR\WebView2Loader.dll"
+  Delete "$INSTDIR\stage_debug.log"
   Delete "$INSTDIR\uninstall.exe"
   
   RMDir /r "$INSTDIR\assets"
+  RMDir /r "$INSTDIR\WebView2"
+  RMDir /r "$INSTDIR\WebView2Stage"
   RMDir "$INSTDIR"
   
   # Remove Desktop shortcut

@@ -130,12 +130,26 @@ export function createAnimeFightVfx({ THREE, scene, camera }) {
   const koBannerEl = document.getElementById('koBanner');
   const koSubEl = document.getElementById('koSubTitle');
 
+  let cssW = window.innerWidth || 1;
+  let cssH = window.innerHeight || 1;
+  let canvasDpr = 1;
+  const _projVec = new THREE.Vector3();
+
   function syncCanvasSize() {
     if (!fxCanvas) return;
-    if (fxCanvas.width !== window.innerWidth || fxCanvas.height !== window.innerHeight) {
-      fxCanvas.width = window.innerWidth;
-      fxCanvas.height = window.innerHeight;
+    const w = Math.max(1, window.innerWidth || 1);
+    const h = Math.max(1, window.innerHeight || 1);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = Math.round(w * dpr);
+    const ph = Math.round(h * dpr);
+    if (fxCanvas.width !== pw || fxCanvas.height !== ph || canvasDpr !== dpr) {
+      fxCanvas.width = pw;
+      fxCanvas.height = ph;
+      cssW = w;
+      cssH = h;
+      canvasDpr = dpr;
     }
+    if (ctx2d) ctx2d.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
   }
 
   // ── 3D Blood Droplets & Persistent Ground Blood Puddles (NO wave rings!) ──
@@ -262,10 +276,10 @@ export function createAnimeFightVfx({ THREE, scene, camera }) {
   }
 
   function worldToScreen(wx, wy, wz = 0.1) {
-    const v = new THREE.Vector3(wx, wy, wz).project(camera);
+    _projVec.set(wx, wy, wz).project(camera);
     return {
-      x: (v.x * 0.5 + 0.5) * (fxCanvas?.width || window.innerWidth),
-      y: (-v.y * 0.5 + 0.5) * (fxCanvas?.height || window.innerHeight),
+      x: (_projVec.x * 0.5 + 0.5) * cssW,
+      y: (-_projVec.y * 0.5 + 0.5) * cssH,
     };
   }
 
@@ -688,14 +702,14 @@ export function createAnimeFightVfx({ THREE, scene, camera }) {
             spawnBlood(fi.x + (Math.random() - 0.5) * 0.14, 0.85 + Math.random() * 0.25, i === 0 ? -0.3 : 0.3, 0.38, null);
           }
         }
-        if (fi.rage && Math.random() < 0.45) {
+        if (fi.rage && Math.random() < (1 - Math.pow(1 - 0.45, dt * 60))) {
           spawnRageEmber(fi.x, fi.y);
         }
       }
     }
 
     if (!ctx2d || !fxCanvas) return;
-    const W = fxCanvas.width, H = fxCanvas.height;
+    const W = cssW, H = cssH;
     ctx2d.clearRect(0, 0, W, H);
 
     // 4. Stark 1-Frame Anime Impact Frame (Black/White/Crimson Speed Burst!)

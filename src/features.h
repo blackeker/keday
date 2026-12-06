@@ -7,8 +7,6 @@
 #include <string>
 #include <vector>
 
-using namespace Gdiplus;
-
 // ── Achievements ──────────────────────────────────────────────
 struct Achievement {
     std::wstring id;
@@ -58,7 +56,8 @@ struct Toy {
 void InitFeatures();
 void CleanupFeatures();
 void UpdateFeatures(double catX, double catY, int catSize);
-void DrawFeatures(Graphics& g, int catX, int catY, int catSize);
+void DrawFeatures(Gdiplus::Graphics& g, int catX, int catY, int catSize);
+void FlushPersistence();
 void TriggerRandomEvent();
 void ProcessClipboard();
 void AddKeyPress();
@@ -69,8 +68,17 @@ void ProgressQuest(const std::wstring& questId, int amount = 1);
 void UnlockAchievement(const std::wstring& achId);
 void CheckDailyQuestReset();
 void SetCustomBubble(const std::wstring& text, int lifeTicks = 28);
+void ReloadQuotesForLanguage(const std::wstring& langCode);
 std::wstring GetQuestsStatusString();
 const std::wstring& GetCurrentBubbleText();
+
+// ── Character Bond Level & XP System ──────────────────────────
+int GetCharacterBondXp(const std::wstring& charId);
+int GetCharacterBondLevel(const std::wstring& charId);
+int GetBondCurrentLevelFloorXp(int level);
+int GetBondNextLevelXp(int level);
+std::wstring GetBondRankTitle(int level);
+void AddCharacterBondXp(const std::wstring& charId, int deltaXp);
 
 // ── Shared feature state (used by render/neko) ────────────────
 extern std::wstring              g_catName;

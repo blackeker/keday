@@ -6,98 +6,14 @@
 //   steam wisps, crumbs, progressive bite-shrinking & cute Turkish bubbles!
 // ============================================================================
 
+import { getAudioBus, disposeObject3D } from './audio_bus.js?v=37';
+import { solveArmIK } from './ik_utils.js?v=37';
+import { FOOD_CATALOG, EATING_ANIMATIONS } from './data_loader.js?v=37';
+
+export { FOOD_CATALOG, EATING_ANIMATIONS };
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
-
-// ── 1. 24 Gourmet Foods Catalog ─────────────────────────────────────────────
-export const FOOD_CATALOG = [
-  { id: 'ramen',           idx: 0,  emoji: '🍜', name: 'Tonkotsu Ramen',       cat: 'Japon Mutfağı', hot: true,  group: 'bowl',    bubble: 'İtadakimasu~! Sıcak ramen gibisi yok! 🍜' },
-  { id: 'sushi',           idx: 1,  emoji: '🍣', name: 'Somon Nigiri & Maki',  cat: 'Japon Mutfağı', hot: false, group: 'bowl',    bubble: 'Taze somon nigiri ağızda dağılıyor~! 🍣' },
-  { id: 'onigiri',         idx: 2,  emoji: '🍙', name: 'Üçgen Onigiri',        cat: 'Japon Mutfağı', hot: false, group: 'twohand', bubble: 'Çıtır yosunlu onigiri çok lezzetli! 🍙' },
-  { id: 'dango',           idx: 3,  emoji: '🍡', name: 'Üç Renkli Hanami Dango',cat:'Japon Tatlısı', hot: false, group: 'skewer',  bubble: 'Yumuşacık pembe-beyaz-yeşil dango~! 🍡' },
-  { id: 'taiyaki',         idx: 4,  emoji: '🥞', name: 'Çikolatalı Taiyaki',   cat: 'Japon Tatlısı', hot: true,  group: 'skewer',  bubble: 'Önce kafasından mı kuyruğundan mı yesem? 😋' },
-  { id: 'takoyaki',        idx: 5,  emoji: '🐙', name: 'Osaka Takoyaki',       cat: 'Japon Mutfağı', hot: true,  group: 'bowl',    bubble: 'Hafuhafu! İçi sıcacık ve sosluymuş! 🔥' },
-  { id: 'bento',           idx: 6,  emoji: '🍱', name: 'Özel Okul Bentosu',    cat: 'Japon Mutfağı', hot: false, group: 'bowl',    bubble: 'Sosis ahtapotlu bento kutusuna bayıldım! 🍱' },
-  { id: 'curry',           idx: 7,  emoji: '🍛', name: 'Çıtır Katsu Köri',     cat: 'Japon Mutfağı', hot: true,  group: 'fork',    bubble: 'Sıcak baharatlı katsu köri enerji verdi! 🍛' },
-  { id: 'strawberry_cake', idx: 8,  emoji: '🍰', name: 'Çilekli Shortcake',    cat: 'Tatlı & Pasta', hot: false, group: 'fork',    bubble: 'Kremalı çilekli pasta... Cennet gibi~! 🍰' },
-  { id: 'donut',           idx: 9,  emoji: '🍩', name: 'Pembe Soslu Donut',    cat: 'Tatlı & Pasta', hot: false, group: 'skewer',  bubble: 'Renkli şekerlemeli donut süper tatlı! 🍩' },
-  { id: 'ice_cream',       idx: 10, emoji: '🍦', name: 'Üç Top Dondurma',      cat: 'Soğuk İkram',   hot: false, group: 'cone',    bubble: 'Erimeden hızlıca yalamalıyım~! 🍦' },
-  { id: 'parfait',         idx: 11, emoji: '🍨', name: 'Çilekli Kupa Parfe',   cat: 'Tatlı & Pasta', hot: false, group: 'fork',    bubble: 'Kat kat krema ve çilekli parfe! ✨' },
-  { id: 'macaron',         idx: 12, emoji: '🧁', name: 'Fransız Makaron Seti', cat: 'Tatlı & Pasta', hot: false, group: 'skewer',  bubble: 'Çıtır kabuklu pastel makaronlar çok zarif! 💕' },
-  { id: 'chocolate',       idx: 13, emoji: '🍫', name: 'Altın Yaldızlı Çikolata',cat:'Tatlı & Pasta',hot: false, group: 'skewer',  bubble: 'Bir parçasını da sana ayırdım, aaa de~! 🍫' },
-  { id: 'pudding',         idx: 14, emoji: '🍮', name: 'Karamelli Purin Puding',cat:'Japon Tatlısı', hot: false, group: 'fork',    bubble: 'Bıngıl bıngıl sallanan karamelli puding! 🍮' },
-  { id: 'pizza',           idx: 15, emoji: '🍕', name: 'Uzayan Peynirli Pizza',cat: 'Sokak Lezzeti', hot: true,  group: 'twohand', bubble: 'Erimiş kaşarı uzadıkça uzuyor~! 🍕' },
-  { id: 'burger',          idx: 16, emoji: '🍔', name: 'Çift Katlı Cheeseburger',cat:'Sokak Lezzeti',hot: true,  group: 'twohand', bubble: 'Kocaman burgeri ısırmak için ağzımı açtım! 🍔' },
-  { id: 'doner',           idx: 17, emoji: '🥙', name: 'Soslu Hatay Dürüm',    cat: 'Türk Mutfağı',  hot: true,  group: 'twohand', bubble: 'Bol soslu kızarmış dürüm döner efsane! 🥙' },
-  { id: 'lahmacun',        idx: 18, emoji: '🫓', name: 'Çıtır Limonlu Lahmacun',cat:'Türk Mutfağı',  hot: true,  group: 'twohand', bubble: 'Bol limonlu çıtır lahmacun gibisi yok! 🍋' },
-  { id: 'baklava',         idx: 19, emoji: '🍯', name: 'Antep Fıstıklı Baklava',cat:'Türk Tatlısı',  hot: false, group: 'fork',    bubble: 'Şerbeti ve Antep fıstığı şahane çıtırdıyor! 🍯' },
-  { id: 'boba_tea',        idx: 20, emoji: '🧋', name: 'Tapiokalı Bubble Tea', cat: 'İçecekler',     hot: false, group: 'drink',   bubble: 'Pipetten gelen tapioka incileri çok eğlenceli! 🧋' },
-  { id: 'strawberry_milk', idx: 21, emoji: '🥛', name: 'Pembe Çilekli Süt',    cat: 'İçecekler',     hot: false, group: 'drink',   bubble: 'Soğuk çilekli süt içince keyfim yerine geldi! 🍓' },
-  { id: 'matcha_latte',    idx: 22, emoji: '🍵', name: 'Köpüklü Matcha Latte', cat: 'İçecekler',     hot: true,  group: 'drink',   bubble: 'Üf üf... Sıcak matcha latte içimi ısıttı~ 🍵' },
-  { id: 'watermelon',      idx: 23, emoji: '🍉', name: 'Buz Gibi Karpuz Dilimi',cat:'Soğuk İkram',   hot: false, group: 'cone',    bubble: 'Kütür kütür sulu yaz karpuzu! 🍉' },
-];
-
-// ── 2. 42 Distinct Eating Animations Catalog ────────────────────────────────
-// Each animation specifies posture ('stand' | 'sit' | 'seiza' | 'hop'),
-// handMode ('twohand' | 'right_mouth' | 'bowl_chop' | 'fork_plate' | 'cone_lick' | 'straw_sip' | 'offer_first'),
-// tempo, head/body flair, expression curve & Turkish label!
-export const EATING_ANIMATIONS = [
-  // Group A: Two-Handed Big Bites (#01 - #06)
-  { id: 'twohand_eager_chomp',   idx: 0,  group: 'twohand', posture: 'stand', mode: 'twohand',     tempo: 6.8, sway: 0.12, flair: 'none',       label: '01 • İştahlı Çift El Isırık' },
-  { id: 'twohand_shy_nibble',    idx: 1,  group: 'twohand', posture: 'stand', mode: 'twohand',     tempo: 4.5, sway: 0.06, flair: 'shy',        label: '02 • Utangaç Küçük Isırıklar' },
-  { id: 'twohand_cheese_pull',   idx: 2,  group: 'twohand', posture: 'stand', mode: 'pull_stretch',tempo: 4.2, sway: 0.08, flair: 'pull',       label: '03 • Uzayan Peynir Çekişi' },
-  { id: 'twohand_picnic_sit',    idx: 3,  group: 'twohand', posture: 'sit',   mode: 'twohand',     tempo: 5.6, sway: 0.14, flair: 'leg_kick',   label: '04 • Bağdaş Kurup Piknik Keyfi' },
-  { id: 'twohand_starving_wolf', idx: 4,  group: 'twohand', posture: 'stand', mode: 'twohand',     tempo: 9.8, sway: 0.16, flair: 'hungry',     label: '05 • Kurt Gibi Hızlı Atıştırma' },
-  { id: 'twohand_savory_nod',    idx: 5,  group: 'twohand', posture: 'stand', mode: 'twohand',     tempo: 5.0, sway: 0.05, flair: 'nod',        label: '06 • Gözleri Kapatıp Onaylama' },
-
-  // Group B: Chopsticks & Bowl Slurp (#07 - #12)
-  { id: 'bowl_blow_and_slurp',   idx: 6,  group: 'bowl',    posture: 'sit',   mode: 'bowl_chop',   tempo: 6.2, sway: 0.08, flair: 'blow_steam', label: '07 • Üfleyip Erişte Höpürdetme' },
-  { id: 'chopstick_precise',     idx: 7,  group: 'bowl',    posture: 'stand', mode: 'bowl_chop',   tempo: 4.8, sway: 0.07, flair: 'cheek_hold', label: '08 • Zarif Çubuk & Yanak Tutma' },
-  { id: 'hot_takoyaki_panic',    idx: 8,  group: 'bowl',    posture: 'stand', mode: 'bowl_chop',   tempo: 8.5, sway: 0.15, flair: 'hot_fan',    label: '09 • Ağzı Yanınca El Sallama' },
-  { id: 'ramen_broth_sip',       idx: 9,  group: 'bowl',    posture: 'stand', mode: 'twohand_sip', tempo: 3.4, sway: 0.04, flair: 'ahhh',       label: '10 • Kaseyi Kaldırıp Çorba İçme' },
-  { id: 'bento_happy_swing',     idx: 10, group: 'bowl',    posture: 'sit',   mode: 'bowl_chop',   tempo: 5.8, sway: 0.16, flair: 'leg_kick',   label: '11 • Ayak Sallayarak Bento Keyfi' },
-  { id: 'gourmet_critic_taste',  idx: 11, group: 'bowl',    posture: 'stand', mode: 'bowl_chop',   tempo: 4.0, sway: 0.05, flair: 'enlightened',label: '12 • Gurme Tadım & Aydınlanma' },
-
-  // Group C: Fork / Spoon Dessert Elegance (#13 - #18)
-  { id: 'royal_teatime_fork',    idx: 12, group: 'fork',    posture: 'seiza', mode: 'fork_plate',  tempo: 4.4, sway: 0.05, flair: 'posh',       label: '13 • Asil Prenses Çatal Lokması' },
-  { id: 'pudding_jiggle_poke',   idx: 13, group: 'fork',    posture: 'sit',   mode: 'fork_plate',  tempo: 5.4, sway: 0.12, flair: 'poke_first', label: '14 • Pudingi Dürterek Eğlenme' },
-  { id: 'sweet_bliss_melt',      idx: 14, group: 'fork',    posture: 'stand', mode: 'fork_plate',  tempo: 5.0, sway: 0.18, flair: 'cheek_hold', label: '15 • Tatlı Koması Yanak Tutuşu' },
-  { id: 'parfait_tall_spoon',    idx: 15, group: 'fork',    posture: 'stand', mode: 'fork_plate',  tempo: 5.2, sway: 0.09, flair: 'deep_scoop', label: '16 • Uzun Kaşıkla Parfe Keyfi' },
-  { id: 'sneaky_midnight_snack', idx: 16, group: 'fork',    posture: 'stand', mode: 'fork_plate',  tempo: 7.2, sway: 0.08, flair: 'look_around',label: '17 • Geceyarısı Gizli Kaçamak' },
-  { id: 'heart_eyes_feast',      idx: 17, group: 'fork',    posture: 'hop',   mode: 'fork_plate',  tempo: 7.6, sway: 0.15, flair: 'hearts',     label: '18 • Kalp Saçarak Neşeli Ziyafet' },
-
-  // Group D: Skewer & Handheld Sweets (#19 - #24)
-  { id: 'skewer_side_pull',      idx: 18, group: 'skewer',  posture: 'stand', mode: 'skewer_side', tempo: 5.2, sway: 0.10, flair: 'pull',       label: '19 • Şişten Yana Çekerek Koparma' },
-  { id: 'taiyaki_head_first',    idx: 19, group: 'skewer',  posture: 'stand', mode: 'right_mouth', tempo: 5.6, sway: 0.11, flair: 'inspect',    label: '20 • Önce Bakıp Kafadan Isırma' },
-  { id: 'donut_finger_loop',     idx: 20, group: 'skewer',  posture: 'sit',   mode: 'right_mouth', tempo: 5.0, sway: 0.15, flair: 'hum',        label: '21 • Mırıldanarak Donut Keyfi' },
-  { id: 'macaron_pinky_up',      idx: 21, group: 'skewer',  posture: 'seiza', mode: 'right_mouth', tempo: 4.0, sway: 0.06, flair: 'posh',       label: '22 • Fransız Kafe Zarafeti' },
-  { id: 'choco_snap_share',      idx: 22, group: 'skewer',  posture: 'stand', mode: 'offer_first', tempo: 5.2, sway: 0.10, flair: 'offer',      label: '23 • Önce Sana Uzatıp Paylaşma' },
-  { id: 'sugar_rush_happy_hop',  idx: 23, group: 'skewer',  posture: 'hop',   mode: 'right_mouth', tempo: 7.8, sway: 0.18, flair: 'hop',        label: '24 • Şeker Enerjisiyle Zıplama' },
-
-  // Group E: Cone Lick & Cold Treats (#25 - #30)
-  { id: 'cone_gentle_lick',      idx: 24, group: 'cone',    posture: 'stand', mode: 'cone_lick',   tempo: 6.0, sway: 0.09, flair: 'lick',       label: '25 • Dondurma Külahı Yalama' },
-  { id: 'brain_freeze_shock',    idx: 25, group: 'cone',    posture: 'stand', mode: 'cone_lick',   tempo: 8.2, sway: 0.12, flair: 'brainfreeze',label: '26 • Soğuktan Beyin Donması Şoku' },
-  { id: 'summer_breeze_cone',    idx: 26, group: 'cone',    posture: 'sit',   mode: 'cone_lick',   tempo: 4.8, sway: 0.14, flair: 'leg_kick',   label: '27 • Esintide Serin Dondurma' },
-  { id: 'double_scoop_balance',  idx: 27, group: 'cone',    posture: 'stand', mode: 'cone_lick',   tempo: 5.4, sway: 0.16, flair: 'balance',    label: '28 • Düşürmeden Dengeleyip Yeme' },
-  { id: 'watermelon_crunch',     idx: 28, group: 'cone',    posture: 'sit',   mode: 'twohand_pan', tempo: 8.6, sway: 0.10, flair: 'crunch',     label: '29 • Soldan Sağa Karpuz Kütürdetme' },
-  { id: 'sweet_wink_treat',      idx: 29, group: 'cone',    posture: 'stand', mode: 'cone_lick',   tempo: 5.2, sway: 0.10, flair: 'wink',       label: '30 • Göz Kırparak Tatlı Keyfi' },
-
-  // Group F: Straw Sip & Hot Mug (#31 - #36)
-  { id: 'boba_chewy_sip',        idx: 30, group: 'drink',   posture: 'stand', mode: 'straw_sip',   tempo: 5.8, sway: 0.10, flair: 'boba_chew',  label: '31 • Pipetle Çekip Tapioka Çiğneme' },
-  { id: 'hot_mug_warm_hands',    idx: 31, group: 'drink',   posture: 'seiza', mode: 'twohand_sip', tempo: 3.6, sway: 0.06, flair: 'blow_steam', label: '32 • İki Elle Kupa Isıtıp Yudumlama' },
-  { id: 'kawaii_milk_box_sip',   idx: 32, group: 'drink',   posture: 'sit',   mode: 'straw_sip',   tempo: 4.6, sway: 0.13, flair: 'leg_kick',   label: '33 • Pipetli Süt Kutusu Keyfi' },
-  { id: 'cafe_window_gaze',      idx: 33, group: 'drink',   posture: 'sit',   mode: 'twohand_sip', tempo: 3.8, sway: 0.07, flair: 'look_around',label: '34 • Etrafı İzleyerek Huzurlu Yudum' },
-  { id: 'slurp_last_drop',       idx: 34, group: 'drink',   posture: 'stand', mode: 'straw_sip',   tempo: 7.4, sway: 0.12, flair: 'shake_cup',  label: '35 • Son Damlasına Kadar Çekme' },
-  { id: 'energized_cheers',      idx: 35, group: 'drink',   posture: 'stand', mode: 'cheers_sip',  tempo: 4.8, sway: 0.10, flair: 'cheers',     label: '36 • Önce Şerefe Kaldırıp İçme' },
-
-  // Group G: Special / Playful Anime Feasts (#37 - #42)
-  { id: 'offer_to_user_aa',      idx: 36, group: 'any',     posture: 'stand', mode: 'offer_first', tempo: 5.4, sway: 0.11, flair: 'offer',      label: '37 • Ekrana "Aaa~" Diyerek Uzatma' },
-  { id: 'tummy_pat_satisfied',   idx: 37, group: 'any',     posture: 'stand', mode: 'right_mouth', tempo: 5.6, sway: 0.09, flair: 'tummy_pat',  label: '38 • Yiyip Göbeğini Pışpışlama' },
-  { id: 'idol_wink_bite',        idx: 38, group: 'any',     posture: 'stand', mode: 'idol_pose',   tempo: 5.8, sway: 0.12, flair: 'wink',       label: '39 • Zafer Pozuyla İdol Isırığı' },
-  { id: 'sleepy_midnight_munch', idx: 39, group: 'any',     posture: 'sit',   mode: 'twohand',     tempo: 3.2, sway: 0.08, flair: 'sleepy',     label: '40 • Uykulu Gözlerle Gece Atıştırması' },
-  { id: 'spinning_delight_feast',idx: 40, group: 'any',     posture: 'hop',   mode: 'twohand',     tempo: 6.4, sway: 0.16, flair: 'twirl',      label: '41 • Lezzetten Dönerek Dans Etme' },
-  { id: 'neko_playful_pounce',   idx: 41, group: 'any',     posture: 'seiza', mode: 'sniff_munch', tempo: 7.8, sway: 0.15, flair: 'sniff',      label: '42 • Önce Koklayıp Kedi Gibi Yeme' },
-];
 
 // ── 3. Procedural 3D Gourmet Food Mesh Builder (24 Distinct Models!) ────────
 export function buildFoodMesh(THREE, foodId) {
@@ -412,46 +328,34 @@ export function buildUtensilMorselMesh(THREE, food) {
   return g;
 }
 
-// ── 4. Procedural Munch / Sip / Sparkle Sound Synthesizer ───────────────────
+// ── 4. Procedural Munch / Sip / Sparkle Sound Synthesizer (Shared Master Bus) ─
 class GourmetAudio {
-  constructor() { this.ctx = null; }
-  ensure() {
-    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-      try { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); } catch (_) {}
-    }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-    return this.ctx;
-  }
   playBite(isDrink = false) {
-    const c = this.ensure();
-    if (!c) return;
+    const bus = getAudioBus();
+    if (!bus) return;
+    const { ctx: c, dest } = bus;
     const now = c.currentTime;
     const osc = c.createOscillator(), gain = c.createGain();
     osc.type = isDrink ? 'sine' : 'triangle';
     osc.frequency.setValueAtTime(isDrink ? 340 : 260, now);
     osc.frequency.exponentialRampToValueAtTime(isDrink ? 560 : 120, now + 0.08);
-    gain.gain.setValueAtTime(0.035, now);
+    gain.gain.setValueAtTime(0.055, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-    osc.connect(gain).connect(c.destination);
+    osc.connect(gain).connect(dest);
     osc.start(now); osc.stop(now + 0.10);
   }
 }
 
 // ── 5. Main Eating Engine Factory ───────────────────────────────────────────
-export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, spawnBurstParticles }) {
+export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, spawnBurstParticles, gltfLoader = null, fbxLoader = null }) {
   const audio = new GourmetAudio();
-  const _e0 = new THREE.Vector3();
-  const _T = new THREE.Vector3();
-  const _uDir = new THREE.Vector3();
-  const _P = new THREE.Vector3();
-  const _pPerp = new THREE.Vector3();
-  const _elbow = new THREE.Vector3();
-  const _dir1 = new THREE.Vector3();
-  const _dir2 = new THREE.Vector3();
-  const _localDir2 = new THREE.Vector3();
-  const _qUpper = new THREE.Quaternion();
-  const _qUpperInv = new THREE.Quaternion();
-  const _qLower = new THREE.Quaternion();
+  const customFoodCache = new Map();
+  let externalFoodSeq = 0;
+  const _headPos = new THREE.Vector3();
+  const _mouthPos = new THREE.Vector3();
+  const _chestDishPos = new THREE.Vector3();
+  const _morselStartPos = new THREE.Vector3();
+  const _lowPos = new THREE.Vector3();
 
   const foodAnchor = new THREE.Group();
   foodAnchor.visible = false;
@@ -481,41 +385,19 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
   let steamTimer = 0;
   let blend = 0;
 
-  // Exact Analytical 2-Bone Arm IK in VRM Normalized Space (+X=Left, -X=Right, +Y=Up, +Z=Forward)
-  // Guarantees elbows stay naturally DOWN at sides and hands NEVER cross across the stomach!
-  function solveArmIK(vrm, isLeft, tx, ty, tz, poleX, poleY, poleZ, alpha) {
-    const ndUA = vrm.humanoid.getNormalizedBoneNode(isLeft ? 'leftUpperArm' : 'rightUpperArm');
-    const ndLA = vrm.humanoid.getNormalizedBoneNode(isLeft ? 'leftLowerArm' : 'rightLowerArm');
-    if (!ndUA || !ndLA) return;
-
-    const s = isLeft ? 1 : -1;
-    const L1 = 0.23, L2 = 0.22;
-    _e0.set(s, 0, 0);
-    _T.set(tx, ty, tz);
-    const d = clamp(_T.length(), 0.07, L1 + L2 - 0.006);
-    _uDir.copy(_T).normalize();
-    _P.set(poleX, poleY, poleZ).normalize();
-    _pPerp.copy(_P).addScaledVector(_uDir, -_P.dot(_uDir));
-    if (_pPerp.lengthSq() < 1e-5) _pPerp.set(s * 0.4, -1, 0.2);
-    _pPerp.normalize();
-
-    const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
-    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
-    _elbow.copy(_uDir).multiplyScalar(cosA * L1).addScaledVector(_pPerp, sinA * L1);
-    _dir1.copy(_elbow).normalize();
-    _dir2.copy(_uDir).multiplyScalar(d).sub(_elbow).normalize();
-
-    _qUpper.setFromUnitVectors(_e0, _dir1);
-    _qUpperInv.copy(_qUpper).invert();
-    _localDir2.copy(_dir2).applyQuaternion(_qUpperInv);
-    _qLower.setFromUnitVectors(_e0, _localDir2);
-
-    if (vrm.meta?.metaVersion === '0') {
-      _qUpper.x = -_qUpper.x; _qUpper.z = -_qUpper.z;
-      _qLower.x = -_qLower.x; _qLower.z = -_qLower.z;
+  function clearFoodMeshes() {
+    while (foodAnchor.children.length > 0) {
+      const ch = foodAnchor.children[0];
+      foodAnchor.remove(ch);
+      disposeObject3D(ch);
     }
-    ndUA.quaternion.slerp(_qUpper, alpha);
-    ndLA.quaternion.slerp(_qLower, alpha);
+    while (morselAnchor.children.length > 0) {
+      const ch = morselAnchor.children[0];
+      morselAnchor.remove(ch);
+      disposeObject3D(ch);
+    }
+    currentFoodMesh = null;
+    currentMorselMesh = null;
   }
 
   function spawnSteamOrCrumb(wx, wy, wz, isCrumb, colHex = 0xfef3c7) {
@@ -534,9 +416,8 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
   function ensureFoodLoaded(foodIdx, animIdx) {
     const food = FOOD_CATALOG[((foodIdx % FOOD_CATALOG.length) + FOOD_CATALOG.length) % FOOD_CATALOG.length];
     if (food.id !== currentFoodId || !currentFoodMesh) {
-      while (foodAnchor.children.length > 0) foodAnchor.remove(foodAnchor.children[0]);
-      while (morselAnchor.children.length > 0) morselAnchor.remove(morselAnchor.children[0]);
-      currentFoodMesh = buildFoodMesh(THREE, food.id);
+      clearFoodMeshes();
+      currentFoodMesh = buildFoodMesh(THREE, food.meshPreset || food.id);
       foodAnchor.add(currentFoodMesh);
       if (food.group === 'bowl' || food.group === 'fork') {
         currentMorselMesh = buildUtensilMorselMesh(THREE, food);
@@ -546,6 +427,50 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
       }
       currentFoodId = food.id;
       eatElapsed = 0;
+
+      // Optional external 3D food model (Sketchfab / CGTrader .glb / .gltf / .fbx)
+      if (food.modelUrl && (gltfLoader || fbxLoader)) {
+        const mySeq = ++externalFoodSeq;
+        const url = food.modelUrl;
+        const scaleMul = Number(food.modelScale) || 1.0;
+        const applyLoadedModel = (rawScene) => {
+          if (mySeq !== externalFoodSeq || currentFoodId !== food.id || !rawScene) return;
+          const clone = rawScene.clone(true);
+          const box = new THREE.Box3().setFromObject(clone);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+          const normScale = (0.18 / maxDim) * scaleMul;
+          clone.scale.setScalar(normScale);
+          clone.position.set(-center.x * normScale, -center.y * normScale, -center.z * normScale);
+          const wrap = new THREE.Group();
+          wrap.add(clone);
+          while (foodAnchor.children.length > 0) {
+            const ch = foodAnchor.children[0];
+            foodAnchor.remove(ch);
+            disposeObject3D(ch);
+          }
+          currentFoodMesh = wrap;
+          foodAnchor.add(wrap);
+        };
+        if (customFoodCache.has(url)) {
+          applyLoadedModel(customFoodCache.get(url));
+        } else {
+          const isFbx = url.toLowerCase().endsWith('.fbx');
+          const loader = isFbx ? fbxLoader : gltfLoader;
+          if (loader && typeof loader.loadAsync === 'function') {
+            loader.loadAsync(url).then((res) => {
+              const obj = isFbx ? res : res?.scene;
+              if (obj) {
+                customFoodCache.set(url, obj);
+                applyLoadedModel(obj);
+              }
+            }).catch((err) => console.warn('[EatingEngine] External food model load error:', url, err));
+          }
+        }
+      }
     }
     if (typeof animIdx === 'number' && animIdx >= 0) {
       currentAnimIdx = animIdx % EATING_ANIMATIONS.length;
@@ -575,10 +500,11 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
     blend = lerp(blend, isEating ? 1.0 : 0.0, Math.min(1, dt * 8.0));
 
     if (blend < 0.01) {
-      if (foodAnchor.visible || morselAnchor.visible) {
+      if (foodAnchor.visible || morselAnchor.visible || currentFoodMesh) {
         foodAnchor.visible = false;
         morselAnchor.visible = false;
         currentFoodId = '';
+        clearFoodMeshes();
         if (currentVrm?.expressionManager) {
           try {
             currentVrm.expressionManager.setValue('aa', 0);
@@ -640,10 +566,9 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
       setVrmBoneLerp(currentVrm, 'leftLowerLeg',   2.18, 0, 0, blend);
       setVrmBoneLerp(currentVrm, 'rightLowerLeg',  2.18, 0, 0, blend);
     } else if (anim.posture === 'hop') {
-      const hopY = Math.abs(Math.sin(t * 5.8)) * 0.08;
+      const hopY = Math.abs(Math.sin(t * 4.2)) * 0.05;
       if (hips) hips.position.y = lerp(hips.position.y, restH + hopY, blend);
-      if (anim.flair === 'twirl') rootPivot.rotation.y += dt * 2.6;
-      setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.12, 0,  0.06, blend);
+      setVrmBoneLerp(currentVrm, 'leftUpperLeg',  -0.10, 0,  0.06, blend);
       setVrmBoneLerp(currentVrm, 'rightUpperLeg',  0.12, 0, -0.06, blend);
       setVrmBoneLerp(currentVrm, 'leftLowerLeg',   0.24, 0, 0, blend);
       setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.24, 0, 0, blend);
@@ -725,33 +650,30 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
 
     // 4. Position 3D Food & Animated Utensil Morsel Clearly Outside Sleeves!
     const headNode = currentVrm.humanoid.getRawBoneNode('head') || currentVrm.humanoid.getNormalizedBoneNode('head');
-    const headPos = new THREE.Vector3(0, 1.25, 0);
-    if (headNode) headNode.getWorldPosition(headPos);
+    _headPos.set(0, 1.25, 0);
+    if (headNode) headNode.getWorldPosition(_headPos);
 
-    const mouthPos = new THREE.Vector3(
-      headPos.x + (anim.mode === 'twohand_pan' ? Math.sin(t * 5.5) * 0.05 : 0),
-      headPos.y - 0.045,
-      headPos.z + 0.22
+    _mouthPos.set(
+      _headPos.x + (anim.mode === 'twohand_pan' ? Math.sin(t * 5.5) * 0.05 : 0),
+      _headPos.y - 0.045,
+      _headPos.z + 0.22
     );
-    const chestDishPos = new THREE.Vector3(headPos.x + 0.05, headPos.y - 0.24, headPos.z + 0.28);
+    _chestDishPos.set(_headPos.x + 0.05, _headPos.y - 0.24, _headPos.z + 0.28);
 
     if (useUtensil) {
       // Bowl / Plate stays clearly visible at chest height while Fork / Chopsticks carry bite to mouth!
-      foodAnchor.position.copy(chestDishPos);
+      foodAnchor.position.copy(_chestDishPos);
       foodAnchor.rotation.set(0.22, rootPivot.rotation.y + sway * 0.4, 0);
-      morselAnchor.position.lerpVectors(
-        new THREE.Vector3(chestDishPos.x - 0.02, chestDishPos.y + 0.05, chestDishPos.z + 0.01),
-        mouthPos,
-        lift
-      );
+      _morselStartPos.set(_chestDishPos.x - 0.02, _chestDishPos.y + 0.05, _chestDishPos.z + 0.01);
+      morselAnchor.position.lerpVectors(_morselStartPos, _mouthPos, lift);
       morselAnchor.rotation.set(0.10, rootPivot.rotation.y - 0.25, lerp(-0.25, 0.08, lift));
       morselAnchor.scale.setScalar(blend);
     } else if (isOfferPhase) {
-      foodAnchor.position.set(headPos.x - 0.03, headPos.y - 0.12, headPos.z + 0.36);
+      foodAnchor.position.set(_headPos.x - 0.03, _headPos.y - 0.12, _headPos.z + 0.36);
       foodAnchor.rotation.set(0.22, rootPivot.rotation.y + Math.sin(t * 4) * 0.15, 0);
     } else {
-      const lowPos = new THREE.Vector3(headPos.x, headPos.y - 0.21, headPos.z + 0.27);
-      foodAnchor.position.lerpVectors(lowPos, mouthPos, lift);
+      _lowPos.set(_headPos.x, _headPos.y - 0.21, _headPos.z + 0.27);
+      foodAnchor.position.lerpVectors(_lowPos, _mouthPos, lift);
       foodAnchor.rotation.set(0.16, rootPivot.rotation.y + sway, 0);
     }
 
@@ -772,7 +694,7 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
         spawnSteamOrCrumb(foodAnchor.position.x, foodAnchor.position.y + 0.02, foodAnchor.position.z + 0.04, true, 0xfde68a);
       }
       if (anim.flair === 'hearts' && Math.random() < 0.5) {
-        spawnBurstParticles('♥', 2);
+        spawnBurstParticles('heart', 2);
       }
     }
 

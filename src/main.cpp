@@ -8,6 +8,7 @@
 
 #include <windows.h>
 #include <windowsx.h>
+#include <mmsystem.h>
 #include <dwmapi.h>
 #include <gdiplus.h>
 #include "app.h"
@@ -103,11 +104,15 @@ static void ShowRenameDialog(HINSTANCE hInst) {
     UpdateWindow(g_hInputDlg);
 
     MSG msg;
-    while (g_hInputDlg && GetMessageW(&msg, NULL, 0, 0)) {
+    BOOL gm;
+    while (g_hInputDlg && (gm = GetMessageW(&msg, NULL, 0, 0)) > 0) {
         if (!IsDialogMessageW(g_hInputDlg, &msg)) {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
+    }
+    if (gm == 0) {
+        PostQuitMessage((int)msg.wParam);
     }
 
     if (g_inputOk && wcslen(g_inputBuffer) > 0) {
@@ -187,10 +192,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         if (g_isDragging) {
             g_isDragging = false;
             ReleaseCapture();
-            g_isFalling = true;
-            if (std::abs(g_velocityX) < 35.0 && std::abs(g_velocityY) < 35.0) {
-                g_velocityX = 0.0;
-                g_velocityY = 40.0;
+            POINT cur; GetCursorPos(&cur);
+            double dragDist = std::hypot((double)(cur.x - g_dragStartMousePos.x), (double)(cur.y - g_dragStartMousePos.y));
+            if (g_currentState != STATE_SLEEPING && dragDist > 8.0) {
+                g_isFalling = true;
+                if (std::abs(g_velocityX) < 35.0 && std::abs(g_velocityY) < 35.0) {
+                    g_velocityX = 0.0;
+                    g_velocityY = 40.0;
+                }
             }
         }
         break;
@@ -202,7 +211,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         break;
 
     // ── 60 FPS Timer tick ─────────────────────────────────────
-    case WM_TIMER:
+    case WM_TIMER: {
         if (g_isDragging) {
             if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
                 POINT cur; GetCursorPos(&cur);
@@ -215,15 +224,61 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 break;
             } else {
                 g_isDragging = false;
-                g_isFalling  = true;
-                if (std::abs(g_velocityX) < 35.0 && std::abs(g_velocityY) < 35.0) {
-                    g_velocityX = 0.0;
-                    g_velocityY = 40.0;
+                POINT cur; GetCursorPos(&cur);
+                double dragDist = std::hypot((double)(cur.x - g_dragStartMousePos.x), (double)(cur.y - g_dragStartMousePos.y));
+                if (g_currentState != STATE_SLEEPING && dragDist > 8.0) {
+                    g_isFalling = true;
+                    if (std::abs(g_velocityX) < 35.0 && std::abs(g_velocityY) < 35.0) {
+                        g_velocityX = 0.0;
+                        g_velocityY = 40.0;
+                    }
+                } else if (g_currentState == STATE_ALERT) {
+                    g_currentState = STATE_IDLE;
                 }
             }
         }
+        // Active 3D Toy expiration & Pomodoro 1-second studio timer
+        if (g_activeToyType != 0 && g_activeToyTicks > 0) {
+            if (--g_activeToyTicks <= 0) {
+                g_activeToyType = 0;
+            }
+        }
+        static ULONGLONG s_lastPomoSec = 0;
+        ULONGLONG nowPomoMs = GetTickCount64();
+        if (g_pomodoroMode != 0 && !g_pomodoroPaused) {
+            if (s_lastPomoSec == 0) s_lastPomoSec = nowPomoMs;
+            if (nowPomoMs - s_lastPomoSec >= 1000) {
+                s_lastPomoSec = nowPomoMs;
+                if (g_pomodoroRemainSec > 0) g_pomodoroRemainSec--;
+                if (g_pomodoroRemainSec <= 0) {
+                    if (g_pomodoroMode == 1) {
+                        // Work session finished -> reward & switch to break!
+                        g_settings.coins += 40;
+                        g_settings.pomodoroSessions++;
+                        SaveSettings(g_settings);
+                        AddCharacterBondXp(g_settings.character, 35);
+                        g_pomodoroMode = 2;
+                        g_pomodoroRemainSec = (std::max)(1, g_settings.pomodoroBreakMin) * 60;
+                        SetCustomBubble(Tr(L"bubble.pomoWorkDone", L"Harikas\u0131n! Odaklanma bitti (+40 :coin:, +35 XP)! Mola zaman\u0131~ :sparkle:"), 55);
+                        StagePostBurst(L"sparkle", 8);
+                        StagePostBurst(L"coin", 6);
+                        PlayCharacterSoundAsync(g_settings.character, g_settings.volume);
+                    } else {
+                        g_pomodoroMode = 0;
+                        g_pomodoroRemainSec = (std::max)(1, g_settings.pomodoroWorkMin) * 60;
+                        SetCustomBubble(Tr(L"bubble.pomoBreakDone", L"Mola bitti! Yeni odaklanma turuna haz\u0131r m\u0131s\u0131n? :flame:"), 45);
+                        StagePostBurst(L"heart_spark", 6);
+                    }
+                }
+                NotifySettingsWindowRefresh();
+                UpdateNekoWindow(true);
+            }
+        } else {
+            s_lastPomoSec = nowPomoMs;
+        }
         if (UpdateNekoLogic() || StageIsReady()) UpdateNekoWindow(false);
         break;
+    }
 
     case WM_SIZE:
         StageResize(LOWORD(lParam), HIWORD(lParam));
@@ -231,6 +286,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
     case WM_ERASEBKGND:
         return 1;
+
+    case WM_MEASUREITEM:
+        if (TrayHandleMeasureItem(reinterpret_cast<MEASUREITEMSTRUCT*>(lParam))) return TRUE;
+        break;
+
+    case WM_DRAWITEM:
+        if (TrayHandleDrawItem(reinterpret_cast<const DRAWITEMSTRUCT*>(lParam))) return TRUE;
+        break;
 
     // ── Tray icon messages ────────────────────────────────────
     case WM_TRAY_ICON:
@@ -245,6 +308,67 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             OpenSettingsWindow(g_hInstance, hWnd, g_settings, []() {
                 ApplyWindowSettings();
             });
+            break;
+
+        case IDM_OPEN_MARKET:
+            OpenSettingsWindow(g_hInstance, hWnd, g_settings, []() {
+                ApplyWindowSettings();
+            }, L"market");
+            break;
+
+        case IDM_OPEN_QUESTS:
+            OpenSettingsWindow(g_hInstance, hWnd, g_settings, []() {
+                ApplyWindowSettings();
+            }, L"quests");
+            break;
+
+        case IDM_OPEN_FOCUS:
+            OpenSettingsWindow(g_hInstance, hWnd, g_settings, []() {
+                ApplyWindowSettings();
+            }, L"focus");
+            break;
+
+        case IDM_OPEN_ATELIER:
+            OpenSettingsWindow(g_hInstance, hWnd, g_settings, []() {
+                ApplyWindowSettings();
+            }, L"atelier");
+            break;
+
+        case IDM_OPEN_EDITOR:
+            OpenSettingsWindow(g_hInstance, hWnd, g_settings, []() {
+                ApplyWindowSettings();
+            }, L"editor");
+            break;
+
+        case IDM_POMO_TOGGLE:
+            if (g_pomodoroMode == 0) {
+                g_pomodoroMode = 1;
+                g_pomodoroPaused = false;
+                g_pomodoroRemainSec = (std::max)(1, g_settings.pomodoroWorkMin) * 60;
+                SetCustomBubble(Tr(L"bubble.pomoWorkStart", L"Odaklanma modu ba\u015flad\u0131! Ben de masamda seninle \u00e7al\u0131\u015f\u0131yorum~ :timer:"), 40);
+            } else {
+                g_pomodoroPaused = !g_pomodoroPaused;
+            }
+            NotifySettingsWindowRefresh();
+            UpdateNekoWindow(true);
+            break;
+
+        case IDM_POMO_RESET:
+            g_pomodoroMode = 0;
+            g_pomodoroPaused = false;
+            g_pomodoroRemainSec = (std::max)(1, g_settings.pomodoroWorkMin) * 60;
+            NotifySettingsWindowRefresh();
+            UpdateNekoWindow(true);
+            break;
+
+        case IDM_LANG_TR:
+        case IDM_LANG_EN:
+            g_settings.language = (LOWORD(wParam) == IDM_LANG_EN) ? L"en" : L"tr";
+            LoadLanguagePack(g_settings.language);
+            ReloadQuotesForLanguage(g_settings.language);
+            SaveSettings(g_settings);
+            NotifySettingsWindowRefresh();
+            UpdateNekoWindow(true);
             break;
 
         case IDM_TOGGLE_VISIBLE:
@@ -263,43 +387,60 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 NotifySettingsWindowRefresh();
             }
             PlayPurrAsync();
-            g_currentAffectionIdx = rand() % IDM_AFFECTION_COUNT;
+            int affCnt = (std::max)(1, GetAffectionCount());
+            g_currentAffectionIdx = rand() % affCnt;
             g_isFighting          = false;
             g_isFeeding           = false;
             g_isDragging          = false;
             g_isFalling           = false;
             g_isWanderActive      = false;
+            g_isBedWaking         = false;
+            g_sleepTicks          = 0;
             g_currentState        = STATE_AFFECTION;
-            g_affectionTicks      = 65;
+            g_affectionTicks      = 62;
             g_happinessLevel      = (std::min)(100, g_happinessLevel + 8);
             g_bounceEnergy        = 0.85;
             int sz                = BASE_CAT_SIZE * g_settings.size / 100;
-            SpawnHearts(sz / 2.0, 20.0, 7);
+            SpawnHearts(sz / 2.0, 20.0, 6);
             ProgressQuest(L"pat_5");
             ProgressQuest(L"pat_20");
             ProgressQuest(L"affection_3");
             UnlockAchievement(L"first_pat");
             UnlockAchievement(L"sweetheart");
+            AddCharacterBondXp(g_settings.character, 8);
             UpdateNekoWindow(true);
             break;
         }
         case IDM_SLEEP_BED: {
-            g_currentSleepIdx = rand() % IDM_SLEEP_COUNT;
+            g_currentSleepIdx = -1; // Auto mood & time-of-day aware bed pose!
             g_isFighting      = false;
             g_isFeeding       = false;
             g_isDragging      = false;
             g_isFalling       = false;
             g_isWanderActive  = false;
+            g_isBedWaking     = false;
+            g_activeToyType   = 0;
             g_currentState    = STATE_SLEEPING;
-            g_sleepTicks      = 135;
+            g_sleepTicks      = -1; // Persistent bed sleep until explicitly woken!
             g_happinessLevel  = (std::min)(100, g_happinessLevel + 6);
             ProgressQuest(L"sleep_bed");
             UnlockAchievement(L"sleepy_princess");
+            AddCharacterBondXp(g_settings.character, 10);
             UpdateNekoWindow(true);
             break;
         }
+        case IDM_WAKE_BED: {
+            if (g_currentState == STATE_SLEEPING && !g_isBedWaking) {
+                g_isBedWaking = true;
+                g_sleepTicks  = 15; // 1.5s sit-up, stretch & get-out-of-bed animation!
+                SetCustomBubble(Tr(L"bubble.wakeUp", L"G\u00fcnayd\u0131\u0131\u0131n~! Harika dinlendim! :sun: :sparkle:"), 26);
+                UpdateNekoWindow(true);
+            }
+            break;
+        }
         case IDM_FEED: {
-            int pickIdx = rand() % IDM_FOOD_COUNT;
+            int foodCnt = (std::max)(1, GetFoodCount());
+            int pickIdx = rand() % foodCnt;
             PostMessageW(hWnd, WM_FEED_CUSTOM, (WPARAM)pickIdx, (LPARAM)-1);
             break;
         }
@@ -308,21 +449,31 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             const CharacterInfo* all = GetAllCharacters(&cnt);
             std::vector<int> hum;
             for (size_t k = 0; k < cnt; ++k) {
-                if (IsHumanoidCharacter(all[k].id)) hum.push_back((int)k);
+                if (IsHumanoidCharacter(all[k].id) && all[k].id != g_settings.character) {
+                    hum.push_back((int)k);
+                }
             }
-            if (hum.size() >= 2) {
-                int r1 = rand() % (int)hum.size();
-                int r2 = rand() % (int)hum.size();
-                if (r2 == r1) r2 = (r1 + 1) % (int)hum.size();
-                g_settings.character = all[hum[r1]].id;
-                g_fightOpponent      = all[hum[r2]].id;
+            g_fightHeroOverride.clear();
+            if (!IsHumanoidCharacter(g_settings.character) && !hum.empty()) {
+                g_fightHeroOverride = all[hum[0]].id;
+            }
+            if (!hum.empty()) {
+                std::wstring heroId = g_fightHeroOverride.empty() ? g_settings.character : g_fightHeroOverride;
+                std::vector<int> oppPool;
+                for (int idx : hum) {
+                    if (all[idx].id != heroId) oppPool.push_back(idx);
+                }
+                if (oppPool.empty()) oppPool = hum;
+                g_fightOpponent      = all[oppPool[rand() % (int)oppPool.size()]].id;
                 g_forcedKoIdx        = -1;
                 g_instantKoTest      = false;
                 g_isFighting         = true;
-                g_fightTicks         = 1320; // ~22 seconds 3D mocap arena duel!
+                g_fightTicks         = 2100; // Generous 35s safety cap (JS ends cleanly right after K.O. via fightDone!)
                 g_isDragging         = false;
                 g_isFalling          = false;
                 g_isWanderActive     = false;
+                g_isBedWaking        = false;
+                g_sleepTicks         = 0;
                 g_currentState       = STATE_IDLE;
                 ProgressQuest(L"fight_1");
                 ProgressQuest(L"fight_3");
@@ -336,10 +487,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case IDM_THEME_NEON:     g_colorTheme = 2; ProgressQuest(L"theme_change"); UpdateNekoWindow(true); break;
         case IDM_THEME_HOLOGRAM: g_colorTheme = 3; ProgressQuest(L"theme_change"); UpdateNekoWindow(true); break;
 
-        case IDM_TOY_YARN:  SpawnToy(TOY_BALL_OF_YARN, (int)g_nekoX + 80, (int)g_nekoY + 50); UpdateNekoWindow(true); break;
-        case IDM_TOY_LASER: SpawnToy(TOY_LASER_DOT,    (int)g_nekoX + 80, (int)g_nekoY + 50); UpdateNekoWindow(true); break;
-        case IDM_TOY_MOUSE: SpawnToy(TOY_MOUSE_TOY,    (int)g_nekoX + 80, (int)g_nekoY + 50); UpdateNekoWindow(true); break;
-        case IDM_TOY_WATER: SpawnToy(TOY_WATER_BOWL,   (int)g_nekoX + 80, (int)g_nekoY + 50); UpdateNekoWindow(true); break;
+        case IDM_TOY_YARN:  g_activeToyType = 1; g_activeToyTicks = 1200; g_isBedWaking = false; g_sleepTicks = 0; g_currentState = STATE_IDLE; AddCharacterBondXp(g_settings.character, 6); SpawnToy(TOY_BALL_OF_YARN, (int)g_nekoX + 80, (int)g_nekoY + 50); UpdateNekoWindow(true); break;
+        case IDM_TOY_LASER: g_activeToyType = 2; g_activeToyTicks = 1200; g_isBedWaking = false; g_sleepTicks = 0; g_currentState = STATE_IDLE; AddCharacterBondXp(g_settings.character, 6); SpawnToy(TOY_LASER_DOT,    (int)g_nekoX + 80, (int)g_nekoY + 50); UpdateNekoWindow(true); break;
+        case IDM_TOY_MOUSE: g_activeToyType = 3; g_activeToyTicks = 1200; g_isBedWaking = false; g_sleepTicks = 0; g_currentState = STATE_IDLE; AddCharacterBondXp(g_settings.character, 6); SpawnToy(TOY_MOUSE_TOY,    (int)g_nekoX + 80, (int)g_nekoY + 50); UpdateNekoWindow(true); break;
+        case IDM_TOY_WATER: g_activeToyType = 4; g_activeToyTicks = 1000; g_isBedWaking = false; g_sleepTicks = 0; g_currentState = STATE_IDLE; g_happinessLevel = (std::min)(100, g_happinessLevel + 6); AddCharacterBondXp(g_settings.character, 6); SpawnToy(TOY_WATER_BOWL,   (int)g_nekoX + 80, (int)g_nekoY + 50); UpdateNekoWindow(true); break;
+        case IDM_TOY_CLEAR: g_activeToyType = 0; g_activeToyTicks = 0; UpdateNekoWindow(true); break;
 
         case IDM_RENAME:
             ShowRenameDialog(g_hInstance);
@@ -351,12 +503,20 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             break;
         default: {
             WORD cmdId = LOWORD(wParam);
-            if (cmdId >= IDM_FOOD_BASE && cmdId < IDM_FOOD_BASE + IDM_FOOD_COUNT) {
+            int foodCnt = (std::min)(GetFoodCount(), 100);
+            int affCnt  = (std::min)(GetAffectionCount(), 50);
+            int slpCnt  = (std::min)(GetSleepCount(), 50);
+            if (cmdId >= IDM_FOOD_BASE && cmdId < IDM_FOOD_BASE + foodCnt) {
                 PostMessageW(hWnd, WM_FEED_CUSTOM, (WPARAM)(cmdId - IDM_FOOD_BASE), (LPARAM)-1);
-            } else if (cmdId >= IDM_AFFECTION_BASE && cmdId < IDM_AFFECTION_BASE + IDM_AFFECTION_COUNT) {
+            } else if (cmdId >= IDM_AFFECTION_BASE && cmdId < IDM_AFFECTION_BASE + affCnt) {
                 PostMessageW(hWnd, WM_LIFE_ACTION, 1, (LPARAM)(cmdId - IDM_AFFECTION_BASE));
-            } else if (cmdId >= IDM_SLEEP_BASE && cmdId < IDM_SLEEP_BASE + IDM_SLEEP_COUNT) {
+            } else if (cmdId >= IDM_SLEEP_BASE && cmdId < IDM_SLEEP_BASE + slpCnt) {
                 PostMessageW(hWnd, WM_LIFE_ACTION, 2, (LPARAM)(cmdId - IDM_SLEEP_BASE));
+            } else if (cmdId >= IDM_WEATHER_BASE && cmdId < IDM_WEATHER_BASE + IDM_WEATHER_COUNT) {
+                g_settings.weatherMode = cmdId - IDM_WEATHER_BASE;
+                SaveSettings(g_settings);
+                NotifySettingsWindowRefresh();
+                UpdateNekoWindow(true);
             }
             break;
         }
@@ -364,11 +524,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         break;
 
     case WM_FEED_CUSTOM: {
-        int fIdx = ((int)wParam % IDM_FOOD_COUNT + IDM_FOOD_COUNT) % IDM_FOOD_COUNT;
+        int foodCnt = (std::max)(1, GetFoodCount());
+        int fIdx = ((int)wParam % foodCnt + foodCnt) % foodCnt;
         int aIdx = (int)lParam;
         int price = GetFoodPrice(fIdx);
         if (g_settings.coins < price) {
-            SetCustomBubble(L"Alt\u0131n yetmedi (" + std::to_wstring(price) + L" \U0001FA99)! Beni sev (+5 \U0001FA99) veya g\u00f6rev yap! \U0001F495", 42);
+            SetCustomBubble(TrFmt(L"bubble.notEnoughFoodCoins", L"Alt\u0131n yetmedi ({price} :coin:)! Beni sev (+5 :coin:) veya g\u00f6rev yap! :heart_spark:", L"price", std::to_wstring(price)), 42);
             PlayCharacterSoundAsync(g_settings.character, g_settings.volume);
             NotifySettingsWindowRefresh();
             UpdateNekoWindow(true);
@@ -378,11 +539,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         SaveSettings(g_settings);
         g_currentFoodIdx    = fIdx;
         g_currentEatAnimIdx = aIdx;
+        g_activeToyType     = 0;
         g_isFeeding         = false;
         g_isFighting        = false;
         g_isDragging        = false;
         g_isFalling         = false;
         g_isWanderActive    = false;
+        g_isBedWaking       = false;
+        g_sleepTicks        = 0;
         g_currentState      = STATE_EATING;
         g_currentFrameIndex = 0;
         g_feedTicks         = 95;
@@ -394,6 +558,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         ProgressQuest(L"feed_3");
         ProgressQuest(L"feed_10");
         UnlockAchievement(L"first_feast");
+        AddCharacterBondXp(g_settings.character, 15);
         NotifySettingsWindowRefresh();
         UpdateNekoWindow(true);
         break;
@@ -412,47 +577,62 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 SaveSettings(g_settings);
             }
             PlayPurrAsync();
-            g_currentAffectionIdx = ((val % IDM_AFFECTION_COUNT) + IDM_AFFECTION_COUNT) % IDM_AFFECTION_COUNT;
+            int affCnt = (std::max)(1, GetAffectionCount());
+            g_currentAffectionIdx = ((val % affCnt) + affCnt) % affCnt;
             g_isFighting          = false;
             g_isFeeding           = false;
             g_isDragging          = false;
             g_isFalling           = false;
             g_isWanderActive      = false;
+            g_isBedWaking         = false;
+            g_sleepTicks          = 0;
             g_currentState        = STATE_AFFECTION;
-            g_affectionTicks      = 68;
+            g_affectionTicks      = 62;
             g_happinessLevel      = (std::min)(100, g_happinessLevel + 10);
             int sz = BASE_CAT_SIZE * g_settings.size / 100;
-            SpawnHearts(sz / 2.0, 20.0, 7);
+            SpawnHearts(sz / 2.0, 20.0, 6);
             ProgressQuest(L"pat_5");
             ProgressQuest(L"pat_20");
             ProgressQuest(L"affection_3");
             UnlockAchievement(L"first_pat");
             UnlockAchievement(L"sweetheart");
+            AddCharacterBondXp(g_settings.character, 8);
             NotifySettingsWindowRefresh();
             UpdateNekoWindow(true);
         } else if (kind == 2) {
-            // Play specific 3D Bed Sleep animation (0..7)!
-            g_currentSleepIdx = ((val % IDM_SLEEP_COUNT) + IDM_SLEEP_COUNT) % IDM_SLEEP_COUNT;
+            // Play specific 3D Bed Sleep animation — stays in bed until woken!
+            int slpCnt = (std::max)(1, GetSleepCount());
+            g_currentSleepIdx = ((val % slpCnt) + slpCnt) % slpCnt;
+            g_activeToyType   = 0;
             g_isFighting      = false;
             g_isFeeding       = false;
             g_isDragging      = false;
             g_isFalling       = false;
             g_isWanderActive  = false;
+            g_isBedWaking     = false;
             g_currentState    = STATE_SLEEPING;
-            g_sleepTicks      = 140;
+            g_sleepTicks      = -1;
             g_happinessLevel  = (std::min)(100, g_happinessLevel + 8);
             ProgressQuest(L"sleep_bed");
             UnlockAchievement(L"sleepy_princess");
+            AddCharacterBondXp(g_settings.character, 10);
             NotifySettingsWindowRefresh();
             UpdateNekoWindow(true);
+        } else if (kind == 4) {
+            // Wake up gracefully from 3D Bed!
+            PostMessageW(hWnd, WM_COMMAND, IDM_WAKE_BED, 0);
+        } else if (kind == 5) {
+            // Auto mood & time-of-day aware bed sleep!
+            PostMessageW(hWnd, WM_COMMAND, IDM_SLEEP_BED, 0);
         } else if (kind == 3) {
-            // Buy / Toggle Permanent Market Luxury Item (0..7)
+            // Buy / Toggle Permanent Market Luxury Item (dynamic from assets/data/market.json!)
             int bit = GetMarketItemBit(val);
             int price = GetMarketItemPrice(val);
             if (bit != 0) {
-                if ((g_settings.unlockedItemsMask & bit) == 0) {
+                bool wasUnlocked = (g_settings.unlockedItemsMask & bit) != 0;
+                if (!wasUnlocked) {
                     if (g_settings.coins < price) {
-                        SetCustomBubble(L"Bu e\u015fya i\u00e7in " + std::to_wstring(price) + L" \U0001FA99 laz\u0131m! G\u00f6rev yap\u0131p biriktirelim~ \u2728", 42);
+                        SetCustomBubble(TrFmt(L"bubble.notEnoughItemCoins", L"Bu e\u015fya i\u00e7in {price} :coin: laz\u0131m! G\u00f6rev yap\u0131p biriktirelim~ :sparkle:", L"price", std::to_wstring(price)), 42);
                         NotifySettingsWindowRefresh();
                         UpdateNekoWindow(true);
                         break;
@@ -461,15 +641,17 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                     g_settings.unlockedItemsMask |= bit;
                     ProgressQuest(L"shop_buy_1");
                     UnlockAchievement(L"shop_collector");
-                    StagePostBurst(L"\u2728", 8);
+                    StagePostBurst(L"sparkle", 8);
                 }
-                // Auto-equip / toggle the bought item!
-                if (val >= 0 && val <= 4) {
-                    int auraVal = val + 1;
-                    g_settings.activeAura = (g_settings.activeAura == auraVal) ? 0 : auraVal;
-                } else if (val == 5 || val == 6) {
-                    int gearVal = (val == 5) ? 1 : 2;
-                    g_settings.activeGear = (g_settings.activeGear == gearVal) ? 0 : gearVal;
+                // Auto-equip / toggle the bought item using JSON slot & val!
+                std::wstring slot = GetMarketItemSlot(val);
+                int slotVal = GetMarketItemVal(val);
+                if (slot == L"aura") {
+                    g_settings.activeAura = (!wasUnlocked) ? slotVal : ((g_settings.activeAura == slotVal) ? 0 : slotVal);
+                } else if (slot == L"gear") {
+                    g_settings.activeGear = (!wasUnlocked) ? slotVal : ((g_settings.activeGear == slotVal) ? 0 : slotVal);
+                } else if (slot == L"bed") {
+                    g_settings.royalBedEnabled = (!wasUnlocked) ? true : !g_settings.royalBedEnabled;
                 }
                 SaveSettings(g_settings);
                 NotifySettingsWindowRefresh();
@@ -490,26 +672,43 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 hum.push_back((int)k);
             }
         }
+        g_fightHeroOverride.clear();
         if (!IsHumanoidCharacter(g_settings.character) && !hum.empty()) {
-            g_settings.character = all[hum[0]].id;
+            g_fightHeroOverride = all[hum[0]].id;
         }
         if (!hum.empty()) {
-            g_fightOpponent  = all[hum[rand() % (int)hum.size()]].id;
+            std::wstring heroId = g_fightHeroOverride.empty() ? g_settings.character : g_fightHeroOverride;
+            std::vector<int> oppPool;
+            for (int idx : hum) {
+                if (all[idx].id != heroId) oppPool.push_back(idx);
+            }
+            if (oppPool.empty()) oppPool = hum;
+            g_fightOpponent  = all[oppPool[rand() % (int)oppPool.size()]].id;
             g_forcedKoIdx    = koIdx;
             g_instantKoTest  = instantKo;
-            g_isFighting     = false;
-            UpdateNekoWindow(true);
             g_isFighting     = true;
-            g_fightTicks     = instantKo ? 520 : 1320;
+            g_fightTicks     = instantKo ? 900 : 2100; // Generous safety cap; JS posts fightDone when K.O. finishes
             g_isDragging     = false;
             g_isFalling      = false;
             g_isWanderActive = false;
+            g_isBedWaking    = false;
+            g_sleepTicks     = 0;
             g_currentState   = STATE_IDLE;
             ProgressQuest(L"fight_1");
             ProgressQuest(L"fight_3");
             UnlockAchievement(L"first_ko");
+            AddCharacterBondXp(g_settings.character, 20);
             UpdateNekoWindow(true);
         }
+        break;
+    }
+
+    case WM_RELOAD_DATA: {
+        ReloadDataCatalogs();
+        ReloadQuotesForLanguage(g_settings.language);
+        StagePostStateJson(L"{\"type\":\"reloadData\"}");
+        NotifySettingsWindowRefresh();
+        UpdateNekoWindow(true);
         break;
     }
 
@@ -540,21 +739,28 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 }
 
 // ── WinMain ───────────────────────────────────────────────────
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int) {
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int) {
     g_hInstance = hInstance;
+    if (lpCmdLine && strstr(lpCmdLine, "--debug") != nullptr) {
+        g_debugMode = true;
+    }
     srand((unsigned int)time(NULL));
+    timeBeginPeriod(1);
 
     HRESULT hrCo = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
 
     HANDLE hMutex = CreateMutexW(NULL, TRUE, L"KedaySingleInstanceMutex");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
+        if (hMutex) CloseHandle(hMutex);
         if (SUCCEEDED(hrCo)) CoUninitialize();
+        timeEndPeriod(1);
         return 0;
     }
 
     LoadSettings(g_settings);
+    LoadLanguagePack(g_settings.language);
+    g_pomodoroRemainSec = (std::max)(1, g_settings.pomodoroWorkMin) * 60;
     InitFeatures();
-    InitVideoTracker();
 
     GdiplusStartupInput gsi;
     ULONG_PTR           gdiplusToken;
@@ -579,11 +785,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int) {
                                  winW, winH,
                                  NULL, NULL, hInstance, NULL);
     if (!g_hMainWnd) {
+        CleanupFeatures();
         GdiplusShutdown(gdiplusToken);
         ReleaseMutex(hMutex); CloseHandle(hMutex);
+        ReleaseThreadAudioMeter();
         if (SUCCEEDED(hrCo)) CoUninitialize();
+        timeEndPeriod(1);
         return 0;
     }
+
+    RECT initRc = { (int)g_nekoX - 90, (int)g_nekoY - 110, (int)g_nekoX - 90 + winW, (int)g_nekoY - 110 + winH };
+    UpdateVideoTrackerOverlay(g_hMainWnd, sz, initRc);
+    InitVideoTracker();
 
     ApplyWindowSettings();
     ShowWindow(g_hMainWnd, SW_SHOWNOACTIVATE);
@@ -601,7 +814,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int) {
     GdiplusShutdown(gdiplusToken);
     ReleaseMutex(hMutex);
     CloseHandle(hMutex);
+    ReleaseThreadAudioMeter();
     if (SUCCEEDED(hrCo)) CoUninitialize();
+    timeEndPeriod(1);
 
     return (int)msg.wParam;
 }

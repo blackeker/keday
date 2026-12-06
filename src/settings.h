@@ -4,29 +4,41 @@
 #include <string>
 
 struct Settings {
-    int speed;
-    int size;
-    bool alwaysOnTop;
-    bool minimizeToTray;
-    bool autoLaunch;
-    bool hideOnFullscreen;
-    std::wstring character;
-    bool showShadow;
-    int opacity;
-    bool followMouse;
-    bool isDarkMode;
+    int speed = 10;
+    int size = 100;
+    bool alwaysOnTop = true;
+    bool minimizeToTray = true;
+    bool autoLaunch = true;
+    bool hideOnFullscreen = true;
+    std::wstring character = L"maid_neko";
+    bool showShadow = false;
+    int opacity = 100;
+    bool followMouse = true;
+    bool isDarkMode = true;
     
     // Advanced features properties
-    int version;
-    int volume;
-    bool clickThrough;
-    int accessory; // 0: None, 1: Glasses, 2: Santa Hat, 3: Bow Tie
-    bool musicMode;
-    int coins;
-    int unlockedItemsMask;
-    int activeAura;
-    int activeGear;
-    int lastQuestDay;
+    int version = 3;
+    int volume = 50;
+    bool clickThrough = false;
+    int accessory = 0; // 0: None, 1: Glasses, 2: Santa Hat, 3: Bow Tie
+    bool musicMode = false;
+    int coins = 250;
+    int unlockedItemsMask = 0;
+    int activeAura = 0;
+    int activeGear = 0;
+    bool royalBedEnabled = true;
+    int lastQuestDay = 0;
+
+    // Multi-language, Weather, Atelier & Pomodoro
+    std::wstring language = L"tr";
+    int weatherMode = 0;         // 0=Auto(Location), 1=Off, 2=Sunny, 3=Rain, 4=Snow, 5=Sakura, 6=Storm, 7=Night
+    bool timeLighting = true;    // Time-of-day dynamic 3D lighting
+    int customAccMask = 0;       // Live Atelier accessory bitmask (bits 0..6)
+    std::wstring customTintHex = L"";
+    int cameraPreset = 0;        // 0=Default, 1=Portrait, 2=Dynamic, 3=Wide
+    int pomodoroWorkMin = 25;
+    int pomodoroBreakMin = 5;
+    int pomodoroSessions = 0;
 };
 
 std::wstring GetSettingsPath();

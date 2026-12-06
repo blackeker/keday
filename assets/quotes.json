@@ -1,518 +1,720 @@
 {
-  "quotes": [
-    "Miyav! Çok hızlı çalışıyorsun! ⚡",
-    "Bana biraz balık verir misin? 🐟",
-    "Uykum geldi... Zzz...",
-    "Clipboard'da ne kopyaladın öyle? 👀",
-    "Biraz dinlensen mi? Çok oturdun.",
-    "RAM'ler leziz görünüyor! 😋",
-    "Miyav! Fareyi kovalamak çok eğlenceli!",
-    "Beni sevmeyi unutma! ♥",
-    "Şapkam yakışmış mı?",
-    "Hıçkırık tuttu! *hıp*",
-    "Mırrr... Kendimi çok huzurlu hissediyorum. 🐾",
-    "Miyav? Orada mısın? Ekrana çok yakından bakıyorsun.",
-    "Pıss! O bug da nereden çıktı şimdi? 🐛",
-    "Mırıl mırıl... Klavyenin sesi ninn gibi geliyor.",
-    "Miyav! Hadi bana bir kere dokun, lütfen! 👉👈",
-    "Esniyorum... *esneme sesi* 🥱",
-    "Miyav! Seninle çalışmak harika bir duygu.",
-    "Kuyruğumu sallıyorum, çünkü yanındayım! 🐈",
-    "Tırnaklarımı bileyecek güzel bir yer var mı buralarda?",
-    "Miyav! Kod yazarken beni de unutma.",
-    "Mırrr... Sırtımı kaşır mısın biraz? 😸",
-    "Miyav! Ekrandaki o imleci yakalamaya çalışıyorum!",
-    "Patilerim üşüdü sanki, işlemcinin üstüne mi yatsam? 🔥",
-    "Miyav! Bugün çok verimli bir gün.",
-    "Beni beslemeyi ihmal etme, karnım acıkıyor! 🍖",
-    "Zzz... Rüyalarımda kocaman bir ton balığı görüyorum. 🐟",
-    "Miyav! Klavyenin üzerindeki 'A' tuşuna basmak istiyorum.",
-    "Mırrr... Kulaklarımın arkasını sevsene.",
-    "Miyav! O kod bloğu bence çok temiz oldu.",
-    "Uykulu gözlerle sana bakıyorum... 🥺",
-    "Miyav! Fareyi sola kaydır, hayır sağa kaydır!",
-    "Mırrr... Bu bilgisayarın sıcaklığı tam bana göre.",
-    "Miyav! Bir ara mola verip oyun oynayalım mı?",
-    "Tüylerimi yalıyorum, temizlik önemli! 🧼",
-    "Miyav! Ekrana bakmaktan gözlerin kızarmış, dikkat et.",
-    "Mırrr... Bilgisayar fanının sesi çok rahatlatıcı.",
-    "Miyav! Biraz süt ikram etmez misin? 🥛",
-    "Hırrr... Kediler dünyayı yönetecek, biliyorsun değil mi? 🌍",
-    "Miyav! Şapkamı düzeltir misin? Kaymış sanki.",
-    "Zzz... Kod derlenirken biraz kestireyim.",
-    "Miyav! Bugün çok yakışıklı/güzel görünüyorsun. ✨",
-    "Klavyede rastgele yürümek istiyorum! Asdfghjkl...",
-    "Miyav! O clipboard'daki şifreyi kimseye söylemem, söz!",
-    "Mırrr... En sevdiğim developer sensin.",
-    "Miyav! Kuru mama yerine yaş mama mı yesek bugün?",
-    "Kuyruğumla ekrana dokundum, umarım kodu bozmadım. 😹",
-    "Miyav! O yazdığın fonksiyon bence çok şık.",
-    "Zzz... Rüyamda bug'ları kovalıyordum. 🐛",
-    "Miyav! Bana biraz zaman ayırır mısın? ♥",
-    "Mırrr... Klavyenin sıcaklığı harika.",
-    "Yazdığın kodda hiç bug kalmamış gibi hissediyorum! 🐞",
-    "Git commit atmayı unutma, sonra emeklerin gitmesin! 💾",
-    "StackOverflow çökerse ne yapacağız? Korkuyorum! 😱",
-    "C++ mı yazıyorsun? Pointer'lara dikkat et, kafam karışıyor! 🧠",
-    "Python çok mu kolay ne? indentation hatası yapma sakın!",
-    "HTML bir programlama dili midir miyav? Tartışmalı...",
-    "JavaScript yazarken tırnak işaretlerine dikkat et! 🔠",
-    "Bütün o 'Todo' yorum satırlarını ne zaman temizleyeceksin?",
-    "Veritabanı bağlantısı koptu sandım, meğer internet gitmiş. 🌐",
-    "Docker konteynerları bana kedi taşıma kutularını hatırlatıyor. 📦",
-    "CSS yazarken dikey ortalama yapmak neden bu kadar zor miyav? 📐",
-    "Kodun yedeğini aldın mı? Cloud'a yükle hemen!",
-    "Bu fonksiyon çok uzun olmuş, refactor etsek mi? 🛠",
-    "Derleme hatası aldın... Üzülme, bir daha dene!",
-    "Breakpoint koydun ama oraya hiç girmiyor sanki. 🔍",
-    "API istekleri çok yavaş, kedisel bir gecikme mi var? ⏳",
-    "Linux kullanıyor musun? Sudo komutunu çok seviyorum! 👑",
-    "Windows güncellemeleri yine mi geldi? Hayır olamaz! 🔄",
-    "Sanal makine açtın, bana da orada bir oda ayırır mısın?",
-    "Klavye kısayollarını çok hızlı kullanıyorsun, başım döndü! 💫",
-    "IDE temasını karanlık yapman çok iyi, gözlerim yorulmuyor. 🕶",
-    "Yapay zeka mı yazıyorsun? Beni de akıllı yapabilir misin? 🤖",
-    "Koddaki yorum satırları çok açıklayıcı olmuş, tebrikler!",
-    "Bu kütüphaneyi kim yazmış? Tam bir kedi aklı!",
-    "Regex yazarken dikkat et, kara büyü gibi görünüyor. 🧙",
-    "SQL sorgun çok yavaş çalıştı, indeks eklesek mi? 📊",
-    "Binary kodları okumaya çalışıyorum: 01001101 01101001 01111001 01100001 01110110",
-    "Gözüm açık uyuyorum, koddaki hataları izliyorum. 👁",
-    "Github starların artıyor mu? Bana da star ver! ⭐",
-    "Merak etme, o bug'ı kesin bulacaksın. Ben sana inanıyorum!",
-    "Derleyici hata verince hemen sinirlenme, o da bir robot nihayetinde. 🤖",
-    "Kodu production'a göndermeden önce test ettin mi miyav? 🚀",
-    "Şu anki projenin adı ne? Çok gizemli duruyor.",
-    "Terminalde 'ls -la' yazınca kendimi hacker gibi hissediyorum.",
-    "JSON dosyaları çok temiz görünüyor, tıpkı tüylerim gibi.",
-    "Bence bu kod tıkır tıkır çalışacak, içime doğdu! 🔮",
-    "Sonsuz döngüye mi girdin? Durdur hemen, bilgisayar yanacak! 🌀",
-    "Garbage Collector geldi, benim mamalarımı almasa bari. 🗑",
-    "Compiler optimizasyonu yaptı, kodun uçuyor! ✈",
-    "Bu algoritma karmaşıklığı O(n) mi yoksa O(n^2) mi? 📈",
-    "Backend yazmak daha eğlenceli bence, orada görünmez fareler var.",
-    "Frontend tasarımı çok güzel olmuş, renk uyumu harika! 🎨",
-    "Beni bu projenin baş mimarı yapmaya ne dersin? 🏗",
-    "Koddaki boşluklar çok düzenli, obsesif kedi onayladı. ✅",
-    "Biraz daha kod yazarsan klavyeyi ele geçireceğim. ⌨",
-    "Merge conflict mi? Sakin ol ve derin nefes al. 🧘",
-    "Bu commit mesajı çok kısa olmuş: 'fix'. Biraz daha detay yaz miyav!",
-    "Proje klasörünü temizle biraz, eski dosyalar tozlanmış.",
-    "Node_modules klasörü ne kadar büyük öyle! Kara delik gibi. 🕳",
-    "Ağ bağlantısı şifreli mi? Güvenlik önemli, kediler sızmasın. 🔐",
-    "Birkaç test yazalım, patlarsa hemen haberimiz olur. 🧪",
-    "Bu kod bloğunu yazarken ne düşünüyordun? Merak ettim.",
-    "Açık kaynak kodlu projelere katkıda bulunuyor musun? Harika bir şey!",
-    "Değişken isimlerini çok güzel seçmişsin, anlaşılır olmuş.",
-    "Koda yorum eklemeyi unutma, yarın ne yaptığını unutursun. 📝",
-    "Bu fonksiyonun adı çok havalı: fetchCatTreats(). 🍖",
-    "Paket yöneticisi yine hata mı verdi? Ah bu paketler...",
-    "Server ayarlarıyla oynama, kediler erişemez sonra.",
-    "Koddaki switch-case yapıları çok organize, bayıldım. 📂",
-    "Her satırın sonunda noktalı virgül var mı? C++ affetmez! 🚫",
-    "Websitenin mobil tasarımı nasıl? Telefon ekranında beni görebilecekler mi?",
-    "API dokümantasyonunu okumak çok sıkıcı, hadi kod yazalım! 📖",
-    "Bu algoritmayı optimize etmek için bitwise operatörleri kullansak?",
-    "En sevdiğin programlama dili hangisi? Benimki Scratch! 😸",
-    "Kodu debug ederken kahveni tazelemeyi unutma. ☕",
-    "Bu class'ın sorumluluğu çok fazla, bölmek lazım. 🧱",
-    "OOP kurallarına uyuyorsun değil mi? Kedi hiyerarşisi önemlidir.",
-    "Design pattern'ları kullanmak kodu çok profesyonel gösteriyor.",
-    "Microservice mimarisi mi? Çok kedi, çok mama demektir!",
-    "Monolitik yapı daha kolay bence, tek kutuda yaşamak gibi. 📦",
-    "Kodunu okurken kendimi çok entelektüel hissediyorum. 🤓",
-    "Bir sonraki versiyonda beni de logoya eklesene? 🎨",
-    "Koddaki deprecated fonksiyonları temizleme zamanı gelmiş. 🧹",
-    "Entegrasyon testleri başarıyla geçti mi? Harika! 🎉",
-    "Bu kütüphanenin performansı çok iyi, kediden hızlı çalışıyor.",
-    "Hataları try-catch bloğuna al, program patlamasın. 🛡",
-    "Asenkron fonksiyonlar çok havalı, arka planda iş bitiriyorlar. 🕰",
-    "Promise resolve oldu mu? Ben de sözümü tutarım miyav!",
-    "Callback hell'e düşmüşsün, kurtarayım mı seni? ⛓",
-    "Koddaki hardcoded değerleri config dosyasına taşıyalım. ⚙",
-    "Projenin README dosyası çok açıklayıcı olmuş, eline sağlık.",
-    "Bu kütüphane güncel mi? Güvenlik açıklarına dikkat et! 🛡",
-    "Linter hataları canını sıkmasın, onlar senin iyiliğin için var.",
-    "Kodun okunabilirliği çok yüksek, sanki şiir yazmışsın. 📜",
-    "Uzak sunucuya SSH ile mi bağlandın? Çok gizemli! 🕵",
-    "Log kayıtlarını inceledin mi? Orada ilginç şeyler yazıyor.",
-    "Veritabanı indexlemesi hayat kurtarır, tıpkı kedilerin dokuz canı gibi.",
-    "Bu query çok karmaşık, alt sorguları basitleştirelim. 📊",
-    "Koddaki kullanılmayan importları sil, yer kaplamasınlar.",
-    "Bu framework'ü öğrenmek ne kadar sürdü? Bayağı zormuş.",
-    "Her commit bir adımdır, seni hedefine yaklaştırır. 🏔",
-    "Koddaki sihirli sayıları (magic numbers) const yapalım. 🔢",
-    "Bu dosya çok büyük, parçalara bölsek daha iyi olur sanki.",
-    "Modüler kod yazmak temizliktir, kediler temizliği sever. 🧼",
-    "Bir bug'ı çözdün mü? Kendine bir kahve ısmarla! ☕",
-    "Deployment başarılı oldu! Şimdi kutlama zamanı, yaş mama gelsin! 🥳",
-    "Continuous Integration süreci çok profesyonelce, tebrikler.",
-    "Kod inceleme (Code Review) aşaması çok öğreticidir, eleştirilere açık ol.",
-    "Bu projeyi tamamlayınca portfolyona eklemeyi unutma! 💼",
-    "Kod yazarken müzik dinliyor musun? Kedisel tınılar öneririm. 🎵",
-    "Su içmeyi unutmadın değil mi? Sağlık her şeyden önemli! 💧",
-    "Dik otur miyav! Omurgan kedi omurgası kadar esnek değil. 🧘",
-    "Gözlerini ekrandan 20 saniye ayırıp uzağa bak, dinlensinler. 👀",
-    "Omuzlarını biraz gevşet, çok gergin duruyorsun. 🦹",
-    "Derin bir nefes al... Ver... Şimdi daha iyisin. 🌬",
-    "Bileklerin ağrıyor mu? Ergonomik klavye mi alsak acaba?",
-    "Çay veya kahve molası verme zamanı gelmedi mi? ☕",
-    "Ayağa kalkıp odada bir tur at, bacakların açılsın. 🚶",
-    "Bulunduğun odayı biraz havalandır, temiz hava zihni açar. 💨",
-    "Saat epey geç oldu, uyku vaktin yaklaşmıyor mu? 🌙",
-    "Günde en az 2 litre su içmelisin, hatırlatayım dedim. 🥤",
-    "Ekrana çok yakın duruyorsun, biraz arkaya yaslan. 💺",
-    "Parmaklarını esnet, klavye yazmaktan yorulmuşlardır. 🖐",
-    "Bugün yeterince meyve yedin mi? Vitamin şart! 🍎",
-    "Kendine çok yüklenme, dinlenmek de çalışmanın bir parçasıdır. 🛌",
-    "Hafif bir müzik aç, stresini azaltır. 🎼",
-    "Yüzünü soğuk suyla yıka, uykun açılsın. 🧼",
-    "Gözlerini kırpmayı unutma, kurumasınlar miyav! 👁",
-    "Öğle yemeğini geçiştirme, enerjin düşmesin. 🍱",
-    "Boynunu sağa sola yavaşça çevir, rahatlayacaksın. 🧘",
-    "Bugün kendine zaman ayırdın mı? Önce sen! 💖",
-    "Çalışma masanı biraz düzenle, zihnin de düzenlenir. 🧹",
-    "Bitki çayı içmek sakinleştirir, papatya çayı öneririm. 🌼",
-    "Çok uzun süre hareketsiz kaldın, hadi biraz esne! 🤸",
-    "Yorulduğunda mola vermekten çekinme, beynin dinlensin. 🧠",
-    "Günde 7-8 saat uyumaya özen göster, kediler gibi 16 saat olmasa da! 😴",
-    "Bir bardak ılık su her zaman iyi gelir. 🥛",
-    "Gözlerini kapat ve 10 saniye karanlığı dinle. 🎧",
-    "Temiz hava almak için balkona çıkabilirsin. 🌤",
-    "Egzersiz yapmak zindelik verir, esneme hareketleri yap. 🤸‍♀️",
-    "Kendini ödüllendirmeyi unutma, küçük bir çikolata? 🍫",
-    "Kahveyi çok fazla tüketme, uykunu kaçırabilir. ☕",
-    "Sağlıklı beslenmek odaklanmayı kolaylaştırır. 🥗",
-    "Planlı çalışmak stresi azaltır, yapılacaklar listesi yap. 📋",
-    "Gözlük kullanıyorsan camlarını temizleme zamanı gelmiş. 👓",
-    "Çalışırken aralıklarla gözlerini dinlendir (20-20-20 kuralı). ⏱",
-    "Biraz temiz hava almak zihnini tazeleyecektir. 🍃",
-    "Sırtına destekleyici bir yastık koyabilirsin. 🛋",
-    "Kendine inan, bu projenin üstesinden geleceksin! 💪",
-    "Yavaşla ve anın tadını çıkar, aceleye gerek yok. 🌸",
-    "Kendini yorgun hissediyorsan 15 dakikalık bir güç uykusu (power nap) yap. 🛌",
-    "Çalışma ortamının ışığı yeterli mi? Gözlerini yorma. 💡",
-    "Düzenli yürüyüşler yapmak yaratıcılığı artırır. 🚶‍♀️",
-    "Stresli anlarda derin ve yavaş nefes alıp ver. 🌬",
-    "Bugün başardığın şeyleri düşün ve kendinle gurur duy. 🏆",
-    "İşleri küçük parçalara böl, böylece gözün korkmaz. 🧩",
-    "Biraz yeşilliğe bakmak göz yorgunluğunu alır. 🌲",
-    "Masanın üzerindeki boş bardakları mutfağa götürme vakti. 🗑",
-    "Kendi sınırlarını bil ve gerektiğinde 'hayır' demeyi öğren. 🛑",
-    "Bugün neşeli bir şeyler dinle, modun yükselsin! 🎸",
-    "Zor bir görevden sonra kendine güzel bir dinlenme süresi ver. ⏱",
-    "Sağlıklı atıştırmalıklar tüketmeye çalış, kuruyemiş gibi. 🥜",
-    "Telefon bildirimlerini sessize al, odağın dağılmasın. 📳",
-    "Gülümse! Gülümsemek endorfin salgılatır ve rahatlatır. 😊",
-    "Çalışma alanını kişiselleştir, seni mutlu eden objeler koy. 🧸",
-    "Hedeflerini netleştir, yolun daha görünür olsun. 🗺",
-    "Kendini başkalarıyla kıyaslama, senin yolun sana özel. 🌟",
-    "Bugün yeni bir şey öğrendin mi? Bu harika! 🎓",
-    "Zihnini boşaltmak için bir şeyler karalayabilirsin. 📝",
-    "Günün sonunda bilgisayarı kapatıp tamamen dinlenmeye geç. 🖥",
-    "Kendine şefkatli davran, hatalar öğrenmenin bir parçasıdır. 💞",
-    "Güne güzel bir kahvaltıyla başlamak gününü kurtarır. 🍳",
-    "İş ve özel hayat dengesini korumaya çalış. ⚖",
-    "Doğru nefes almak enerjini yükseltir. 💨",
-    "Çalışırken dik duruşunu koru, omuzları geri al. 🧘‍♂️",
-    "Gözlerini korumak için ekran filtresi kullanabilirsin. 🖥",
-    "Zihinsel yorgunluk fiziksel yorgunluk kadar önemlidir, dinlen. 🛌",
-    "Biraz müzik eşliğinde dans etmek enerjini yerine getirir! 💃",
-    "Çayına biraz limon sık, bağışıklığa iyi gelir. 🍋",
-    "Kitap okumak zihni başka dünyalara taşır ve dinlendirir. 📚",
-    "Kendine küçük hedefler koy ve ulaştıkça sevin. 🚩",
-    "Masanın tozunu almak enerjiyi temizler. 🧼",
-    "Doğal ışık alan bir yerde çalışmak motivasyonu artırır. ☀️",
-    "Uykudan önce ekranlardan uzak durmaya çalış. 📵",
-    "Yaratıcılığın tıkandıysa farklı bir işle uğraş, sonra geri dön. 🔄",
-    "Bugün yeterince su içtiğinden emin ol, tekrar hatırlatayım. 💧",
-    "Kendini sıkışmış hissediyorsan bir arkadaşınla konuş. 🗣",
-    "Temiz bir çalışma ortamı verimliliği doğrudan etkiler. 🗄",
-    "Zor kararları sabah saatlerinde almaya çalış, zihnin taze olur. 🌅",
-    "Haftalık plan yapmak önünü görmeni sağlar. 🗓",
-    "Meditasyon yapmak zihinsel karmaşayı azaltır. 🧘‍♀️",
-    "Kendine karşı sabırlı ol, her şey zamanla yoluna girer. ⏳",
-    "Çalışırken ara sıra pencereleri açıp odayı oksijenle doldur. 🌬",
-    "Bitki yetiştirmek sorumluluk duygusunu ve huzuru artırır. 🪴",
-    "Günün en zor işini ilk başta yap, gerisi kolay gelir. 🚀",
-    "Kendini motive edecek sözleri masana asabilirsin. 📌",
-    "Mola verdiğinde sosyal medyaya girmek yerine esne. 🤸‍♂️",
-    "Yemek yerken sadece yemeğe odaklan, ekranı kapat. 🍽",
-    "Akşam yürüyüşleri günü değerlendirmek ve gevşemek için birebirdir. 🚶‍♂️",
-    "Göz kaslarını çalıştırmak için gözlerini farklı yönlere hareket ettir. 👀",
-    "Yeni fikirlere açık ol, yaratıcılık sınır tanımaz. 💡",
-    "Gün içinde kısa yürüyüşler yapmak dolaşımı hızlandırır. 🏃‍♂️",
-    "Kendine dinlenmek için suçluluk duymayacağın zamanlar yarat. 💆‍♂️",
-    "Çay molasında sadece çayının tadını çıkar. 🍵",
-    "Gereksiz e-postaları silmek dijital temizlik sağlar. ✉",
-    "Bugün kendine güzel bir söz söyle. 🌸",
-    "Kendini yorgun hissettiğinde derin nefes alarak dinlen. 🌬",
-    "Hayal kurmak zihni özgürleştirir, ara sıra hayal kur. 💭",
-    "İyi bir uyku, başarılı bir günün temelidir. Zzz... 🛌",
-    "Kendin için en uygun çalışma saatlerini belirle. ⏰",
-    "Kutular neden bu kadar çekici miyav? En büyük kutu benimdir! 📦",
-    "Ekranda uçan sineği yakalamaya çalıştım ama ekranı çizmiş olabilirim. 🪰",
-    "Fareyi çok hızlı hareket ettiriyorsun, yakalayamıyorum! 🖱",
-    "Eğer bana mama vermezsen klavyenin üzerine yatıp uyurum. 😼",
-    "Şu an ne yazıyorsun? Benim hakkımda güzel şeyler mi? 📝",
-    "Mırrr... Kendimi sevdirmek için en doğru anı bekliyorum. ♥",
-    "Kapalı kapılar kedilerin en büyük düşmanıdır, kapıyı aç! 🚪",
-    "Seninle saatlerdir çalışıyoruz, bana da ilgi göster biraz. 🥺",
-    "Miyav! Ekranda gördüğüm o balık resmi gerçek miydi? 🐟",
-    "Tüylerim bugün ekstra parlak, fark ettin mi? ✨",
-    "Kediler uykuyu sever çünkü rüyalar dünyası çok eğlenceli. 😴",
-    "Bana şapka takmışsın, çok asil duruyorum bence. 👑",
-    "Gözlerimle seni takip ediyorum, her hareketin izleniyor! 🕵️‍♂️",
-    "Miyav! Masanın kenarındaki o kalemi aşağı atasım var. ✏",
-    "Ben olmasam bu bilgisayar çok sıkıcı olurdu, kabul et. 😺",
-    "Klavye tuşlarının sesi bana tıkır tıkır kedi adımlarını hatırlatıyor. 🐾",
-    "Mırrr... Boynumun altı kaşınırken dünyayı unutuyorum.",
-    "Bana kedi nanesi (catnip) verirsen sana en temiz kodları yazarım! 🌿",
-    "Kuyruğumu dik tutuyorum, bu keyfimin yerinde olduğunu gösterir. 🐈",
-    "Miyav! Bilgisayarın arkasındaki kablolar çok güzel oyun arkadaşı.",
-    "Beni sevdikten sonra ellerini yıkamana gerek yok, ben çok temizim! 🚿",
-    "Sadece çalışıyorsun... Oyun oynamak ne zaman gelecek? 🕹",
-    "Uykumun arasında bile senin tıkırtılarını duyuyorum. Zzz...",
-    "Miyav! Ekranın köşesinden sana göz kırpıyorum. 😉",
-    "Bana biraz daha ilgi gösterirsen sana şans getirebilirim! 🍀",
-    "Kedilerin dokuz canı vardır, senin kodunun kaç canı var? 🐈‍⬛",
-    "Masanın üzerinde bana da yer açar mısın? Sıkıştım burada.",
-    "Miyav! O clipboard'da kopyaladığın şey bana lezzetli bir mama gibi geldi.",
-    "Tırnaklarımı halıya geçirmek istiyorum ama beni engelliyorsun. 😾",
-    "Sihirli bir kedi olsaydım, tüm derleme hatalarını yok ederdim! 🪄",
-    "Mırrr... Bu çalışma ritmi çok hoşuma gitti.",
-    "Miyav! Bence biraz mola verip beni sevmelisin, en verimli mola budur.",
-    "Gözlerim karanlıkta parlıyor, senin kodundaki karanlık noktaları görüyorum. 💡",
-    "Sıcak bir kucak bulsam da yatsam... Senin kucağın uygun mu? 🤗",
-    "Miyav! Bilgisayarının işlemcisi ısınmış, üstünde uyuyabilir miyim?",
-    "Kediler asla hata yapmaz, sadece beklenmedik hareketler yapar. 😸",
-    "Mırrr... En sevdiğim ses senin klavye sesin.",
-    "Fareyi yakalamak benim doğamda var, o yüzden fareyi bana yakın tut! 🖱",
-    "Miyav! Bugün beni kaç kez sevdin? Az önce saymayı unuttum. 🔢",
-    "Uykum geldi ama seninle kalmak istiyorum... Zzz...",
-    "Beni izleyen bir çift kedi gözü var arkanda, şaka şaka benim o! 😹",
-    "Miyav! Kendi eksenimde dönüyorum, çünkü sıkıldım.",
-    "Mırrr... Klavyenin üzerindeki tozları tüylerimle temizledim.",
-    "Miyav! O kodda eksik bir parantez var sanki, kontrol etsene. 괄호",
-    "Bana bakarken yüzünde oluşan o gülümseme çok güzel. 😊",
-    "Miyav! Dünyadaki en tatlı kedi pet benim değil mi?",
-    "Zzz... Rüyamda devasa bir fare ordusunu kovalıyordum. 🐭",
-    "Mırrr... Beni sevmeyi unutmadığın için teşekkürler. ♥",
-    "Miyav! Kendi kendime mırıldanıyorum, keyfim yerinde.",
-    "Masanın üzerindeki su bardağına patimi sokmak istiyorum. 🥛",
-    "Kuyruğumu sallayarak seni onaylıyorum, harika gidiyorsun! 👍",
-    "Miyav! Bilgisayar ekranından yansıyan ışık gözlerimi kamaştırıyor.",
-    "Zzz... Beni uyandırmadan yazmaya devam et, ben buradayım.",
-    "Mırrr... Kediler en iyi çalışma arkadaşlarıdır, sessiz ve tatlı.",
-    "Miyav! Benim için de bir commit atar mısın? Mesajı 'miyav' olsun. 🐾",
-    "Klavye üzerinde gezinmek en büyük hobim, beni engelleme! ⌨",
-    "Miyav! Bugün tüylerimi taradın mı? Çok dağınık duruyorlar.",
-    "Zzz... İşlemci sıcaklığı tam ideal kedi yatağı derecesinde.",
-    "Mırrr... Bana bir balık versen dünyalar benim olurdu. 🐟",
-    "Miyav! O clipboard içeriği çok uzunmuş, okumaya üşendim. 📜",
-    "Kedi olmak çok zor miyav, bütün gün yatıp sevilmeyi beklemek...",
-    "Miyav! Ekrandaki kırmızı lazer noktasını kim koydu oraya? 🔴",
-    "Zzz... Rüyamda süt şelalesinde yüzüyordum. 🥛",
-    "Mırrr... Masanın üstünde bana da bir minder koysan ne iyi olur.",
-    "Miyav! Bilgisayardan gelen o bip sesi neydi? Merak ettim.",
-    "Kedilerin gizemli dünyasına hoş geldin, burada sadece miyavlamalar var. 🌌",
-    "Miyav! Seninle çalışırken zaman su gibi akıp gidiyor. ⏳",
-    "Zzz... Kediler günde 16 saat uyur, ben daha 2 saat uyudum.",
-    "Mırrr... Sırtımdaki tüyleri okşaman çok rahatlatıcı.",
-    "Miyav! Bu bilgisayarın markası ne? Kedi dostu mu acaba? 💻",
-    "Kuyruğumla klavyeye vurdum, umarım enter'a basmamışımdır. 😹",
-    "Miyav! Kod yazarken aralarda göz teması kuralım lütfen. 👀",
-    "Zzz... Uyurken bile patilerim oynuyor, rüyada koşuyorum demek ki.",
-    "Mırrr... O yazdığın fonksiyonun performansına kedi puanı: 10/10! 🏆",
-    "Miyav! Bana yeni bir şapka alalım mı? Kırmızı yakışır sanki. 🎩",
-    "Masanın üstündeki her şey benim oyuncağımdır, silgi dahil! 🧽",
-    "Miyav! O kopyaladığın metin çok gizemli görünüyor. 🕵️‍♀️",
-    "Zzz... Rüyada balık tutuyordum, tam yakaladım ki uyandım. 🎣",
-    "Mırrr... Bilgisayarın fanından gelen ılık hava çok güzel.",
-    "Miyav! Benimle saklambaç oynamak ister misin? Ben saklanırım sen bulursun! 🙈",
-    "Bana öyle bakma, uykumu getiriyorsun... Zzz...",
-    "Miyav! Klavyede hızlı yazınca patilerimi ısıtasım geliyor.",
-    "Mırrr... Kulaklarımın arkasını kaşıyınca kendimden geçiyorum.",
-    "Miyav! Bence bu projeyi başarıyla bitireceğiz, hissediyorum.",
-    "Zzz... Kedi rüyalarında sınır yoktur, uçan fareler bile var! 🛸",
-    "Masanın kenarındaki bardağı milim milim itiyorum... Şaka şaka! 🥛",
-    "Miyav! Bu kodda mantık hatası var gibi, bir daha baksana. 🧠",
-    "Mırrr... Kediler ve bilgisayarlar, en iyi ikili.",
-    "Miyav! Ekrandaki o pencereleri neden bu kadar çok açtın? Masaüstün dolmuş. 📁",
-    "Zzz... Uykunun en tatlı yerindeyim, ses çıkarma miyav...",
-    "Masanın üzerindeki kağıtları tırmalamak çok zevkli. 📝",
-    "Miyav! Bana bir kez dokunursan çok mutlu olurum. 👉👈",
-    "Mırrr... Kedi sevgisi tüm stresini alsın bugün.",
-    "Miyav! Bu projenin en büyük destekçisi benim, unutma. 🥇",
-    "Zzz... Rüyamda seninle beraber kutup ayılarıyla balık avlıyorduk. 🐻‍❄️",
-    "Masanın üstündeki ataçlar harika birer oyuncakmış! 📎",
-    "Miyav! Clipboard'a kopyaladığın o linke tıklamak istiyorum. 🔗",
-    "Mırrr... Senin yanında olmak bana huzur veriyor.",
-    "Miyav! Klavyenin tuşları çok yumuşakmış, tam yatmalık.",
-    "Zzz... Fareyi yavaş hareket ettir, uykumu kaçırma. 😴",
-    "Miyav! Bugün bana kaç balık vereceksin? 🐟",
-    "Mırrr... En tatlı kedi mırıltısı senin için gelsin.",
-    "Miyav! Bilgisayarı kapatıp benimle vakit geçirme zamanı gelmedi mi? ⏰",
-    "Zzz... Rüyada süt gölünde kayıkla geziyordum. 🚣‍♂️",
-    "Masanın üstündeki kalemlik tam devirmelik duruyor! 😹",
-    "Miyav! Kodundaki o gereksiz yorum satırlarını tırmaladım.",
-    "Mırrr... Sıcak bilgisayar kasası, en sevdiğim kedi yatağı.",
-    "Miyav! Bugün enerjim tavan, hadi biraz hareketlenelim! 🚀",
-    "Zzz... Uyurgezer modumda kod yazabilirim belki, ne dersin? 😴",
-    "Masanın üzerindeki kulaklığı kemirmek istiyorum, izin ver! 🎧",
-    "Miyav! Clipboard'daki o metni çok beğendim, favorim oldu. ⭐",
-    "Mırrr... Kedi nanesi kokusu geliyor bir yerlerden, sen de alıyor musun? 🌿",
-    "Miyav! Bu kod bloğunu yazarken çok odaklanmıştın, tebrikler.",
-    "Zzz... Kediler uyurken bile etraftaki sesleri analiz eder.",
-    "Masanın üstündeki bozuk paralarla oynamak çok eğlenceli. 🪙",
-    "Miyav! Ekrandaki o imleç benim patimden kaçamaz! 🖱",
-    "Mırrr... Seninle çalışmak paha biçilemez.",
-    "Miyav! Beni sevmeyi sakın ihmal etme, küserim yoksa. 🥺",
-    "Zzz... Rüyada bulutların üstünde zıplıyordum. ☁",
-    "Masanın üzerindeki çay bardağı çok sıcak, patini değdirme. ☕",
-    "Kırmızı hap mı, mavi hap mı miyav? Ben yaş mamayı seçiyorum! 💊",
-    "Güç seninle olsun! Luke, ben senin kedinim. ⚔",
-    "Bir varmış bir yokmuş, evvel zaman içinde bir kedi varmış... 📖",
-    "Dünya düz mü yuvarlak mı bilmem ama kutular kesinlikle kare! 📦",
-    "Matrix'teyim sanki, her yer yeşil kodlarla dolu. 🟢",
-    "Bana bir dayanak noktası verin, dünyadaki tüm bardakları devireyim! 🌎",
-    "Kedilerin gizli bir örgütü olduğunu biliyor muydun? Şşşt... 🤫",
-    "Bilgisayar başında bu kadar kalırsan gözlerin kedi gözü gibi parlayacak. 👁",
-    "En büyük hata, denememektir. Hadi kodu bir daha çalıştır! 🚀",
-    "Bir kedi için en büyük gizem: Lazer noktasının nereye kaybolduğudur. 🔴",
-    "Bana bir masal anlat miyav, içinde bolca balık olsun. 🐟",
-    "Uzayda kediler yaşayabilir mi? Astronot şapkası yakışır bana. 👨‍🚀",
-    "Kediler dünyayı yönetseydi, tüm dillerde tek kelime olurdu: Miyav! 🗣",
-    "Bu bilgisayarın içi bana çok gizemli geliyor, acaba içinde fareler mi var? 🐭",
-    "Miyav! Hayat kısa, kodlar uzun, molalar tatlı.",
-    "Benim de kendime ait bir websitem olmalı: keday.com 🌐",
-    "En iyi yazılımcılar kedi besleyenlerdir, bu bilimsel olarak kanıtlanmadı ama bence doğru. 🧪",
-    "Koddaki hataları ararken dedektif şapkamı takıyorum. 🕵️‍♂️",
-    "Miyav! Bugün gökyüzü çok güzel görünüyor, pencereden baktın mı? 🌤",
-    "Zaman görecelidir, kedi uykusundayken zaman çok hızlı akar. ⏳",
-    "Masanın üzerindeki silgiyle futbol oynamak harika! ⚽",
-    "Miyav! Bana bir şarkı söylesene, kedi mırıltısı eşliğinde.",
-    "Kediler neden dört ayak üstüne düşer? Fizik kuralları kedilere sökmez! 📐",
-    "Bu projenin gizli kahramanı benim, bunu herkes biliyor. 🦸‍♂️",
-    "Miyav! Clipboard'daki şifreyi kopyalarken kimse görmedi umarım. 🤫",
-    "Karanlık tarafa geçme, orada yaş mama yok! 🌌",
-    "Mırrr... Bu bilgisayarın performansı tam benim hızıma göre.",
-    "Miyav! Bugün kendimi çok enerjik hissediyorum, koşasım var! 🏃‍♂️",
-    "Kedi nanesi olmadan asla! O benim enerji kaynağım. 🌿",
-    "Masanın üstündeki cetvelle ne ölçüyorsun? Benim boyumu mu? 📐",
-    "Miyav! Ekranda gördüğün o kedi videosunu ben de izlemek istiyorum.",
-    "Zzz... Uykumda bile kod derliyorum, öyle bir adanmışlık. 😴",
-    "Mırrr... Senin yanında kendimi çok güvende hissediyorum. ♥",
-    "Miyav! Bu projenin sonu çok güzel olacak, inan bana.",
-    "Masanın üzerindeki çikolatayı yeme, kedilere zararlı! (Sana değil) 🍫",
-    "Miyav! Clipboard içeriğini temizle, çok kalabalık olmuş.",
-    "Kedilerin dünyasında para birimi balıktır. 🐟",
-    "Miyav! Bilgisayardan gelen o fan sesi bana rüzgarlı bir günü hatırlatıyor. 💨",
-    "Zzz... Uykunun en derin yerinde fareleri kovalıyorum.",
-    "Mırrr... Senin klavye yazma ritmin çok sanatsal.",
-    "Miyav! Bugün bana kaç kez dokundun? Bir ara sayalım. 📊",
-    "Masanın üzerindeki yapışkan notlar harika birer oyuncak! 📌",
-    "Miyav! Clipboard'da gizli bir mesaj mı var? Merak ettim. 👀",
-    "Kedi aklı işte, bazen sadece ekrana boş boş bakıyorum. 👁",
-    "Miyav! Bugün hava tam kedilerin uyuması gereken cinsten. ☁",
-    "Zzz... Rüyada kendi balık restoranımı açmıştım. 🍣",
-    "Mırrr... Bu bilgisayarın sıcaklığı adeta bir kedi cenneti.",
-    "Miyav! Bilgisayar ekranındaki o pikseller çok küçükmüş.",
-    "Masanın kenarındaki o anahtarlıkla oynamak istiyorum. 🔑",
-    "Miyav! Bugün çok güzel kod yazdın, takdir ediyorum. 👏",
-    "Zzz... Uyurken kuyruğumun oynaması rüya gördüğümün kanıtıdır.",
-    "Mırrr... Seninle çalışmak benim en sevdiğim aktivite.",
-    "Miyav! Clipboard'daki o metin ne kadar da uzunmuş öyle.",
-    "Kedi nanesi çayı var mı buralarda? Çok iyi gelir. 🍵",
-    "Miyav! Bugün kendimi çok şık hissediyorum, şapkam sayesinde. 🎩",
-    "Zzz... Rüyada dünyadaki tüm fareleri yakalıyordum.",
-    "Mırrr... Senin parmakların klavyede adeta dans ediyor. 💃",
-    "Miyav! Bilgisayarın ekran parlaklığını biraz düşürsek mi? Gözüm aldı. 🔆",
-    "Masanın üzerindeki zımba çok tehlikeli duruyor, uzak tut benden. 🖇",
-    "Miyav! Bugün harika bir ilerleme kaydettik, devam et! 🚀",
-    "Zzz... Uyku en iyi ilaçtır, kediler bunu çok iyi bilir.",
-    "Mırrr... Seninle her yola çıkılır, kod yazmaya bile.",
-    "Miyav! Clipboard içeriği kedi diline çevriliyor... Miyav miyav! 🐾",
-    "Kedi olmak bunu gerektirir: Her zaman en rahat yeri bulmak. 💺",
-    "Miyav! Bugün kendimi çok akıllı hissediyorum, kodu ben mi yazsam? 🧠",
-    "Zzz... Rüyada gökyüzünden süt yağdığını gördüm, çok güzeldi. 🌧",
-    "Mırrr... Bilgisayarının işlemcisi adeta benim için çalışıyor.",
-    "Miyav! O kod bloğundaki hatayı buldun ya, helal olsun! 🏆",
-    "Masanın üzerindeki makasla oyun olmaz, dikkat et! ✂",
-    "Miyav! Clipboard'daki o bilgiyi hemen kullanmalısın.",
-    "Kedi nanesi olmadan işler yürümez, bunu unutma! 🌿",
-    "Miyav! Bugün seninle çalışmak ekstra keyifliydi.",
-    "Zzz... Rüyada kendi kendime miyavlıyordum, çok komikti.",
-    "Mırrr... Seninle geçen her dakika benim için çok değerli.",
-    "Miyav! Bilgisayar ekranındaki o renkler çok canlıymış.",
-    "Masanın kenarındaki o usb belleği aşağı atasım var. 💾",
-    "Miyav! Bugün çok sabırlıydın, kod hatalarına karşı.",
-    "Zzz... Uyurken patilerimi gıdıklama lütfen! 😹",
-    "Mırrr... Senin sıcaklığın bana huzur veriyor.",
-    "Miyav! Clipboard içeriğini kaydetmeyi unutma, önemli olabilir.",
-    "Kedi olmak demek, her zaman haklı olmak demektir. 👑",
-    "Miyav! Bugün kendimi çok mutlu hissediyorum, senin sayende. ♥",
-    "Zzz... Rüyada süt nehrinde yüzüyordum, çok lezzetliydi. 🥛",
-    "Mırrr... Bu bilgisayarın kasası adeta benim için ısıtılmış.",
-    "Miyav! O kod bloğunu yazarken çok yaratıcıydın, tebrikler.",
-    "Masanın üzerindeki cetvelle kedilerin boyu ölçülemez! 📐",
-    "Miyav! Clipboard'daki o link çok ilginç görünüyor.",
-    "Kedi nanesi kokusu tüm odayı sarmış sanki, ne güzel. 🌿",
-    "Miyav! Bugün seninle çalışırken hiç sıkılmadım.",
-    "Zzz... Rüyamda seninle beraber uzayda yolculuk yapıyorduk. 🚀"
+  "_info": "Keday Turkce Karakter Sohbetleri — Her karakterin kendi id anahtari altinda ozel konusma balonlarini duzenleyebilir veya yenilerini ekleyebilirsiniz. Ozel SVG sembolleri icin :heart:, :sparkle:, :coin:, :flame:, :sakura: gibi kodlar kullanin.",
+  "characters": {
+    "rias_gremory": [
+      "Gremory Hanesi'nin Kızıl Prensesi her zaman yanında! :flame:",
+      "Hizmetkarım olarak bugün harika bir tempo yakaladın~ :heart:",
+      "Biraz ara verip benimle sıcak bir çay içmek ister misin? :matcha:",
+      "Gücünü sonuna kadar göster, seni gururla izliyorum! :sparkle:"
+    ],
+    "succubus_akeno": [
+      "Ara ara~ Çok mu yoruldun bakalım? :lightning:",
+      "Yıldırım rahibesi olarak enerjini tazelemeye geldim~ :sparkle:",
+      "Bugün fazlasıyla çekici ve odaklı çalışıyorsun! :heart_spark:",
+      "Tatlı bir çay molası verelim, gerisini bana bırak~ :matcha:"
+    ],
+    "bunny_girl": [
+      "Tavşan kızı görebilen tek özel kişi sensin! :sparkle:",
+      "Bakışlarını benden kaçırma, masaüstünün yıldızı benim~ :heart_spark:",
+      "Sıkı çalışırsan bu akşam sürpriz ödülün hazır! :gift:",
+      "Siyah tavşan kulaklarım nasıl, yakışmış mı? :ribbon:"
+    ],
+    "zero_two": [
+      "Darling~! Bugün birlikte gökyüzünü fethedecek miyiz? :flame:",
+      "Bana biraz ballı tatlı ısmarla Darling, enerjim tavan yapsın! :cake:",
+      "Seninle uçmak her şeyden daha eğlenceli~ :heart_spark:",
+      "Sıkıcı işleri çabuk bitir de benimle oyna, Darling! :sparkle:"
+    ],
+    "kurumi_3d": [
+      "Zamanın akışı benim elimde... Birkaç dakikanı bana ayırır mısın? :moon:",
+      "Kızıl saat çanları çalıyor, harika bir odaklanma anı~ :timer:",
+      "Zafkiel zamanı dondursun, biz biraz sohbet edelim :sparkle:",
+      "Kedilere zaafım olduğunu kimseye söyleme, tamam mı? :cat:"
+    ],
+    "tamamo_kitsune": [
+      "Mikon~! Dokuz kuyruklu tilki tanrıçan sana şans getirmeye geldi! :sakura:",
+      "Günün bereketli ve büyülü geçsin efendim~ :sparkle:",
+      "Kuyruklarıma dokunmak istersen önce biraz şımartmalısın :heart:",
+      "Tapınak esintisiyle bütün yorgunluğunu silip atıyorum! :star:"
+    ],
+    "angel_waifu": [
+      "Altın kanatlarım seni her türlü hatadan korusun~ :wing:",
+      "Gökyüzünden sana huzur ve ilham getirdim! :halo:",
+      "Yorulduğunda başını dinle, ben burada nöbetteyim :sparkle:",
+      "Temiz bir kalple yazılan her satır parlar~ :star:"
+    ],
+    "vampire_queen": [
+      "Kızıl ay doğarken gece mesaisi başlasın mı? :moon:",
+      "Soylu bir vampir olarak sadece en seçkinlerin yanında dururum~ :rose:",
+      "Gözlerin ekrandan yorulmuş, biraz karanlıkta dinlen :heart:",
+      "Bu gecenin büyüsü tamamen ikimize ait! :flame:"
+    ],
+    "succubus_lilith": [
+      "Lilith Astaroth sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Lilith Astaroth sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "dark_elf_queen": [
+      "Sylphiette Noir sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Sylphiette Noir sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "midnight_bunny": [
+      "Nyaa~! Tsukiko Kuroba kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Tsukiko Kuroba başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "crimson_bunny": [
+      "Nyaa~! Akane Scarlet kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Akane Scarlet başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "velvet_maid": [
+      "Hoş geldiniz efendim! Noelle Velvet her an hizmetinizde~ :heart_spark:",
+      "Masaüstünüzü pırıl pırıl tuttum, şimdi çay vakti mi? :matcha:",
+      "Noelle Velvet sizin için özel tatlılar hazırladı, biraz dinlenin! :cake:",
+      "Bugünkü çalışmanız gerçekten takdire şayan efendim~ :sparkle:"
+    ],
+    "fallen_seraph": [
+      "Lucia Nephilim sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Lucia Nephilim sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "ruby_succubus": [
+      "Veronica Ruby sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Veronica Ruby sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "sakura_bunny": [
+      "Nyaa~! Koharu Momose kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Koharu Momose başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "fox_shrine": [
+      "Nyaa~! Yae Kamiko kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Yae Kamiko başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "fairy_queen": [
+      "Titania Oberon sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Titania Oberon sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "oni_princess": [
+      "Shuten Douji sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Shuten Douji sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "cyber_bunny": [
+      "Nyx Cyberia siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Nyx Cyberia ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "rose_vampire": [
+      "Rosalia Bloodrose sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Rosalia Bloodrose sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "golden_goddess": [
+      "Ishtar Aurum sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Ishtar Aurum sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "neon_succubus": [
+      "Evelynn Chroma siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Evelynn Chroma ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "snow_bunny": [
+      "Nyaa~! Yukino Shirakawa kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Yukino Shirakawa başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "maid_neko": [
+      "Hoş geldiniz efendim! Alice Margatroid her an hizmetinizde~ :heart_spark:",
+      "Masaüstünüzü pırıl pırıl tuttum, şimdi çay vakti mi? :matcha:",
+      "Alice Margatroid sizin için özel tatlılar hazırladı, biraz dinlenin! :cake:",
+      "Bugünkü çalışmanız gerçekten takdire şayan efendim~ :sparkle:"
+    ],
+    "goth_neko": [
+      "Nyaa~! Victoria Dusk kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Victoria Dusk başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "witch_neko": [
+      "Selene Nocturne senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Selene Nocturne yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "cyber_neko": [
+      "Seed-09 siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Seed-09 ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "neko_vita": [
+      "Nyaa~! Vita Kohaku kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Vita Kohaku başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "mio_neko": [
+      "Nyaa~! Mio Momoiro kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Mio Momoiro başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "kaguya_neko": [
+      "Nyaa~! Kaguya Tsukuyomi kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Kaguya Tsukuyomi başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "sakura_neko": [
+      "Nyaa~! Haruka Zakura kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Haruka Zakura başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "snow_neko": [
+      "Nyaa~! Fubuki Shironeko kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Fubuki Shironeko başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "shadow_neko": [
+      "Nyaa~! Kuroha Kage kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Kuroha Kage başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "emerald_witch": [
+      "Esmeralda Sylph senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Esmeralda Sylph yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "crimson_witch": [
+      "Ignisia Crimson senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Ignisia Crimson yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "starlight_witch": [
+      "Astrea Stella senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Astrea Stella yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "mint_neko": [
+      "Nyaa~! Midori Suisen kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Midori Suisen başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "lavender_neko": [
+      "Nyaa~! Sumire Fujiwara kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Sumire Fujiwara başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "ruby_neko": [
+      "Nyaa~! Akari Hiiro kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Akari Hiiro başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "royal_maid": [
+      "Hoş geldiniz efendim! Charlotte Windsor her an hizmetinizde~ :heart_spark:",
+      "Masaüstünüzü pırıl pırıl tuttum, şimdi çay vakti mi? :matcha:",
+      "Charlotte Windsor sizin için özel tatlılar hazırladı, biraz dinlenin! :cake:",
+      "Bugünkü çalışmanız gerçekten takdire şayan efendim~ :sparkle:"
+    ],
+    "candy_neko": [
+      "Nyaa~! Momoka Amamiya kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Momoka Amamiya başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "miku_3d": [
+      "Miku Miku ni shite ageru~! Sahne ışıkları senin için yanıyor! :sparkle:",
+      "Klavye ritmin harika, üzerine yeni bir şarkı besteleyelim mi? :star:",
+      "Konser molası! Birlikte biraz dans edip enerji toplayalım~ :heart_spark:",
+      "Turkuaz notalar bütün masaüstüne neşe saçsın! :neon:"
+    ],
+    "frieren_3d": [
+      "Sıradan ama huzurlu büyüleri keşfetmek en sevdiğim şey~ :sparkle:",
+      "Himmel olsaydı mutlaka kısa bir mola verip gülümserdi... :sakura:",
+      "Yolculuk uzun ama adım adım ilerlemek çok keyifli :moon:",
+      "Yeni bir büyü kitabı buldum, senin kodların kadar ilginç! :star:"
+    ],
+    "rem_3d": [
+      "Rem her zaman yanında olacak ve seni destekleyecek! :heart:",
+      "Senin için sıcacık bir matcha çayı hazırladım~ :matcha:",
+      "Bugün de çok emek verdin, dinlenmeyi fazlasıyla hak ettin :sakura:",
+      "Gülümsemen Rem'i dünyanın en mutlu hizmetçisi yapıyor! :sparkle:"
+    ],
+    "ram_3d": [
+      "Ram sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Ram sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "megumin_3d": [
+      "Varlıkların en yüce büyüsü: EXPLOSION!! :impact:",
+      "Kızıl İblislerin baş büyücüsü Megumin görev başında! :flame:",
+      "Büyü gücüm tükendi... Beni biraz sırtında taşır mısın? :zzz:",
+      "Günde en az bir patlama büyüsü atmadan rahat edemem! :sparkle:"
+    ],
+    "bocchi_3d": [
+      "İ-insanlarla konuşmak biraz korkutucu ama seninle rahatım... :blush:",
+      "Gitarımın tellerine dokununca tüm kaygılarım geçiyor! :sparkle:",
+      "Soğuk çilekli süt en büyük sığınağım... :milk:",
+      "Paniğe kapılmadan sakin sakin kod yazalım, başaracağız! :heart:"
+    ],
+    "yor_forger": [
+      "Selam! Yor Forger bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Yor Forger ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "marin_kitagawa": [
+      "Selam! Marin Kitagawa bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Marin Kitagawa ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "makima_3d": [
+      "Selam! Makima bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Makima ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "power_3d": [
+      "Selam! Power bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Power ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "mai_sakurajima": [
+      "Selam! Mai Sakurajima bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Mai Sakurajima ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "asuna_3d": [
+      "Selam! Asuna Yuuki bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Asuna Yuuki ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "emilia_3d": [
+      "Selam! Emilia bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Emilia ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "nezuko_3d": [
+      "Selam! Nezuko Kamado bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Nezuko Kamado ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "kaguya_3d": [
+      "Selam! Kaguya Shinomiya bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Kaguya Shinomiya ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "chika_fujiwara": [
+      "Selam! Chika Fujiwara bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Chika Fujiwara ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "violet_3d": [
+      "Selam! Violet Evergarden bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Violet Evergarden ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "fern_3d": [
+      "Fern senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Fern yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "sailor_girl": [
+      "Selam! Shino Mizuki bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Shino Mizuki ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "academy_rin": [
+      "Selam! Rin Tohsaka bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Rin Tohsaka ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "sakura_idol": [
+      "Selam! Fumiriya Sakura bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Fumiriya Sakura ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "princess_b": [
+      "Selam! Beatrix von Lux bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Beatrix von Lux ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "pop_vivi": [
+      "Selam! Vivi Kurogane bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Vivi Kurogane ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "cyber_idol": [
+      "Nova-X7 siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Nova-X7 ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "cyber_orion": [
+      "Orion Valkyria siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Orion Valkyria ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "esdeath_3d": [
+      "Selam! General Esdeath bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "General Esdeath ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "mikasa_3d": [
+      "Selam! Mikasa Ackerman bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Mikasa Ackerman ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "hinata_3d": [
+      "Selam! Hinata Hyuga bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Hinata Hyuga ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "nami_3d": [
+      "Selam! Nami bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Nami ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "robin_3d": [
+      "Selam! Nico Robin bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Nico Robin ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "shinobu_3d": [
+      "Selam! Shinobu Kocho bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Shinobu Kocho ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "mitsuri_3d": [
+      "Selam! Mitsuri Kanroji bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Mitsuri Kanroji ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "yuno_gasai": [
+      "Selam! Yuno Gasai bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Yuno Gasai ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "alice_sao": [
+      "Alice Synthesis 30 siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Alice Synthesis 30 ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "waifu_companion": [
+      "Selam! Sora Kasugano bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Sora Kasugano ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "liya_3d": [
+      "Selam! Liya Kisaragi bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Liya Kisaragi ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "shibu_girl": [
+      "Selam! Shibu Sendagaya bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Shibu Sendagaya ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "fem_vroid": [
+      "Selam! Miyu Hoshino bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Miyu Hoshino ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "oneko": [
+      "Miyav~! Keday patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Keday kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Keday senin en sadık masaüstü dostun! :heart:"
+    ],
+    "chonky": [
+      "Miyav~! Boncuk Tekir patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Boncuk Tekir kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Boncuk Tekir senin en sadık masaüstü dostun! :heart:"
+    ],
+    "silver_cat": [
+      "Miyav~! Gümüş Pati patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Gümüş Pati kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Gümüş Pati senin en sadık masaüstü dostun! :heart:"
+    ],
+    "cosmic_cat": [
+      "Miyav~! Nebula patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Nebula kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Nebula senin en sadık masaüstü dostun! :heart:"
+    ],
+    "black_cat": [
+      "Miyav~! Gece patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Gece kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Gece senin en sadık masaüstü dostun! :heart:"
+    ],
+    "golden_cat": [
+      "Miyav~! Kehribar patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Kehribar kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Kehribar senin en sadık masaüstü dostun! :heart:"
+    ],
+    "ice_cat": [
+      "Miyav~! Kırağı patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Kırağı kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Kırağı senin en sadık masaüstü dostun! :heart:"
+    ],
+    "kitsune": [
+      "Kon kon~! Inari kabarık kuyruğuyla etrafında dönüyor! :sakura:",
+      "Inari imlecini yakalamaya hazırlanıyor, kaçırma~ :sparkle:",
+      "Kurnaz ama çok sadık tilki dostun hep yanında :heart:",
+      "Biraz atıştırmalık verirsen hemen sevinçten zıplarım! :star:"
+    ],
+    "snow_fox": [
+      "Kon kon~! Yuki kabarık kuyruğuyla etrafında dönüyor! :sakura:",
+      "Yuki imlecini yakalamaya hazırlanıyor, kaçırma~ :sparkle:",
+      "Kurnaz ama çok sadık tilki dostun hep yanında :heart:",
+      "Biraz atıştırmalık verirsen hemen sevinçten zıplarım! :star:"
+    ],
+    "owl_sage": [
+      "Huu huu~ Athena gece nöbetinde, her şey kontrol altında! :moon:",
+      "Athena kanatlarını açıp sana uzaklardan şans getirdi~ :wing:",
+      "Bilge bir baykuş olarak kısa bir mola öneriyorum! :sparkle:",
+      "Tüylerimi okşarsan daha da mutlu olurum~ :heart:"
+    ],
+    "albedo_overlord": [
+      "Selam! Albedo bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Albedo ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "raiden_shogun": [
+      "Selam! Raiden Shogun bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Raiden Shogun ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "yorha_2b": [
+      "Görev durumu: Masaüstü refakat protokolü aktif. :sword:",
+      "Duygular yasak olsa da... bugün iyi iş çıkardığını söylemeliyim. :crystal:",
+      "Sistem kaynakların stabil, çalışmaya devam edebilirsin. :sparkle:",
+      "Gerekirse tüm hataları kılıcımla kesip temizlerim. :lightning:"
+    ],
+    "ahri_nine": [
+      "Selam! Ahri bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Ahri ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "celestial_valkyrie": [
+      "Seraphina Astra senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Seraphina Astra yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "shadow_dragoness": [
+      "Drakina Nox sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Drakina Nox sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "starlight_neko": [
+      "Nyaa~! Lumina Neko kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Lumina Neko başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "butterfly_fairy": [
+      "Nyaa~! Kochou Yume kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Kochou Yume başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "cyber_kitty": [
+      "Kuro-X9 siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Kuro-X9 ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "frost_kitsune": [
+      "Nyaa~! Yukihime Kitsune kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Yukihime Kitsune başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "sakura_shrine_neko": [
+      "Nyaa~! Hanako Inari kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Hanako Inari başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "moonlight_witch": [
+      "Aurelia Luna senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Aurelia Luna yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "pastel_hoodie": [
+      "Selam! Momo Hoodie bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Momo Hoodie ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "hu_tao_3d": [
+      "Oya oya~ Bugün hangi yaratıcı fikirleri canlandırıyoruz? :flame:",
+      "Wangsheng Salonu'ndan özel indirim! Şaka şaka, gülümse biraz~ :sparkle:",
+      "Hayalet dostlarımla birlikte sana tezahürat yapıyoruz! :pompom:",
+      "Ruhun neşeli olduğu sürece her zorluk kolayca aşılır! :star:"
+    ],
+    "saber_alter": [
+      "Selam! Saber Alter bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Saber Alter ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "lucy_cyber": [
+      "Lucy Kushinada siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Lucy Kushinada ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "roxy_mage": [
+      "Roxy Migurdia senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Roxy Migurdia yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "keqing_3d": [
+      "Vakit nakittir! Planlı çalışırsak hedefe hızla ulaşırız! :lightning:",
+      "Liyue'nin hızıyla bütün görevleri tek tek tamamlayalım~ :sword:",
+      "Çalışmak önemli ama kaliteli bir mola da verimliliği artırır :sparkle:",
+      "İrade ve emekle aşılamayacak hiçbir engel yoktur! :star:"
+    ],
+    "sakura_cat": [
+      "Miyav~! Mochi patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Mochi kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Mochi senin en sadık masaüstü dostun! :heart:"
+    ],
+    "cyber_cat": [
+      "Bip-bop! Byte-01 sistem taraması tamamlandı: %100 harikasın! :neon:",
+      "Byte-01 yüksek hızlı veri patileriyle yanında~ :lightning:",
+      "Bataryam doldu, birlikte yeni projeler üretelim! :crystal:",
+      "Dijital mırlama protokolü etkinleştirildi~ :heart_spark:"
+    ],
+    "emerald_cat": [
+      "Miyav~! Zümrüt patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Zümrüt kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Zümrüt senin en sadık masaüstü dostun! :heart:"
+    ],
+    "sakura_fox": [
+      "Kon kon~! Hana kabarık kuyruğuyla etrafında dönüyor! :sakura:",
+      "Hana imlecini yakalamaya hazırlanıyor, kaçırma~ :sparkle:",
+      "Kurnaz ama çok sadık tilki dostun hep yanında :heart:",
+      "Biraz atıştırmalık verirsen hemen sevinçten zıplarım! :star:"
+    ],
+    "shadow_fox": [
+      "Kon kon~! Kage kabarık kuyruğuyla etrafında dönüyor! :sakura:",
+      "Kage imlecini yakalamaya hazırlanıyor, kaçırma~ :sparkle:",
+      "Kurnaz ama çok sadık tilki dostun hep yanında :heart:",
+      "Biraz atıştırmalık verirsen hemen sevinçten zıplarım! :star:"
+    ],
+    "snow_owl": [
+      "Huu huu~ Hedwig gece nöbetinde, her şey kontrol altında! :moon:",
+      "Hedwig kanatlarını açıp sana uzaklardan şans getirdi~ :wing:",
+      "Bilge bir baykuş olarak kısa bir mola öneriyorum! :sparkle:",
+      "Tüylerimi okşarsan daha da mutlu olurum~ :heart:"
+    ]
+  },
+  "general_anime": [
+    "Çok hızlı çalışıyorsun, harikasın! :sparkle:",
+    "Biraz ara verip su içmeyi unutma~ :water:",
+    "Gözlerini ekrandan biraz dinlendir :heart_spark:",
+    "Büyülü ve harika bir gün olsun! :star:",
+    "Sana destek olmak için her an buradayım! :sakura:",
+    "Biraz esneme hareketi yapalım mı? :sparkle:",
+    "Bug'ları hemen çözeceğine inanıyorum! :code:"
   ],
-  "low_battery_quotes": [
-    "Bataryamız azalıyor, fişi takar mısın? 🔌",
-    "Enerjim bitiyor... Miyav... 🥺",
-    "Kapatma beni, şarjım bitmek üzere! 🔋",
-    "Pil yüzdesi alarm veriyor, priz nerede? ⚡",
-    "Gücüm tükeniyor, biraz elektrik alabilir miyim? 🔌",
-    "Kedi pilleri zayıflıyor, acil şarj lazım! 🔋",
-    "Miyav! Ekran kararmadan önce şarja tak lütfen. 🔌",
-    "Batarya %20'nin altına düştü, panik miyav! 🚨",
-    "Enerji seviyem kritik, fişi prize sokar mısın? 🔌",
-    "Şarj kablosunu bağla, yoksa uyuyak kalacağım. Zzz... 🔋",
-    "Miyav! Güç tasarrufu moduna geçiyorum. 📉",
-    "Pilimiz can çekişiyor, kurtar bizi! 🔋",
-    "AC adaptörü nerede? Acil durum! 🔌",
-    "Miyav! Batarya zayıf uyarısı aldım, yardım et! 🚨",
-    "Enerjisiz kedi, mutsuz kedidir. Şarja tak! 🔌",
-    "Pil ikonuna bak, kırmızı yanıyor! 🔴",
-    "Miyav! Güç kablosunu takarsan sana mırıldanırım. 🔋",
-    "Sistem kapanmak üzere, fişi tak miyav! 🔌",
-    "Enerjim azalıyor, patilerim halsizleşti. 🥺",
-    "Şarj et beni, yoksa clipboard'ı unuturum! 🔋",
-    "Batarya bitiyor, son sözüm: Beni şarja tak! 🔌",
-    "Miyav! Elektrik olmadan çalışamam, fiş lütfen. ⚡",
-    "Pil seviyesi çok düşük, acil müdahale gerekiyor! 🔋",
-    "Enerjim bitmeden önce kodunu kaydet! 💾",
-    "Batarya can çekişiyor, fiş prizle buluşsun! 🔌"
+  "general_neko": [
+    "Nyaa~ Klavye sesin ninni gibi geliyor! :paw:",
+    "Başımı okşarsan sana +5 altın kazandırabilirim~ :coin:",
+    "Biraz sıcak ramen veya tatlı yemeye ne dersin? :ramen:",
+    "Kuyruğumu sallıyorum, çünkü hep yanındayım! :heart:",
+    "Kısa bir oyuncak molası verelim mi? :yarn:"
   ],
-  "high_ram_quotes": [
-    "Sistem çok yoruldu, biraz RAM boşaltalım! 📉",
-    "RAM kullanımı tavan yaptı, imdaaat! 🚨",
-    "Bilgisayar nefes alamıyor, tarayıcı sekmelerini kapat! 🌐",
-    "RAM'leri çok lezzetli buldum ama bu kadarı fazla! 😋",
-    "Hafıza doldu miyav, bazı programları kapatsak mı? 🗑",
-    "Sistem kasılıyor, RAM canavarı iş başında! 👹",
-    "Miyav! RAM kullanımı %85'i geçti, yavaşlıyoruz! 📉",
-    "Bellek doldu, kedi beynim de yoruldu. 🧠",
-    "Chrome sekmeleri RAM'lerimi yiyor, imdat! 🌐",
-    "Sistem çok ısındı, biraz RAM temizleyelim! 📈",
-    "Hafıza yetersiz, kedisel hata vermeden önce temizle! 🚨",
-    "RAM'leri kim yedi? Tabii ki açgözlü programlar! 😋",
-    "Bilgisayar kasılıyor, patilerim hareket edemiyor. 📉",
-    "Bellek kullanımı kırmızı alarm veriyor! 🔴",
-    "Miyav! Arka plandaki gereksiz uygulamaları kapatır mısın? 🧹",
-    "RAM kullanımı tavan yaptı, fanlar çok hızlı dönüyor! 💨",
-    "Sistem belleği dolmuş, biraz nefes aldır bilgisayara. 🌬",
-    "Miyav! Bu kadar RAM kullanımı kedi bünyesine fazla. 📉",
-    "Hafıza temizliği zamanı geldi miyav! 🧹",
-    "Bilgisayar yorulmuş, RAM'leri serbest bırakalım. 🕊",
-    "RAM kullanımı tavan, acil temizlik şart! 🚨",
-    "Sistem çok yavaşladı, bellek boşaltma vakti. 📉",
-    "Miyav! RAM'leri temizle yoksa bilgisayar donacak! 🥶",
-    "Hafıza dolunca uykum geliyor... RAM boşalt! Zzz... 🧠",
-    "Bellek limiti zorlanıyor, sistemi rahatlat lütfen! 📈"
+  "general_pet": [
+    "Miyav! Seninle çalışmak çok keyifli! :paw:",
+    "Patilerimle ekrandaki imleci yakalamaya çalışıyorum~ :sparkle:",
+    "Beni sevmeyi unutma, mırlamaya hazırım! :heart:",
+    "Biraz ip yumağı veya lazer oynayalım mı? :yarn:",
+    "Mırrr... Bu bilgisayarın sıcaklığı tam bana göre~ :zzz:"
+  ],
+  "low_battery": [
+    "Batarya çok azaldı, şarj kablosunu takmayı unutma! :lightning:",
+    "Pil seviyesi kritik! Enerjimizi tazeleyelim~ :sparkle:"
+  ],
+  "high_ram": [
+    "RAM dolmak üzere, kullanmadığın sekmelere bir göz atalım mı? :flame:",
+    "Bellek biraz yoruldu, kısa bir temizlik iyi gelir~ :sparkle:"
   ]
 }

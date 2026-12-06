@@ -2,11 +2,15 @@
 #include "settings_window.h"
 #include "app.h"
 #include "features.h"
+#include "stage_host.h"
+#include "resources.h"
 #include "webview2/WebView2.h"
+#include <dwmapi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <commdlg.h>
 #include <atomic>
+#include <algorithm>
 #include <string>
 
 typedef HRESULT (STDAPICALLTYPE *PFN_CreateCoreWebView2EnvironmentWithOptions)(
@@ -21,20 +25,43 @@ static Settings*                g_pSettings    = nullptr;
 static Settings                 g_backupSettings;
 static void                     (*g_onChanged)() = nullptr;
 static bool                     g_classRegistered = false;
+static std::wstring             g_initialTab = L"";
 
 static HMODULE                  s_hLoader      = NULL;
 static ICoreWebView2Controller* s_pCtrl        = nullptr;
 static ICoreWebView2*           s_pWv          = nullptr;
 static EventRegistrationToken   s_tok          = {};
 
-static std::wstring JsonEscape(const std::wstring& s) {
-    std::wstring out;
-    for (wchar_t c : s) {
-        if (c == L'\\') out += L"\\\\";
-        else if (c == L'\"') out += L"\\\"";
-        else out += c;
-    }
-    return out;
+static void RestoreBackupPreservingProgress() {
+    if (!g_pSettings) return;
+    int  keepCoins    = g_pSettings->coins;
+    int  keepMask     = g_pSettings->unlockedItemsMask;
+    int  keepAura     = g_pSettings->activeAura;
+    int  keepGear     = g_pSettings->activeGear;
+    bool keepRoyalBed = g_pSettings->royalBedEnabled;
+    int  keepDay      = g_pSettings->lastQuestDay;
+    int  keepPomo     = g_pSettings->pomodoroSessions;
+    *g_pSettings = g_backupSettings;
+    g_pSettings->coins             = keepCoins;
+    g_pSettings->unlockedItemsMask = keepMask;
+    g_pSettings->activeAura        = keepAura;
+    g_pSettings->activeGear        = keepGear;
+    g_pSettings->royalBedEnabled   = keepRoyalBed;
+    g_pSettings->lastQuestDay      = keepDay;
+    g_pSettings->pomodoroSessions  = keepPomo;
+    LoadLanguagePack(g_pSettings->language);
+    SaveSettings(*g_pSettings);
+    if (g_onChanged) g_onChanged();
+}
+
+static void ShowWebViewInitError(HWND hOwner) {
+    MessageBoxW(
+        hOwner,
+        L"Ayarlar aray\u00fcz\u00fc a\u00e7\u0131lamad\u0131.\n\n"
+        L"WebView2Loader.dll dosyas\u0131n\u0131n uygulama klas\u00f6r\u00fcnde bulundu\u011fundan ve "
+        L"Microsoft Edge WebView2 Runtime'\u0131n kurulu oldu\u011fundan emin olun.",
+        L"Keday - Aray\u00fcz Hatas\u0131",
+        MB_OK | MB_ICONWARNING);
 }
 
 static std::wstring ExtractStrField(const std::wstring& json, const std::wstring& key) {
@@ -44,10 +71,44 @@ static std::wstring ExtractStrField(const std::wstring& json, const std::wstring
     p += pat.size();
     std::wstring val;
     while (p < json.size() && json[p] != L'\"') {
-        if (json[p] == L'\\' && p + 1 < json.size()) { val += json[p + 1]; p += 2; continue; }
+        if (json[p] == L'\\' && p + 1 < json.size()) {
+            wchar_t n = json[p + 1];
+            if (n == L'n') { val += L'\n'; p += 2; continue; }
+            if (n == L'r') { val += L'\r'; p += 2; continue; }
+            if (n == L't') { val += L'\t'; p += 2; continue; }
+            if (n == L'u' && p + 5 < json.size()) {
+                unsigned int cp = 0;
+                bool ok = true;
+                for (int k = 0; k < 4; ++k) {
+                    wchar_t h = json[p + 2 + k];
+                    cp <<= 4;
+                    if (h >= L'0' && h <= L'9') cp |= (unsigned int)(h - L'0');
+                    else if (h >= L'a' && h <= L'f') cp |= (unsigned int)(h - L'a' + 10);
+                    else if (h >= L'A' && h <= L'F') cp |= (unsigned int)(h - L'A' + 10);
+                    else { ok = false; break; }
+                }
+                if (ok) { val += (wchar_t)cp; p += 6; continue; }
+            }
+            val += n; p += 2; continue;
+        }
         val += json[p++];
     }
     return val;
+}
+
+static bool WriteUtf8FileW(const std::wstring& path, const std::wstring& content) {
+    int utf8Len = WideCharToMultiByte(CP_UTF8, 0, content.data(), (int)content.size(), NULL, 0, NULL, NULL);
+    if (utf8Len < 0) return false;
+    std::string utf8((size_t)utf8Len, '\0');
+    if (utf8Len > 0) {
+        WideCharToMultiByte(CP_UTF8, 0, content.data(), (int)content.size(), &utf8[0], utf8Len, NULL, NULL);
+    }
+    HANDLE hFile = CreateFileW(path.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (hFile == INVALID_HANDLE_VALUE) return false;
+    DWORD written = 0;
+    BOOL ok = (utf8.empty() || WriteFile(hFile, utf8.data(), (DWORD)utf8.size(), &written, NULL));
+    CloseHandle(hFile);
+    return ok != FALSE && written == (DWORD)utf8.size();
 }
 
 static int ExtractIntField(const std::wstring& json, const std::wstring& key, int defVal) {
@@ -63,7 +124,7 @@ static int ExtractIntField(const std::wstring& json, const std::wstring& key, in
 static void SendInitJson() {
     if (!s_pWv || !g_pSettings) return;
     std::wstring j = L"{\"type\":\"init\"";
-    j += L",\"character\":\"" + JsonEscape(g_pSettings->character) + L"\"";
+    j += L",\"character\":\"" + JsonEscapeW(g_pSettings->character) + L"\"";
     j += L",\"speed\":" + std::to_wstring(g_pSettings->speed);
     j += L",\"size\":" + std::to_wstring(g_pSettings->size);
     j += L",\"opacity\":" + std::to_wstring(g_pSettings->opacity);
@@ -78,15 +139,43 @@ static void SendInitJson() {
     j += L",\"hideOnFullscreen\":" + std::wstring(g_pSettings->hideOnFullscreen ? L"true" : L"false");
     j += L",\"musicMode\":" + std::wstring(g_pSettings->musicMode ? L"true" : L"false");
     j += L",\"coins\":" + std::to_wstring(g_pSettings->coins);
+    j += L",\"happiness\":" + std::to_wstring(g_happinessLevel);
+    if (!g_initialTab.empty()) {
+        j += L",\"openTab\":\"" + JsonEscapeW(g_initialTab) + L"\"";
+        g_initialTab.clear();
+    }
     j += L",\"unlockedItemsMask\":" + std::to_wstring(g_pSettings->unlockedItemsMask);
     j += L",\"activeAura\":" + std::to_wstring(g_pSettings->activeAura);
     j += L",\"activeGear\":" + std::to_wstring(g_pSettings->activeGear);
+    j += L",\"royalBedEnabled\":" + std::wstring(g_pSettings->royalBedEnabled ? L"true" : L"false");
+    j += L",\"language\":\"" + JsonEscapeW(g_pSettings->language) + L"\"";
+    j += L",\"weatherMode\":" + std::to_wstring(g_pSettings->weatherMode);
+    j += L",\"timeLighting\":" + std::wstring(g_pSettings->timeLighting ? L"true" : L"false");
+    j += L",\"customAccMask\":" + std::to_wstring(g_pSettings->customAccMask);
+    j += L",\"customTintHex\":\"" + JsonEscapeW(g_pSettings->customTintHex) + L"\"";
+    j += L",\"cameraPreset\":" + std::to_wstring(g_pSettings->cameraPreset);
+    j += L",\"pomodoroWorkMin\":" + std::to_wstring(g_pSettings->pomodoroWorkMin);
+    j += L",\"pomodoroBreakMin\":" + std::to_wstring(g_pSettings->pomodoroBreakMin);
+    j += L",\"pomodoroSessions\":" + std::to_wstring(g_pSettings->pomodoroSessions);
+    j += L",\"pomodoroMode\":" + std::to_wstring(g_pomodoroMode);
+    j += L",\"pomodoroPaused\":" + std::wstring(g_pomodoroPaused ? L"true" : L"false");
+    j += L",\"pomodoroRemainSec\":" + std::to_wstring(g_pomodoroRemainSec);
+    j += L",\"activeToy\":" + std::to_wstring(g_activeToyType);
+    int bondXp = GetCharacterBondXp(g_pSettings->character);
+    int bondLv = GetCharacterBondLevel(g_pSettings->character);
+    j += L",\"bondXp\":" + std::to_wstring(bondXp);
+    j += L",\"bondLevel\":" + std::to_wstring(bondLv);
+    j += L",\"bondFloorXp\":" + std::to_wstring(GetBondCurrentLevelFloorXp(bondLv));
+    j += L",\"bondNextXp\":" + std::to_wstring(GetBondNextLevelXp(bondLv));
+    j += L",\"bondRank\":\"" + JsonEscapeW(GetBondRankTitle(bondLv)) + L"\"";
     j += L",\"quests\":[";
     for (size_t i = 0; i < g_quests.size(); ++i) {
         if (i > 0) j += L",";
         const auto& q = g_quests[i];
-        j += L"{\"id\":\"" + JsonEscape(q.id) + L"\",\"title\":\"" + JsonEscape(q.title) +
-             L"\",\"desc\":\"" + JsonEscape(q.desc) + L"\",\"progress\":" + std::to_wstring(q.progress) +
+        std::wstring qTitle = Tr((L"quest." + q.id + L".title").c_str(), q.title.c_str());
+        std::wstring qDesc  = Tr((L"quest." + q.id + L".desc").c_str(), q.desc.c_str());
+        j += L"{\"id\":\"" + JsonEscapeW(q.id) + L"\",\"title\":\"" + JsonEscapeW(qTitle) +
+             L"\",\"desc\":\"" + JsonEscapeW(qDesc) + L"\",\"progress\":" + std::to_wstring(q.progress) +
              L",\"target\":" + std::to_wstring(q.target) + L",\"reward\":" + std::to_wstring(q.rewardCoins) +
              L",\"done\":" + std::wstring(q.completed ? L"true" : L"false") + L"}";
     }
@@ -94,8 +183,10 @@ static void SendInitJson() {
     for (size_t i = 0; i < g_achievements.size(); ++i) {
         if (i > 0) j += L",";
         const auto& a = g_achievements[i];
-        j += L"{\"id\":\"" + JsonEscape(a.id) + L"\",\"title\":\"" + JsonEscape(a.title) +
-             L"\",\"desc\":\"" + JsonEscape(a.desc) + L"\",\"reward\":" + std::to_wstring(a.rewardCoins) +
+        std::wstring aTitle = Tr((L"ach." + a.id + L".title").c_str(), a.title.c_str());
+        std::wstring aDesc  = Tr((L"ach." + a.id + L".desc").c_str(), a.desc.c_str());
+        j += L"{\"id\":\"" + JsonEscapeW(a.id) + L"\",\"title\":\"" + JsonEscapeW(aTitle) +
+             L"\",\"desc\":\"" + JsonEscapeW(aDesc) + L"\",\"reward\":" + std::to_wstring(a.rewardCoins) +
              L",\"unlocked\":" + std::wstring(a.unlocked ? L"true" : L"false") + L"}";
     }
     j += L"]";
@@ -125,10 +216,10 @@ static void HandleUiMessage(const std::wstring& json) {
                 UnlockAchievement(L"char_explorer");
             }
         }
-        else if (key == L"speed") g_pSettings->speed = ExtractIntField(json, L"value", g_pSettings->speed);
-        else if (key == L"size") g_pSettings->size = ExtractIntField(json, L"value", g_pSettings->size);
-        else if (key == L"opacity") g_pSettings->opacity = ExtractIntField(json, L"value", g_pSettings->opacity);
-        else if (key == L"volume") g_pSettings->volume = ExtractIntField(json, L"value", g_pSettings->volume);
+        else if (key == L"speed") g_pSettings->speed = std::clamp(ExtractIntField(json, L"value", g_pSettings->speed), 1, 30);
+        else if (key == L"size") g_pSettings->size = std::clamp(ExtractIntField(json, L"value", g_pSettings->size), 50, 300);
+        else if (key == L"opacity") g_pSettings->opacity = std::clamp(ExtractIntField(json, L"value", g_pSettings->opacity), 10, 100);
+        else if (key == L"volume") g_pSettings->volume = std::clamp(ExtractIntField(json, L"value", g_pSettings->volume), 0, 100);
         else if (key == L"alwaysOnTop") g_pSettings->alwaysOnTop = ExtractIntField(json, L"value", 1) != 0;
         else if (key == L"followMouse") g_pSettings->followMouse = ExtractIntField(json, L"value", 1) != 0;
         else if (key == L"showShadow") g_pSettings->showShadow = ExtractIntField(json, L"value", 1) != 0;
@@ -138,7 +229,122 @@ static void HandleUiMessage(const std::wstring& json) {
         else if (key == L"autoLaunch") g_pSettings->autoLaunch = ExtractIntField(json, L"value", 1) != 0;
         else if (key == L"hideOnFullscreen") g_pSettings->hideOnFullscreen = ExtractIntField(json, L"value", 1) != 0;
         else if (key == L"musicMode") g_pSettings->musicMode = ExtractIntField(json, L"value", 0) != 0;
+        else if (key == L"language") {
+            std::wstring lang = ExtractStrField(json, L"value");
+            if (!lang.empty()) {
+                g_pSettings->language = lang;
+                LoadLanguagePack(lang);
+                ReloadQuotesForLanguage(lang);
+                SaveSettings(*g_pSettings);
+            }
+        }
+        else if (key == L"weatherMode") g_pSettings->weatherMode = std::clamp(ExtractIntField(json, L"value", 0), 0, 7);
+        else if (key == L"timeLighting") g_pSettings->timeLighting = ExtractIntField(json, L"value", 1) != 0;
+        else if (key == L"customAccMask") g_pSettings->customAccMask = std::max(0, ExtractIntField(json, L"value", 0));
+        else if (key == L"customTintHex") g_pSettings->customTintHex = ExtractStrField(json, L"value");
+        else if (key == L"cameraPreset") g_pSettings->cameraPreset = std::clamp(ExtractIntField(json, L"value", 0), 0, 3);
+        else if (key == L"pomodoroWorkMin") {
+            g_pSettings->pomodoroWorkMin = std::clamp(ExtractIntField(json, L"value", 25), 1, 120);
+            if (g_pomodoroMode == 0) g_pomodoroRemainSec = g_pSettings->pomodoroWorkMin * 60;
+        }
+        else if (key == L"pomodoroBreakMin") {
+            g_pSettings->pomodoroBreakMin = std::clamp(ExtractIntField(json, L"value", 5), 1, 60);
+        }
+        if (key == L"character" || key == L"language") SendInitJson();
         if (g_onChanged) g_onChanged();
+        return;
+    }
+    if (type == L"pomodoro" && g_pSettings) {
+        std::wstring cmd = ExtractStrField(json, L"cmd");
+        if (cmd == L"start") {
+            if (g_pomodoroMode == 0) {
+                g_pomodoroMode = 1;
+                g_pomodoroRemainSec = (std::max)(1, g_pSettings->pomodoroWorkMin) * 60;
+                SetCustomBubble(Tr(L"bubble.pomoWorkStart", L"Odaklanma modu ba\u015flad\u0131! Ben de masamda seninle \u00e7al\u0131\u015f\u0131yorum~ :timer:"), 40);
+            }
+            g_pomodoroPaused = false;
+        } else if (cmd == L"pause") {
+            g_pomodoroPaused = !g_pomodoroPaused;
+        } else if (cmd == L"reset") {
+            g_pomodoroMode = 0;
+            g_pomodoroPaused = false;
+            g_pomodoroRemainSec = (std::max)(1, g_pSettings->pomodoroWorkMin) * 60;
+        } else if (cmd == L"skip") {
+            if (g_pomodoroMode == 1) {
+                g_pomodoroMode = 2;
+                g_pomodoroRemainSec = (std::max)(1, g_pSettings->pomodoroBreakMin) * 60;
+            } else {
+                g_pomodoroMode = 1;
+                g_pomodoroRemainSec = (std::max)(1, g_pSettings->pomodoroWorkMin) * 60;
+            }
+            g_pomodoroPaused = false;
+        }
+        SendInitJson();
+        if (g_onChanged) g_onChanged();
+        return;
+    }
+    if (type == L"toy" && g_hMainParent) {
+        int toyId = ExtractIntField(json, L"id", 0);
+        if (toyId == 1) PostMessageW(g_hMainParent, WM_COMMAND, IDM_TOY_YARN, 0);
+        else if (toyId == 2) PostMessageW(g_hMainParent, WM_COMMAND, IDM_TOY_LASER, 0);
+        else if (toyId == 3) PostMessageW(g_hMainParent, WM_COMMAND, IDM_TOY_MOUSE, 0);
+        else if (toyId == 4) PostMessageW(g_hMainParent, WM_COMMAND, IDM_TOY_WATER, 0);
+        else PostMessageW(g_hMainParent, WM_COMMAND, IDM_TOY_CLEAR, 0);
+        return;
+    }
+    if (type == L"refreshWeather") {
+        StagePostStateJson(L"{\"type\":\"refreshWeather\"}");
+        return;
+    }
+    if (type == L"saveDataJson") {
+        std::wstring file = ExtractStrField(json, L"file");
+        std::wstring content = ExtractStrField(json, L"content");
+        bool allowed = (file == L"foods.json" || file == L"market.json" || file == L"life_animations.json" ||
+                        file == L"quotes_tr.json" || file == L"quotes_en.json");
+        bool ok = false;
+        if (allowed && !content.empty()) {
+            std::wstring dataDir = GetExeDir() + L"\\assets\\data";
+            CreateDirectoryW(dataDir.c_str(), NULL);
+            ok = WriteUtf8FileW(dataDir + L"\\" + file, content);
+            if (ok && g_hMainParent) {
+                PostMessageW(g_hMainParent, WM_RELOAD_DATA, 0, 0);
+            }
+        }
+        if (s_pWv) {
+            std::wstring ack = L"{\"type\":\"dataSaved\",\"file\":\"" + JsonEscapeW(file) +
+                               L"\",\"ok\":" + std::wstring(ok ? L"true" : L"false") + L"}";
+            s_pWv->PostWebMessageAsJson(ack.c_str());
+        }
+        return;
+    }
+    if (type == L"importAsset") {
+        std::wstring kind = ExtractStrField(json, L"kind"); // "foodModel" or "motionClip"
+        wchar_t fileBuf[MAX_PATH] = {};
+        OPENFILENAMEW ofn = {};
+        ofn.lStructSize = sizeof(ofn);
+        ofn.hwndOwner = g_hSettingsWnd;
+        ofn.lpstrFilter = (kind == L"motionClip")
+            ? L"Motion Clips (*.fbx;*.glb;*.vrma)\0*.fbx;*.glb;*.vrma\0All Files (*.*)\0*.*\0"
+            : L"3D Food Models (*.glb;*.gltf;*.fbx)\0*.glb;*.gltf;*.fbx\0All Files (*.*)\0*.*\0";
+        ofn.lpstrFile = fileBuf;
+        ofn.nMaxFile = MAX_PATH;
+        ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+        ofn.lpstrTitle = (kind == L"motionClip") ? L"Mixamo / FBX / GLB / VRMA Motion" : L"Sketchfab / CGTrader 3D Model";
+        if (GetOpenFileNameW(&ofn)) {
+            std::wstring srcPath(fileBuf);
+            std::wstring subDir = (kind == L"motionClip") ? L"custom_motions" : L"custom_foods";
+            std::wstring dstDir = GetExeDir() + L"\\assets\\" + subDir;
+            CreateDirectoryW(dstDir.c_str(), NULL);
+            const wchar_t* fnPtr = PathFindFileNameW(srcPath.c_str());
+            std::wstring fn = (fnPtr && wcslen(fnPtr) > 0) ? fnPtr : L"asset.glb";
+            if (CopyFileW(srcPath.c_str(), (dstDir + L"\\" + fn).c_str(), FALSE) && s_pWv) {
+                std::wstring url = L"/" + subDir + L"/" + fn;
+                std::wstring msg = L"{\"type\":\"assetImported\",\"kind\":\"" + JsonEscapeW(kind) +
+                                   L"\",\"url\":\"" + JsonEscapeW(url) +
+                                   L"\",\"fileName\":\"" + JsonEscapeW(fn) + L"\"}";
+                s_pWv->PostWebMessageAsJson(msg.c_str());
+            }
+        }
         return;
     }
     if (type == L"importVrm" && g_pSettings) {
@@ -157,7 +363,13 @@ static void HandleUiMessage(const std::wstring& json) {
             CreateDirectoryW(customRoot.c_str(), NULL);
             const wchar_t* fnPtr = PathFindFileNameW(srcPath.c_str());
             std::wstring fn = (fnPtr && wcslen(fnPtr) > 0) ? fnPtr : L"custom.vrm";
-            CopyFileW(srcPath.c_str(), (customRoot + L"\\" + fn).c_str(), FALSE);
+            std::wstring dstPath = customRoot + L"\\" + fn;
+            if (!CopyFileW(srcPath.c_str(), dstPath.c_str(), FALSE)) {
+                MessageBoxW(g_hSettingsWnd,
+                    L"\u00d6zel 3D model dosyas\u0131 kopyalanamad\u0131. Dosya izinlerini veya disk alan\u0131n\u0131 kontrol edin.",
+                    L"Keday - \u0130\u00e7e Aktarma Hatas\u0131", MB_OK | MB_ICONERROR);
+                return;
+            }
             g_pSettings->character = L"vrm:" + fn;
             SendInitJson();
             if (g_onChanged) g_onChanged();
@@ -188,6 +400,7 @@ static void HandleUiMessage(const std::wstring& json) {
         else if (act == L"feed") PostMessageW(g_hMainParent, WM_COMMAND, IDM_FEED, 0);
         else if (act == L"fight") PostMessageW(g_hMainParent, WM_COMMAND, IDM_FIGHT, 0);
         else if (act == L"theme0") PostMessageW(g_hMainParent, WM_COMMAND, IDM_THEME_NORMAL, 0);
+        else if (act == L"theme1") PostMessageW(g_hMainParent, WM_COMMAND, IDM_THEME_SEPIA, 0);
         else if (act == L"theme2") PostMessageW(g_hMainParent, WM_COMMAND, IDM_THEME_NEON, 0);
         else if (act == L"theme3") PostMessageW(g_hMainParent, WM_COMMAND, IDM_THEME_HOLOGRAM, 0);
         return;
@@ -202,17 +415,7 @@ static void HandleUiMessage(const std::wstring& json) {
         return;
     }
     if (type == L"cancel") {
-        if (g_pSettings) {
-            int keepCoins = g_pSettings->coins;
-            int keepMask  = g_pSettings->unlockedItemsMask;
-            int keepDay   = g_pSettings->lastQuestDay;
-            *g_pSettings = g_backupSettings;
-            g_pSettings->coins = keepCoins;
-            g_pSettings->unlockedItemsMask = keepMask;
-            g_pSettings->lastQuestDay = keepDay;
-            SaveSettings(*g_pSettings);
-            if (g_onChanged) g_onChanged();
-        }
+        RestoreBackupPreservingProgress();
         CloseSettingsWindow();
         return;
     }
@@ -255,13 +458,25 @@ public:
     ULONG STDMETHODCALLTYPE AddRef() override { return ++m_ref; }
     ULONG STDMETHODCALLTYPE Release() override { ULONG r = --m_ref; if (!r) delete this; return r; }
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT res, ICoreWebView2Controller* ctrl) override {
-        if (FAILED(res) || !ctrl || !g_hSettingsWnd) return S_OK;
+        if (FAILED(res) || !ctrl || !g_hSettingsWnd) {
+            if (ctrl && !g_hSettingsWnd) ctrl->Close();
+            else if (g_hSettingsWnd) ShowWebViewInitError(g_hSettingsWnd);
+            return S_OK;
+        }
         s_pCtrl = ctrl; s_pCtrl->AddRef();
         s_pCtrl->get_CoreWebView2(&s_pWv);
         RECT rc; GetClientRect(g_hSettingsWnd, &rc);
         s_pCtrl->put_Bounds(rc);
         s_pCtrl->put_IsVisible(TRUE);
         if (s_pWv) {
+            ICoreWebView2Settings* pSet = nullptr;
+            if (SUCCEEDED(s_pWv->get_Settings(&pSet)) && pSet) {
+                pSet->put_AreDefaultContextMenusEnabled(FALSE);
+                pSet->put_AreDevToolsEnabled(FALSE);
+                pSet->put_IsStatusBarEnabled(FALSE);
+                pSet->put_IsZoomControlEnabled(FALSE);
+                pSet->Release();
+            }
             ICoreWebView2_3* pWv3 = nullptr;
             if (SUCCEEDED(s_pWv->QueryInterface(IID_ICoreWebView2_3, (void**)&pWv3)) && pWv3) {
                 std::wstring assetsDir = GetExeDir() + L"\\assets";
@@ -292,7 +507,10 @@ public:
     ULONG STDMETHODCALLTYPE AddRef() override { return ++m_ref; }
     ULONG STDMETHODCALLTYPE Release() override { ULONG r = --m_ref; if (!r) delete this; return r; }
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT res, ICoreWebView2Environment* env) override {
-        if (FAILED(res) || !env || !g_hSettingsWnd) return S_OK;
+        if (FAILED(res) || !env || !g_hSettingsWnd) {
+            if (FAILED(res) && g_hSettingsWnd) ShowWebViewInitError(g_hSettingsWnd);
+            return S_OK;
+        }
         SettingsCtrlHandler* ch = new SettingsCtrlHandler();
         env->CreateCoreWebView2Controller(g_hSettingsWnd, ch);
         ch->Release();
@@ -309,10 +527,7 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
         }
         break;
     case WM_CLOSE:
-        if (g_pSettings) {
-            *g_pSettings = g_backupSettings;
-            if (g_onChanged) g_onChanged();
-        }
+        RestoreBackupPreservingProgress();
         DestroyWindow(hWnd);
         break;
     case WM_DESTROY:
@@ -326,9 +541,13 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
     return 0;
 }
 
-void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSettings, void (*onSettingsChanged)()) {
+void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSettings, void (*onSettingsChanged)(), const wchar_t* initialTab) {
+    if (initialTab && wcslen(initialTab) > 0) {
+        g_initialTab = initialTab;
+    }
     if (g_hSettingsWnd && IsWindow(g_hSettingsWnd)) {
         SetForegroundWindow(g_hSettingsWnd);
+        if (s_pWv && !g_initialTab.empty()) SendInitJson();
         return;
     }
     g_hMainParent = hParent;
@@ -342,6 +561,7 @@ void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSett
         wc.hInstance = hInstance;
         wc.lpszClassName = L"KedayModernSettingsClass";
         wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+        wc.hIcon = LoadIconW(hInstance, MAKEINTRESOURCE(IDI_APP_ICON));
         wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
         RegisterClassW(&wc);
         g_classRegistered = true;
@@ -349,12 +569,18 @@ void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSett
 
     int sw = GetSystemMetrics(SM_CXSCREEN);
     int sh = GetSystemMetrics(SM_CYSCREEN);
-    int w = 820, h = 640;
+    int w = (std::min)(1060, sw - 60);
+    int h = (std::min)(710, sh - 60);
     g_hSettingsWnd = CreateWindowExW(
-        WS_EX_TOPMOST, L"KedayModernSettingsClass", L"Keday 3D St\u00fcdyo Ayarlar\u0131",
+        0, L"KedayModernSettingsClass", L"Keday \u2014 Masa\u00fcst\u00fc Arkada\u015f\u0131m",
         WS_OVERLAPPEDWINDOW | WS_VISIBLE,
         (sw - w) / 2, (sh - h) / 2, w, h,
         NULL, NULL, hInstance, NULL);
+
+    if (g_hSettingsWnd) {
+        BOOL useDark = TRUE;
+        DwmSetWindowAttribute(g_hSettingsWnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &useDark, sizeof(useDark));
+    }
 
     if (!s_hLoader) {
         std::wstring dll = GetExeDir() + L"\\WebView2Loader.dll";
@@ -370,9 +596,14 @@ void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSett
                 ? (std::wstring(appData) + L"\\Keday\\WebView2")
                 : (GetExeDir() + L"\\WebView2Data");
             SettingsEnvHandler* eh = new SettingsEnvHandler();
-            pfn(nullptr, ud.c_str(), nullptr, eh);
+            HRESULT hr = pfn(nullptr, ud.c_str(), nullptr, eh);
             eh->Release();
+            if (FAILED(hr) && g_hSettingsWnd) ShowWebViewInitError(g_hSettingsWnd);
+        } else if (g_hSettingsWnd) {
+            ShowWebViewInitError(g_hSettingsWnd);
         }
+    } else if (g_hSettingsWnd) {
+        ShowWebViewInitError(g_hSettingsWnd);
     }
 }
 

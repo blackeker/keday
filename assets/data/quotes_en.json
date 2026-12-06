@@ -1,0 +1,720 @@
+{
+  "_info": "Keday English Character Dialogues — Customize or add per-character speech bubbles under each character id. Use custom SVG symbol tokens like :heart:, :sparkle:, :coin:, :flame:, :sakura:.",
+  "characters": {
+    "rias_gremory": [
+      "The Crimson Princess of House Gremory is always by your side! :flame:",
+      "You are keeping an impressive pace today~ :heart:",
+      "Care to take a short break and share some warm tea with me? :matcha:",
+      "Unleash your full strength—I am watching proudly! :sparkle:"
+    ],
+    "succubus_akeno": [
+      "Ara ara~ Are you getting tired already? :lightning:",
+      "Your lightning priestess is here to recharge your energy~ :sparkle:",
+      "You look wonderfully focused and charming while working! :heart_spark:",
+      "Let's pause for a sweet tea break—leave the rest to me~ :matcha:"
+    ],
+    "bunny_girl": [
+      "You are the only special person who can truly see me! :sparkle:",
+      "Don't look away—I am the star of your desktop~ :heart_spark:",
+      "Work hard and a surprise reward will be waiting! :gift:",
+      "Do these black bunny ears suit me well? :ribbon:"
+    ],
+    "zero_two": [
+      "Darling~! Shall we conquer the skies together today? :flame:",
+      "Treat me to something sweet with honey, Darling! :cake:",
+      "Flying alongside you beats everything else~ :heart_spark:",
+      "Finish those boring tasks fast and come play with me, Darling! :sparkle:"
+    ],
+    "kurumi_3d": [
+      "Time flows at my command... Could you spare a few minutes for me? :moon:",
+      "The crimson clock chimes—a splendid moment to focus~ :timer:",
+      "Let Zafkiel pause time so we can chat a little :sparkle:",
+      "Promise you won't tell anyone about my weakness for cats, okay? :cat:"
+    ],
+    "tamamo_kitsune": [
+      "Mikon~! Your nine-tailed fox goddess is here to bring good fortune! :sakura:",
+      "May your day be bright, lucky, and full of magic~ :sparkle:",
+      "If you want to fluff my tails, you have to spoil me first :heart:",
+      "Sweeping all your fatigue away with a shrine breeze! :star:"
+    ],
+    "angel_waifu": [
+      "May my golden wings shield you from every bug and worry~ :wing:",
+      "I brought serenity and fresh inspiration straight from above! :halo:",
+      "Rest whenever you feel tired—I am keeping watch right here :sparkle:",
+      "Every line written with care shines brightly~ :star:"
+    ],
+    "vampire_queen": [
+      "As the crimson moon rises, shall the night session begin? :moon:",
+      "A noble vampire only graces the most worthy with her presence~ :rose:",
+      "Your eyes look weary—rest a moment in the twilight :heart:",
+      "Tonight's magic belongs entirely to the two of us! :flame:"
+    ],
+    "succubus_lilith": [
+      "Lilith Astaroth has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Lilith Astaroth lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "dark_elf_queen": [
+      "Sylphiette Noir has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Sylphiette Noir lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "midnight_bunny": [
+      "Nyaa~! Tsukiko Kuroba perked up her ears and is watching closely! :paw:",
+      "Tsukiko Kuroba misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "crimson_bunny": [
+      "Nyaa~! Akane Scarlet perked up her ears and is watching closely! :paw:",
+      "Akane Scarlet misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "velvet_maid": [
+      "Welcome back! Noelle Velvet is always at your service~ :heart_spark:",
+      "I kept your desktop spotless—time for a warm tea break? :matcha:",
+      "Noelle Velvet prepared a sweet treat so you can recharge! :cake:",
+      "Your dedication today is truly admirable~ :sparkle:"
+    ],
+    "fallen_seraph": [
+      "Lucia Nephilim has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Lucia Nephilim lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "ruby_succubus": [
+      "Veronica Ruby has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Veronica Ruby lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "sakura_bunny": [
+      "Nyaa~! Koharu Momose perked up her ears and is watching closely! :paw:",
+      "Koharu Momose misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "fox_shrine": [
+      "Nyaa~! Yae Kamiko perked up her ears and is watching closely! :paw:",
+      "Yae Kamiko misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "fairy_queen": [
+      "Titania Oberon has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Titania Oberon lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "oni_princess": [
+      "Shuten Douji has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Shuten Douji lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "cyber_bunny": [
+      "Nyx Cyberia cyber-link established—let's push past the speed limit! :neon:",
+      "Working under neon lights with Nyx Cyberia hits different~ :lightning:",
+      "Data stream looks spotless, your focus is razor sharp! :crystal:",
+      "Take a quick breather while I cool my holo-thrusters~ :sparkle:"
+    ],
+    "rose_vampire": [
+      "Rosalia Bloodrose has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Rosalia Bloodrose lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "golden_goddess": [
+      "Ishtar Aurum has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Ishtar Aurum lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "neon_succubus": [
+      "Evelynn Chroma cyber-link established—let's push past the speed limit! :neon:",
+      "Working under neon lights with Evelynn Chroma hits different~ :lightning:",
+      "Data stream looks spotless, your focus is razor sharp! :crystal:",
+      "Take a quick breather while I cool my holo-thrusters~ :sparkle:"
+    ],
+    "snow_bunny": [
+      "Nyaa~! Yukino Shirakawa perked up her ears and is watching closely! :paw:",
+      "Yukino Shirakawa misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "maid_neko": [
+      "Welcome back! Alice Margatroid is always at your service~ :heart_spark:",
+      "I kept your desktop spotless—time for a warm tea break? :matcha:",
+      "Alice Margatroid prepared a sweet treat so you can recharge! :cake:",
+      "Your dedication today is truly admirable~ :sparkle:"
+    ],
+    "goth_neko": [
+      "Nyaa~! Victoria Dusk perked up her ears and is watching closely! :paw:",
+      "Victoria Dusk misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "witch_neko": [
+      "Selene Nocturne brewed a starlight inspiration spell just for you~ :sparkle:",
+      "My spellbook predicts extraordinary luck for you today! :moon:",
+      "Even tangled bugs unravel with a gentle touch of magic~ :star:",
+      "With Selene Nocturne beside you, every obstacle fades away! :heart_spark:"
+    ],
+    "cyber_neko": [
+      "Seed-09 cyber-link established—let's push past the speed limit! :neon:",
+      "Working under neon lights with Seed-09 hits different~ :lightning:",
+      "Data stream looks spotless, your focus is razor sharp! :crystal:",
+      "Take a quick breather while I cool my holo-thrusters~ :sparkle:"
+    ],
+    "neko_vita": [
+      "Nyaa~! Vita Kohaku perked up her ears and is watching closely! :paw:",
+      "Vita Kohaku misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "mio_neko": [
+      "Nyaa~! Mio Momoiro perked up her ears and is watching closely! :paw:",
+      "Mio Momoiro misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "kaguya_neko": [
+      "Nyaa~! Kaguya Tsukuyomi perked up her ears and is watching closely! :paw:",
+      "Kaguya Tsukuyomi misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "sakura_neko": [
+      "Nyaa~! Haruka Zakura perked up her ears and is watching closely! :paw:",
+      "Haruka Zakura misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "snow_neko": [
+      "Nyaa~! Fubuki Shironeko perked up her ears and is watching closely! :paw:",
+      "Fubuki Shironeko misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "shadow_neko": [
+      "Nyaa~! Kuroha Kage perked up her ears and is watching closely! :paw:",
+      "Kuroha Kage misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "emerald_witch": [
+      "Esmeralda Sylph brewed a starlight inspiration spell just for you~ :sparkle:",
+      "My spellbook predicts extraordinary luck for you today! :moon:",
+      "Even tangled bugs unravel with a gentle touch of magic~ :star:",
+      "With Esmeralda Sylph beside you, every obstacle fades away! :heart_spark:"
+    ],
+    "crimson_witch": [
+      "Ignisia Crimson brewed a starlight inspiration spell just for you~ :sparkle:",
+      "My spellbook predicts extraordinary luck for you today! :moon:",
+      "Even tangled bugs unravel with a gentle touch of magic~ :star:",
+      "With Ignisia Crimson beside you, every obstacle fades away! :heart_spark:"
+    ],
+    "starlight_witch": [
+      "Astrea Stella brewed a starlight inspiration spell just for you~ :sparkle:",
+      "My spellbook predicts extraordinary luck for you today! :moon:",
+      "Even tangled bugs unravel with a gentle touch of magic~ :star:",
+      "With Astrea Stella beside you, every obstacle fades away! :heart_spark:"
+    ],
+    "mint_neko": [
+      "Nyaa~! Midori Suisen perked up her ears and is watching closely! :paw:",
+      "Midori Suisen misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "lavender_neko": [
+      "Nyaa~! Sumire Fujiwara perked up her ears and is watching closely! :paw:",
+      "Sumire Fujiwara misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "ruby_neko": [
+      "Nyaa~! Akari Hiiro perked up her ears and is watching closely! :paw:",
+      "Akari Hiiro misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "royal_maid": [
+      "Welcome back! Charlotte Windsor is always at your service~ :heart_spark:",
+      "I kept your desktop spotless—time for a warm tea break? :matcha:",
+      "Charlotte Windsor prepared a sweet treat so you can recharge! :cake:",
+      "Your dedication today is truly admirable~ :sparkle:"
+    ],
+    "candy_neko": [
+      "Nyaa~! Momoka Amamiya perked up her ears and is watching closely! :paw:",
+      "Momoka Amamiya misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "miku_3d": [
+      "Miku Miku ni shite ageru~! The stage lights shine just for you! :sparkle:",
+      "Your typing rhythm is catchy—let's compose a new track together! :star:",
+      "Encore break! Let's dance a little and recharge our energy~ :heart_spark:",
+      "Spreading turquoise melodies across your whole desktop! :neon:"
+    ],
+    "frieren_3d": [
+      "Collecting small, peaceful spells is my favorite pastime~ :sparkle:",
+      "Himmel would definitely tell you to pause and smile for a moment... :sakura:",
+      "The journey is long, so taking it step by step is the best way :moon:",
+      "I found a new grimoire—almost as intriguing as your code! :star:"
+    ],
+    "rem_3d": [
+      "Rem will always stay right beside you and cheer you on! :heart:",
+      "I brewed a warm cup of matcha tea just for you~ :matcha:",
+      "You worked so hard today—you truly deserve a cozy rest :sakura:",
+      "Seeing you smile makes Rem the happiest maid in the world! :sparkle:"
+    ],
+    "ram_3d": [
+      "Ram has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Ram lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "megumin_3d": [
+      "Behold the supreme art of magic: EXPLOSION!! :impact:",
+      "Arch-wizard of the Crimson Demons, Megumin, reporting in! :flame:",
+      "Out of mana... Could you carry me on your back for a bit? :zzz:",
+      "I simply cannot relax until I cast at least one explosion today! :sparkle:"
+    ],
+    "bocchi_3d": [
+      "T-talking to people is scary, but I feel safe hanging out with you... :blush:",
+      "Holding my guitar makes all my worries fade away! :sparkle:",
+      "Chilled strawberry milk is my ultimate comfort... :milk:",
+      "Deep breath, no panic—we will finish everything smoothly! :heart:"
+    ],
+    "yor_forger": [
+      "Hey there! Yor Forger is cheering you on with full energy today! :sparkle:",
+      "With Yor Forger around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "marin_kitagawa": [
+      "Hey there! Marin Kitagawa is cheering you on with full energy today! :sparkle:",
+      "With Marin Kitagawa around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "makima_3d": [
+      "Hey there! Makima is cheering you on with full energy today! :sparkle:",
+      "With Makima around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "power_3d": [
+      "Hey there! Power is cheering you on with full energy today! :sparkle:",
+      "With Power around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "mai_sakurajima": [
+      "Hey there! Mai Sakurajima is cheering you on with full energy today! :sparkle:",
+      "With Mai Sakurajima around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "asuna_3d": [
+      "Hey there! Asuna Yuuki is cheering you on with full energy today! :sparkle:",
+      "With Asuna Yuuki around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "emilia_3d": [
+      "Hey there! Emilia is cheering you on with full energy today! :sparkle:",
+      "With Emilia around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "nezuko_3d": [
+      "Hey there! Nezuko Kamado is cheering you on with full energy today! :sparkle:",
+      "With Nezuko Kamado around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "kaguya_3d": [
+      "Hey there! Kaguya Shinomiya is cheering you on with full energy today! :sparkle:",
+      "With Kaguya Shinomiya around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "chika_fujiwara": [
+      "Hey there! Chika Fujiwara is cheering you on with full energy today! :sparkle:",
+      "With Chika Fujiwara around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "violet_3d": [
+      "Hey there! Violet Evergarden is cheering you on with full energy today! :sparkle:",
+      "With Violet Evergarden around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "fern_3d": [
+      "Fern brewed a starlight inspiration spell just for you~ :sparkle:",
+      "My spellbook predicts extraordinary luck for you today! :moon:",
+      "Even tangled bugs unravel with a gentle touch of magic~ :star:",
+      "With Fern beside you, every obstacle fades away! :heart_spark:"
+    ],
+    "sailor_girl": [
+      "Hey there! Shino Mizuki is cheering you on with full energy today! :sparkle:",
+      "With Shino Mizuki around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "academy_rin": [
+      "Hey there! Rin Tohsaka is cheering you on with full energy today! :sparkle:",
+      "With Rin Tohsaka around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "sakura_idol": [
+      "Hey there! Fumiriya Sakura is cheering you on with full energy today! :sparkle:",
+      "With Fumiriya Sakura around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "princess_b": [
+      "Hey there! Beatrix von Lux is cheering you on with full energy today! :sparkle:",
+      "With Beatrix von Lux around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "pop_vivi": [
+      "Hey there! Vivi Kurogane is cheering you on with full energy today! :sparkle:",
+      "With Vivi Kurogane around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "cyber_idol": [
+      "Nova-X7 cyber-link established—let's push past the speed limit! :neon:",
+      "Working under neon lights with Nova-X7 hits different~ :lightning:",
+      "Data stream looks spotless, your focus is razor sharp! :crystal:",
+      "Take a quick breather while I cool my holo-thrusters~ :sparkle:"
+    ],
+    "cyber_orion": [
+      "Orion Valkyria cyber-link established—let's push past the speed limit! :neon:",
+      "Working under neon lights with Orion Valkyria hits different~ :lightning:",
+      "Data stream looks spotless, your focus is razor sharp! :crystal:",
+      "Take a quick breather while I cool my holo-thrusters~ :sparkle:"
+    ],
+    "esdeath_3d": [
+      "Hey there! General Esdeath is cheering you on with full energy today! :sparkle:",
+      "With General Esdeath around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "mikasa_3d": [
+      "Hey there! Mikasa Ackerman is cheering you on with full energy today! :sparkle:",
+      "With Mikasa Ackerman around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "hinata_3d": [
+      "Hey there! Hinata Hyuga is cheering you on with full energy today! :sparkle:",
+      "With Hinata Hyuga around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "nami_3d": [
+      "Hey there! Nami is cheering you on with full energy today! :sparkle:",
+      "With Nami around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "robin_3d": [
+      "Hey there! Nico Robin is cheering you on with full energy today! :sparkle:",
+      "With Nico Robin around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "shinobu_3d": [
+      "Hey there! Shinobu Kocho is cheering you on with full energy today! :sparkle:",
+      "With Shinobu Kocho around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "mitsuri_3d": [
+      "Hey there! Mitsuri Kanroji is cheering you on with full energy today! :sparkle:",
+      "With Mitsuri Kanroji around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "yuno_gasai": [
+      "Hey there! Yuno Gasai is cheering you on with full energy today! :sparkle:",
+      "With Yuno Gasai around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "alice_sao": [
+      "Alice Synthesis 30 cyber-link established—let's push past the speed limit! :neon:",
+      "Working under neon lights with Alice Synthesis 30 hits different~ :lightning:",
+      "Data stream looks spotless, your focus is razor sharp! :crystal:",
+      "Take a quick breather while I cool my holo-thrusters~ :sparkle:"
+    ],
+    "waifu_companion": [
+      "Hey there! Sora Kasugano is cheering you on with full energy today! :sparkle:",
+      "With Sora Kasugano around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "liya_3d": [
+      "Hey there! Liya Kisaragi is cheering you on with full energy today! :sparkle:",
+      "With Liya Kisaragi around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "shibu_girl": [
+      "Hey there! Shibu Sendagaya is cheering you on with full energy today! :sparkle:",
+      "With Shibu Sendagaya around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "fem_vroid": [
+      "Hey there! Miyu Hoshino is cheering you on with full energy today! :sparkle:",
+      "With Miyu Hoshino around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "oneko": [
+      "Meow~! Keday is tapping along beside your keyboard! :paw:",
+      "Purrr... Keday wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Keday is your most loyal desktop buddy! :heart:"
+    ],
+    "chonky": [
+      "Meow~! Boncuk Tekir is tapping along beside your keyboard! :paw:",
+      "Purrr... Boncuk Tekir wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Boncuk Tekir is your most loyal desktop buddy! :heart:"
+    ],
+    "silver_cat": [
+      "Meow~! Gümüş Pati is tapping along beside your keyboard! :paw:",
+      "Purrr... Gümüş Pati wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Gümüş Pati is your most loyal desktop buddy! :heart:"
+    ],
+    "cosmic_cat": [
+      "Meow~! Nebula is tapping along beside your keyboard! :paw:",
+      "Purrr... Nebula wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Nebula is your most loyal desktop buddy! :heart:"
+    ],
+    "black_cat": [
+      "Meow~! Gece is tapping along beside your keyboard! :paw:",
+      "Purrr... Gece wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Gece is your most loyal desktop buddy! :heart:"
+    ],
+    "golden_cat": [
+      "Meow~! Kehribar is tapping along beside your keyboard! :paw:",
+      "Purrr... Kehribar wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Kehribar is your most loyal desktop buddy! :heart:"
+    ],
+    "ice_cat": [
+      "Meow~! Kırağı is tapping along beside your keyboard! :paw:",
+      "Purrr... Kırağı wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Kırağı is your most loyal desktop buddy! :heart:"
+    ],
+    "kitsune": [
+      "Kon kon~! Inari is twirling happily with a fluffy tail! :sakura:",
+      "Inari is getting ready to pounce on your cursor~ :sparkle:",
+      "Your clever and loyal fox friend is right beside you :heart:",
+      "Share a tasty treat and watch me hop with joy! :star:"
+    ],
+    "snow_fox": [
+      "Kon kon~! Yuki is twirling happily with a fluffy tail! :sakura:",
+      "Yuki is getting ready to pounce on your cursor~ :sparkle:",
+      "Your clever and loyal fox friend is right beside you :heart:",
+      "Share a tasty treat and watch me hop with joy! :star:"
+    ],
+    "owl_sage": [
+      "Hoo hoo~ Athena is on night watch, all clear! :moon:",
+      "Athena glided in with good luck from afar~ :wing:",
+      "As a wise owl, I recommend stretching your wings for a moment! :sparkle:",
+      "Gentle head scratches make my feathers puff with joy~ :heart:"
+    ],
+    "albedo_overlord": [
+      "Hey there! Albedo is cheering you on with full energy today! :sparkle:",
+      "With Albedo around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "raiden_shogun": [
+      "Hey there! Raiden Shogun is cheering you on with full energy today! :sparkle:",
+      "With Raiden Shogun around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "yorha_2b": [
+      "Status report: Desktop companion protocol active. :sword:",
+      "Emotions may be prohibited, yet... you are doing admirable work today. :crystal:",
+      "System parameters stable. Proceed at your own pace. :sparkle:",
+      "If any errors surface, I will slice right through them. :lightning:"
+    ],
+    "ahri_nine": [
+      "Hey there! Ahri is cheering you on with full energy today! :sparkle:",
+      "With Ahri around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "celestial_valkyrie": [
+      "Seraphina Astra brewed a starlight inspiration spell just for you~ :sparkle:",
+      "My spellbook predicts extraordinary luck for you today! :moon:",
+      "Even tangled bugs unravel with a gentle touch of magic~ :star:",
+      "With Seraphina Astra beside you, every obstacle fades away! :heart_spark:"
+    ],
+    "shadow_dragoness": [
+      "Drakina Nox has arrived—today will be anything but ordinary! :flame:",
+      "With an alliance this strong, we can conquer every quest~ :crown:",
+      "Drakina Nox lends you radiance and power from afar! :sparkle:",
+      "Pause for a moment and savor our victory together~ :heart_spark:"
+    ],
+    "starlight_neko": [
+      "Nyaa~! Lumina Neko perked up her ears and is watching closely! :paw:",
+      "Lumina Neko misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "butterfly_fairy": [
+      "Nyaa~! Kochou Yume perked up her ears and is watching closely! :paw:",
+      "Kochou Yume misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "cyber_kitty": [
+      "Kuro-X9 cyber-link established—let's push past the speed limit! :neon:",
+      "Working under neon lights with Kuro-X9 hits different~ :lightning:",
+      "Data stream looks spotless, your focus is razor sharp! :crystal:",
+      "Take a quick breather while I cool my holo-thrusters~ :sparkle:"
+    ],
+    "frost_kitsune": [
+      "Nyaa~! Yukihime Kitsune perked up her ears and is watching closely! :paw:",
+      "Yukihime Kitsune misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "sakura_shrine_neko": [
+      "Nyaa~! Hanako Inari perked up her ears and is watching closely! :paw:",
+      "Hanako Inari misses headpats—give me a gentle pat~ :heart:",
+      "Shall we play a little and share some gourmet food today? :ramen:",
+      "Sending a warm smile to brighten your entire day~ :sakura:"
+    ],
+    "moonlight_witch": [
+      "Aurelia Luna brewed a starlight inspiration spell just for you~ :sparkle:",
+      "My spellbook predicts extraordinary luck for you today! :moon:",
+      "Even tangled bugs unravel with a gentle touch of magic~ :star:",
+      "With Aurelia Luna beside you, every obstacle fades away! :heart_spark:"
+    ],
+    "pastel_hoodie": [
+      "Hey there! Momo Hoodie is cheering you on with full energy today! :sparkle:",
+      "With Momo Hoodie around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "hu_tao_3d": [
+      "Oya oya~ What brilliant ideas are we bringing to life today? :flame:",
+      "Special Wangsheng discount! Kidding, kidding—just keep smiling~ :sparkle:",
+      "My little ghost friends and I are cheering for you! :pompom:",
+      "As long as your spirit stays bright, any challenge is a breeze! :star:"
+    ],
+    "saber_alter": [
+      "Hey there! Saber Alter is cheering you on with full energy today! :sparkle:",
+      "With Saber Alter around, even the toughest tasks feel fun~ :star:",
+      "Remember to rest your eyes and take a calm breath! :heart_spark:",
+      "You are doing great—let's crush the next milestone together! :pompom:"
+    ],
+    "lucy_cyber": [
+      "Lucy Kushinada cyber-link established—let's push past the speed limit! :neon:",
+      "Working under neon lights with Lucy Kushinada hits different~ :lightning:",
+      "Data stream looks spotless, your focus is razor sharp! :crystal:",
+      "Take a quick breather while I cool my holo-thrusters~ :sparkle:"
+    ],
+    "roxy_mage": [
+      "Roxy Migurdia brewed a starlight inspiration spell just for you~ :sparkle:",
+      "My spellbook predicts extraordinary luck for you today! :moon:",
+      "Even tangled bugs unravel with a gentle touch of magic~ :star:",
+      "With Roxy Migurdia beside you, every obstacle fades away! :heart_spark:"
+    ],
+    "keqing_3d": [
+      "Time is precious! Stay organized and we will crush every goal! :lightning:",
+      "Let's clear today's checklist with Liyue speed~ :sword:",
+      "Hard work matters, and a smart break boosts efficiency even more :sparkle:",
+      "With determination, no obstacle can stand in our way! :star:"
+    ],
+    "sakura_cat": [
+      "Meow~! Mochi is tapping along beside your keyboard! :paw:",
+      "Purrr... Mochi wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Mochi is your most loyal desktop buddy! :heart:"
+    ],
+    "cyber_cat": [
+      "Beep-boop! Byte-01 scan complete: you are 100% awesome! :neon:",
+      "Byte-01 is patrolling your screen with turbo cyber paws~ :lightning:",
+      "Battery fully charged—ready to build something amazing! :crystal:",
+      "Digital purr subroutine activated~ :heart_spark:"
+    ],
+    "emerald_cat": [
+      "Meow~! Zümrüt is tapping along beside your keyboard! :paw:",
+      "Purrr... Zümrüt wants a cozy nap right next to you~ :zzz:",
+      "Drop a yarn ball or laser dot so we can play together! :yarn:",
+      "Zümrüt is your most loyal desktop buddy! :heart:"
+    ],
+    "sakura_fox": [
+      "Kon kon~! Hana is twirling happily with a fluffy tail! :sakura:",
+      "Hana is getting ready to pounce on your cursor~ :sparkle:",
+      "Your clever and loyal fox friend is right beside you :heart:",
+      "Share a tasty treat and watch me hop with joy! :star:"
+    ],
+    "shadow_fox": [
+      "Kon kon~! Kage is twirling happily with a fluffy tail! :sakura:",
+      "Kage is getting ready to pounce on your cursor~ :sparkle:",
+      "Your clever and loyal fox friend is right beside you :heart:",
+      "Share a tasty treat and watch me hop with joy! :star:"
+    ],
+    "snow_owl": [
+      "Hoo hoo~ Hedwig is on night watch, all clear! :moon:",
+      "Hedwig glided in with good luck from afar~ :wing:",
+      "As a wise owl, I recommend stretching your wings for a moment! :sparkle:",
+      "Gentle head scratches make my feathers puff with joy~ :heart:"
+    ]
+  },
+  "general_anime": [
+    "You are working at an awesome pace! :sparkle:",
+    "Remember to pause and sip some water~ :water:",
+    "Give your eyes a quick rest from the screen :heart_spark:",
+    "Wishing you a magical and productive day! :star:",
+    "I am right here cheering for you every step of the way! :sakura:",
+    "How about a quick stretch together? :sparkle:",
+    "I believe you will squash every bug in no time! :code:"
+  ],
+  "general_neko": [
+    "Nyaa~ Your keyboard clicks sound super cozy! :paw:",
+    "Pat my head and earn +5 coins together~ :coin:",
+    "How about some hot ramen or a sweet dessert? :ramen:",
+    "Wagging my tail because I love hanging out with you! :heart:",
+    "Want to take a quick toy break? :yarn:"
+  ],
+  "general_pet": [
+    "Meow! Hanging out with you is the best! :paw:",
+    "Trying to catch your mouse cursor with my paws~ :sparkle:",
+    "Don't forget to pet me—purr engine ready! :heart:",
+    "Can we play with the yarn ball or laser dot? :yarn:",
+    "Purrr... This computer warmth is so cozy~ :zzz:"
+  ],
+  "low_battery": [
+    "Battery is running low—time to plug in! :lightning:",
+    "Power level getting critical, let's recharge~ :sparkle:"
+  ],
+  "high_ram": [
+    "RAM usage is getting high—maybe close a few extra tabs? :flame:",
+    "Memory looks busy, a quick cleanup might help~ :sparkle:"
+  ]
+}

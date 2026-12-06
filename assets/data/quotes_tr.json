@@ -1,0 +1,720 @@
+{
+  "_info": "Keday Turkce Karakter Sohbetleri — Her karakterin kendi id anahtari altinda ozel konusma balonlarini duzenleyebilir veya yenilerini ekleyebilirsiniz. Ozel SVG sembolleri icin :heart:, :sparkle:, :coin:, :flame:, :sakura: gibi kodlar kullanin.",
+  "characters": {
+    "rias_gremory": [
+      "Gremory Hanesi'nin Kızıl Prensesi her zaman yanında! :flame:",
+      "Hizmetkarım olarak bugün harika bir tempo yakaladın~ :heart:",
+      "Biraz ara verip benimle sıcak bir çay içmek ister misin? :matcha:",
+      "Gücünü sonuna kadar göster, seni gururla izliyorum! :sparkle:"
+    ],
+    "succubus_akeno": [
+      "Ara ara~ Çok mu yoruldun bakalım? :lightning:",
+      "Yıldırım rahibesi olarak enerjini tazelemeye geldim~ :sparkle:",
+      "Bugün fazlasıyla çekici ve odaklı çalışıyorsun! :heart_spark:",
+      "Tatlı bir çay molası verelim, gerisini bana bırak~ :matcha:"
+    ],
+    "bunny_girl": [
+      "Tavşan kızı görebilen tek özel kişi sensin! :sparkle:",
+      "Bakışlarını benden kaçırma, masaüstünün yıldızı benim~ :heart_spark:",
+      "Sıkı çalışırsan bu akşam sürpriz ödülün hazır! :gift:",
+      "Siyah tavşan kulaklarım nasıl, yakışmış mı? :ribbon:"
+    ],
+    "zero_two": [
+      "Darling~! Bugün birlikte gökyüzünü fethedecek miyiz? :flame:",
+      "Bana biraz ballı tatlı ısmarla Darling, enerjim tavan yapsın! :cake:",
+      "Seninle uçmak her şeyden daha eğlenceli~ :heart_spark:",
+      "Sıkıcı işleri çabuk bitir de benimle oyna, Darling! :sparkle:"
+    ],
+    "kurumi_3d": [
+      "Zamanın akışı benim elimde... Birkaç dakikanı bana ayırır mısın? :moon:",
+      "Kızıl saat çanları çalıyor, harika bir odaklanma anı~ :timer:",
+      "Zafkiel zamanı dondursun, biz biraz sohbet edelim :sparkle:",
+      "Kedilere zaafım olduğunu kimseye söyleme, tamam mı? :cat:"
+    ],
+    "tamamo_kitsune": [
+      "Mikon~! Dokuz kuyruklu tilki tanrıçan sana şans getirmeye geldi! :sakura:",
+      "Günün bereketli ve büyülü geçsin efendim~ :sparkle:",
+      "Kuyruklarıma dokunmak istersen önce biraz şımartmalısın :heart:",
+      "Tapınak esintisiyle bütün yorgunluğunu silip atıyorum! :star:"
+    ],
+    "angel_waifu": [
+      "Altın kanatlarım seni her türlü hatadan korusun~ :wing:",
+      "Gökyüzünden sana huzur ve ilham getirdim! :halo:",
+      "Yorulduğunda başını dinle, ben burada nöbetteyim :sparkle:",
+      "Temiz bir kalple yazılan her satır parlar~ :star:"
+    ],
+    "vampire_queen": [
+      "Kızıl ay doğarken gece mesaisi başlasın mı? :moon:",
+      "Soylu bir vampir olarak sadece en seçkinlerin yanında dururum~ :rose:",
+      "Gözlerin ekrandan yorulmuş, biraz karanlıkta dinlen :heart:",
+      "Bu gecenin büyüsü tamamen ikimize ait! :flame:"
+    ],
+    "succubus_lilith": [
+      "Lilith Astaroth sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Lilith Astaroth sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "dark_elf_queen": [
+      "Sylphiette Noir sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Sylphiette Noir sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "midnight_bunny": [
+      "Nyaa~! Tsukiko Kuroba kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Tsukiko Kuroba başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "crimson_bunny": [
+      "Nyaa~! Akane Scarlet kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Akane Scarlet başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "velvet_maid": [
+      "Hoş geldiniz efendim! Noelle Velvet her an hizmetinizde~ :heart_spark:",
+      "Masaüstünüzü pırıl pırıl tuttum, şimdi çay vakti mi? :matcha:",
+      "Noelle Velvet sizin için özel tatlılar hazırladı, biraz dinlenin! :cake:",
+      "Bugünkü çalışmanız gerçekten takdire şayan efendim~ :sparkle:"
+    ],
+    "fallen_seraph": [
+      "Lucia Nephilim sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Lucia Nephilim sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "ruby_succubus": [
+      "Veronica Ruby sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Veronica Ruby sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "sakura_bunny": [
+      "Nyaa~! Koharu Momose kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Koharu Momose başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "fox_shrine": [
+      "Nyaa~! Yae Kamiko kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Yae Kamiko başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "fairy_queen": [
+      "Titania Oberon sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Titania Oberon sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "oni_princess": [
+      "Shuten Douji sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Shuten Douji sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "cyber_bunny": [
+      "Nyx Cyberia siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Nyx Cyberia ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "rose_vampire": [
+      "Rosalia Bloodrose sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Rosalia Bloodrose sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "golden_goddess": [
+      "Ishtar Aurum sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Ishtar Aurum sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "neon_succubus": [
+      "Evelynn Chroma siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Evelynn Chroma ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "snow_bunny": [
+      "Nyaa~! Yukino Shirakawa kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Yukino Shirakawa başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "maid_neko": [
+      "Hoş geldiniz efendim! Alice Margatroid her an hizmetinizde~ :heart_spark:",
+      "Masaüstünüzü pırıl pırıl tuttum, şimdi çay vakti mi? :matcha:",
+      "Alice Margatroid sizin için özel tatlılar hazırladı, biraz dinlenin! :cake:",
+      "Bugünkü çalışmanız gerçekten takdire şayan efendim~ :sparkle:"
+    ],
+    "goth_neko": [
+      "Nyaa~! Victoria Dusk kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Victoria Dusk başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "witch_neko": [
+      "Selene Nocturne senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Selene Nocturne yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "cyber_neko": [
+      "Seed-09 siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Seed-09 ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "neko_vita": [
+      "Nyaa~! Vita Kohaku kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Vita Kohaku başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "mio_neko": [
+      "Nyaa~! Mio Momoiro kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Mio Momoiro başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "kaguya_neko": [
+      "Nyaa~! Kaguya Tsukuyomi kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Kaguya Tsukuyomi başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "sakura_neko": [
+      "Nyaa~! Haruka Zakura kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Haruka Zakura başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "snow_neko": [
+      "Nyaa~! Fubuki Shironeko kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Fubuki Shironeko başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "shadow_neko": [
+      "Nyaa~! Kuroha Kage kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Kuroha Kage başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "emerald_witch": [
+      "Esmeralda Sylph senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Esmeralda Sylph yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "crimson_witch": [
+      "Ignisia Crimson senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Ignisia Crimson yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "starlight_witch": [
+      "Astrea Stella senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Astrea Stella yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "mint_neko": [
+      "Nyaa~! Midori Suisen kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Midori Suisen başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "lavender_neko": [
+      "Nyaa~! Sumire Fujiwara kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Sumire Fujiwara başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "ruby_neko": [
+      "Nyaa~! Akari Hiiro kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Akari Hiiro başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "royal_maid": [
+      "Hoş geldiniz efendim! Charlotte Windsor her an hizmetinizde~ :heart_spark:",
+      "Masaüstünüzü pırıl pırıl tuttum, şimdi çay vakti mi? :matcha:",
+      "Charlotte Windsor sizin için özel tatlılar hazırladı, biraz dinlenin! :cake:",
+      "Bugünkü çalışmanız gerçekten takdire şayan efendim~ :sparkle:"
+    ],
+    "candy_neko": [
+      "Nyaa~! Momoka Amamiya kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Momoka Amamiya başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "miku_3d": [
+      "Miku Miku ni shite ageru~! Sahne ışıkları senin için yanıyor! :sparkle:",
+      "Klavye ritmin harika, üzerine yeni bir şarkı besteleyelim mi? :star:",
+      "Konser molası! Birlikte biraz dans edip enerji toplayalım~ :heart_spark:",
+      "Turkuaz notalar bütün masaüstüne neşe saçsın! :neon:"
+    ],
+    "frieren_3d": [
+      "Sıradan ama huzurlu büyüleri keşfetmek en sevdiğim şey~ :sparkle:",
+      "Himmel olsaydı mutlaka kısa bir mola verip gülümserdi... :sakura:",
+      "Yolculuk uzun ama adım adım ilerlemek çok keyifli :moon:",
+      "Yeni bir büyü kitabı buldum, senin kodların kadar ilginç! :star:"
+    ],
+    "rem_3d": [
+      "Rem her zaman yanında olacak ve seni destekleyecek! :heart:",
+      "Senin için sıcacık bir matcha çayı hazırladım~ :matcha:",
+      "Bugün de çok emek verdin, dinlenmeyi fazlasıyla hak ettin :sakura:",
+      "Gülümsemen Rem'i dünyanın en mutlu hizmetçisi yapıyor! :sparkle:"
+    ],
+    "ram_3d": [
+      "Ram sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Ram sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "megumin_3d": [
+      "Varlıkların en yüce büyüsü: EXPLOSION!! :impact:",
+      "Kızıl İblislerin baş büyücüsü Megumin görev başında! :flame:",
+      "Büyü gücüm tükendi... Beni biraz sırtında taşır mısın? :zzz:",
+      "Günde en az bir patlama büyüsü atmadan rahat edemem! :sparkle:"
+    ],
+    "bocchi_3d": [
+      "İ-insanlarla konuşmak biraz korkutucu ama seninle rahatım... :blush:",
+      "Gitarımın tellerine dokununca tüm kaygılarım geçiyor! :sparkle:",
+      "Soğuk çilekli süt en büyük sığınağım... :milk:",
+      "Paniğe kapılmadan sakin sakin kod yazalım, başaracağız! :heart:"
+    ],
+    "yor_forger": [
+      "Selam! Yor Forger bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Yor Forger ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "marin_kitagawa": [
+      "Selam! Marin Kitagawa bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Marin Kitagawa ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "makima_3d": [
+      "Selam! Makima bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Makima ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "power_3d": [
+      "Selam! Power bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Power ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "mai_sakurajima": [
+      "Selam! Mai Sakurajima bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Mai Sakurajima ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "asuna_3d": [
+      "Selam! Asuna Yuuki bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Asuna Yuuki ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "emilia_3d": [
+      "Selam! Emilia bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Emilia ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "nezuko_3d": [
+      "Selam! Nezuko Kamado bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Nezuko Kamado ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "kaguya_3d": [
+      "Selam! Kaguya Shinomiya bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Kaguya Shinomiya ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "chika_fujiwara": [
+      "Selam! Chika Fujiwara bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Chika Fujiwara ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "violet_3d": [
+      "Selam! Violet Evergarden bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Violet Evergarden ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "fern_3d": [
+      "Fern senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Fern yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "sailor_girl": [
+      "Selam! Shino Mizuki bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Shino Mizuki ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "academy_rin": [
+      "Selam! Rin Tohsaka bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Rin Tohsaka ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "sakura_idol": [
+      "Selam! Fumiriya Sakura bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Fumiriya Sakura ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "princess_b": [
+      "Selam! Beatrix von Lux bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Beatrix von Lux ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "pop_vivi": [
+      "Selam! Vivi Kurogane bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Vivi Kurogane ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "cyber_idol": [
+      "Nova-X7 siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Nova-X7 ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "cyber_orion": [
+      "Orion Valkyria siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Orion Valkyria ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "esdeath_3d": [
+      "Selam! General Esdeath bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "General Esdeath ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "mikasa_3d": [
+      "Selam! Mikasa Ackerman bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Mikasa Ackerman ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "hinata_3d": [
+      "Selam! Hinata Hyuga bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Hinata Hyuga ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "nami_3d": [
+      "Selam! Nami bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Nami ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "robin_3d": [
+      "Selam! Nico Robin bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Nico Robin ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "shinobu_3d": [
+      "Selam! Shinobu Kocho bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Shinobu Kocho ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "mitsuri_3d": [
+      "Selam! Mitsuri Kanroji bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Mitsuri Kanroji ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "yuno_gasai": [
+      "Selam! Yuno Gasai bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Yuno Gasai ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "alice_sao": [
+      "Alice Synthesis 30 siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Alice Synthesis 30 ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "waifu_companion": [
+      "Selam! Sora Kasugano bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Sora Kasugano ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "liya_3d": [
+      "Selam! Liya Kisaragi bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Liya Kisaragi ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "shibu_girl": [
+      "Selam! Shibu Sendagaya bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Shibu Sendagaya ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "fem_vroid": [
+      "Selam! Miyu Hoshino bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Miyu Hoshino ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "oneko": [
+      "Miyav~! Keday patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Keday kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Keday senin en sadık masaüstü dostun! :heart:"
+    ],
+    "chonky": [
+      "Miyav~! Boncuk Tekir patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Boncuk Tekir kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Boncuk Tekir senin en sadık masaüstü dostun! :heart:"
+    ],
+    "silver_cat": [
+      "Miyav~! Gümüş Pati patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Gümüş Pati kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Gümüş Pati senin en sadık masaüstü dostun! :heart:"
+    ],
+    "cosmic_cat": [
+      "Miyav~! Nebula patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Nebula kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Nebula senin en sadık masaüstü dostun! :heart:"
+    ],
+    "black_cat": [
+      "Miyav~! Gece patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Gece kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Gece senin en sadık masaüstü dostun! :heart:"
+    ],
+    "golden_cat": [
+      "Miyav~! Kehribar patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Kehribar kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Kehribar senin en sadık masaüstü dostun! :heart:"
+    ],
+    "ice_cat": [
+      "Miyav~! Kırağı patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Kırağı kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Kırağı senin en sadık masaüstü dostun! :heart:"
+    ],
+    "kitsune": [
+      "Kon kon~! Inari kabarık kuyruğuyla etrafında dönüyor! :sakura:",
+      "Inari imlecini yakalamaya hazırlanıyor, kaçırma~ :sparkle:",
+      "Kurnaz ama çok sadık tilki dostun hep yanında :heart:",
+      "Biraz atıştırmalık verirsen hemen sevinçten zıplarım! :star:"
+    ],
+    "snow_fox": [
+      "Kon kon~! Yuki kabarık kuyruğuyla etrafında dönüyor! :sakura:",
+      "Yuki imlecini yakalamaya hazırlanıyor, kaçırma~ :sparkle:",
+      "Kurnaz ama çok sadık tilki dostun hep yanında :heart:",
+      "Biraz atıştırmalık verirsen hemen sevinçten zıplarım! :star:"
+    ],
+    "owl_sage": [
+      "Huu huu~ Athena gece nöbetinde, her şey kontrol altında! :moon:",
+      "Athena kanatlarını açıp sana uzaklardan şans getirdi~ :wing:",
+      "Bilge bir baykuş olarak kısa bir mola öneriyorum! :sparkle:",
+      "Tüylerimi okşarsan daha da mutlu olurum~ :heart:"
+    ],
+    "albedo_overlord": [
+      "Selam! Albedo bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Albedo ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "raiden_shogun": [
+      "Selam! Raiden Shogun bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Raiden Shogun ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "yorha_2b": [
+      "Görev durumu: Masaüstü refakat protokolü aktif. :sword:",
+      "Duygular yasak olsa da... bugün iyi iş çıkardığını söylemeliyim. :crystal:",
+      "Sistem kaynakların stabil, çalışmaya devam edebilirsin. :sparkle:",
+      "Gerekirse tüm hataları kılıcımla kesip temizlerim. :lightning:"
+    ],
+    "ahri_nine": [
+      "Selam! Ahri bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Ahri ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "celestial_valkyrie": [
+      "Seraphina Astra senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Seraphina Astra yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "shadow_dragoness": [
+      "Drakina Nox sahnede—bugün sıradan bir gün olmayacak! :flame:",
+      "Böylesine güçlü bir ortaklıkla her görevi fethederiz~ :crown:",
+      "Drakina Nox sana gölgelerden ve ışıktan güç gönderiyor! :sparkle:",
+      "Biraz soluklan ve zaferimizin tadını çıkaralım~ :heart_spark:"
+    ],
+    "starlight_neko": [
+      "Nyaa~! Lumina Neko kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Lumina Neko başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "butterfly_fairy": [
+      "Nyaa~! Kochou Yume kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Kochou Yume başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "cyber_kitty": [
+      "Kuro-X9 siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Kuro-X9 ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "frost_kitsune": [
+      "Nyaa~! Yukihime Kitsune kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Yukihime Kitsune başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "sakura_shrine_neko": [
+      "Nyaa~! Hanako Inari kulaklarını dikti, seni dikkatle izliyor! :paw:",
+      "Hanako Inari başının okşanmasını çok özledi, bir kere dokunsana~ :heart:",
+      "Bugün birlikte oyun oynayıp lezzetli yemekler yiyelim mi? :ramen:",
+      "Sıcak bir gülümsemeyle bütün günün güzelleşsin~ :sakura:"
+    ],
+    "moonlight_witch": [
+      "Aurelia Luna senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Aurelia Luna yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "pastel_hoodie": [
+      "Selam! Momo Hoodie bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Momo Hoodie ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "hu_tao_3d": [
+      "Oya oya~ Bugün hangi yaratıcı fikirleri canlandırıyoruz? :flame:",
+      "Wangsheng Salonu'ndan özel indirim! Şaka şaka, gülümse biraz~ :sparkle:",
+      "Hayalet dostlarımla birlikte sana tezahürat yapıyoruz! :pompom:",
+      "Ruhun neşeli olduğu sürece her zorluk kolayca aşılır! :star:"
+    ],
+    "saber_alter": [
+      "Selam! Saber Alter bugün sana en yüksek motivasyonla eşlik ediyor! :sparkle:",
+      "Saber Alter ile birlikteyken en zor işler bile eğlenceye dönüşür~ :star:",
+      "Gözlerini biraz dinlendirip derin bir nefes almayı unutma! :heart_spark:",
+      "Harika ilerliyorsun, bir sonraki hedefi de birlikte aşalım! :pompom:"
+    ],
+    "lucy_cyber": [
+      "Lucy Kushinada siber bağlantısı kuruldu—hız limitlerini aşalım! :neon:",
+      "Neon ışıklar altında Lucy Kushinada ile çalışmak bambaşka~ :lightning:",
+      "Sistem akışı kusursuz, odaklanma seviyen harika! :crystal:",
+      "Kısa bir mola ver, hologram motorlarımı soğutayım~ :sparkle:"
+    ],
+    "roxy_mage": [
+      "Roxy Migurdia senin için yıldızlardan ilham büyüsü hazırladı~ :sparkle:",
+      "Büyü kitabım bugün şansının çok yüksek olduğunu söylüyor! :moon:",
+      "Karışık kodlar bile küçük bir sihir dokunuşuyla çözülür~ :star:",
+      "Roxy Migurdia yanında olduğu sürece tüm hatalar dağılır! :heart_spark:"
+    ],
+    "keqing_3d": [
+      "Vakit nakittir! Planlı çalışırsak hedefe hızla ulaşırız! :lightning:",
+      "Liyue'nin hızıyla bütün görevleri tek tek tamamlayalım~ :sword:",
+      "Çalışmak önemli ama kaliteli bir mola da verimliliği artırır :sparkle:",
+      "İrade ve emekle aşılamayacak hiçbir engel yoktur! :star:"
+    ],
+    "sakura_cat": [
+      "Miyav~! Mochi patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Mochi kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Mochi senin en sadık masaüstü dostun! :heart:"
+    ],
+    "cyber_cat": [
+      "Bip-bop! Byte-01 sistem taraması tamamlandı: %100 harikasın! :neon:",
+      "Byte-01 yüksek hızlı veri patileriyle yanında~ :lightning:",
+      "Bataryam doldu, birlikte yeni projeler üretelim! :crystal:",
+      "Dijital mırlama protokolü etkinleştirildi~ :heart_spark:"
+    ],
+    "emerald_cat": [
+      "Miyav~! Zümrüt patileriyle klavyene eşlik ediyor! :paw:",
+      "Mırrr... Zümrüt kucağında biraz kestirmek istiyor~ :zzz:",
+      "Bana ip yumağı veya lazer açar mısın, çok eğlenelim! :yarn:",
+      "Zümrüt senin en sadık masaüstü dostun! :heart:"
+    ],
+    "sakura_fox": [
+      "Kon kon~! Hana kabarık kuyruğuyla etrafında dönüyor! :sakura:",
+      "Hana imlecini yakalamaya hazırlanıyor, kaçırma~ :sparkle:",
+      "Kurnaz ama çok sadık tilki dostun hep yanında :heart:",
+      "Biraz atıştırmalık verirsen hemen sevinçten zıplarım! :star:"
+    ],
+    "shadow_fox": [
+      "Kon kon~! Kage kabarık kuyruğuyla etrafında dönüyor! :sakura:",
+      "Kage imlecini yakalamaya hazırlanıyor, kaçırma~ :sparkle:",
+      "Kurnaz ama çok sadık tilki dostun hep yanında :heart:",
+      "Biraz atıştırmalık verirsen hemen sevinçten zıplarım! :star:"
+    ],
+    "snow_owl": [
+      "Huu huu~ Hedwig gece nöbetinde, her şey kontrol altında! :moon:",
+      "Hedwig kanatlarını açıp sana uzaklardan şans getirdi~ :wing:",
+      "Bilge bir baykuş olarak kısa bir mola öneriyorum! :sparkle:",
+      "Tüylerimi okşarsan daha da mutlu olurum~ :heart:"
+    ]
+  },
+  "general_anime": [
+    "Çok hızlı çalışıyorsun, harikasın! :sparkle:",
+    "Biraz ara verip su içmeyi unutma~ :water:",
+    "Gözlerini ekrandan biraz dinlendir :heart_spark:",
+    "Büyülü ve harika bir gün olsun! :star:",
+    "Sana destek olmak için her an buradayım! :sakura:",
+    "Biraz esneme hareketi yapalım mı? :sparkle:",
+    "Bug'ları hemen çözeceğine inanıyorum! :code:"
+  ],
+  "general_neko": [
+    "Nyaa~ Klavye sesin ninni gibi geliyor! :paw:",
+    "Başımı okşarsan sana +5 altın kazandırabilirim~ :coin:",
+    "Biraz sıcak ramen veya tatlı yemeye ne dersin? :ramen:",
+    "Kuyruğumu sallıyorum, çünkü hep yanındayım! :heart:",
+    "Kısa bir oyuncak molası verelim mi? :yarn:"
+  ],
+  "general_pet": [
+    "Miyav! Seninle çalışmak çok keyifli! :paw:",
+    "Patilerimle ekrandaki imleci yakalamaya çalışıyorum~ :sparkle:",
+    "Beni sevmeyi unutma, mırlamaya hazırım! :heart:",
+    "Biraz ip yumağı veya lazer oynayalım mı? :yarn:",
+    "Mırrr... Bu bilgisayarın sıcaklığı tam bana göre~ :zzz:"
+  ],
+  "low_battery": [
+    "Batarya çok azaldı, şarj kablosunu takmayı unutma! :lightning:",
+    "Pil seviyesi kritik! Enerjimizi tazeleyelim~ :sparkle:"
+  ],
+  "high_ram": [
+    "RAM dolmak üzere, kullanmadığın sekmelere bir göz atalım mı? :flame:",
+    "Bellek biraz yoruldu, kısa bir temizlik iyi gelir~ :sparkle:"
+  ]
+}

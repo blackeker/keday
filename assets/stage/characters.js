@@ -1,4 +1,4 @@
-// Auto-generated 77-character 3D registry
+// Auto-generated 114-character 3D registry
 export const CHARACTER_SPECS = {
   "rias_gremory": {
     "file": "goth_victoria.vrm",
@@ -664,6 +664,222 @@ export const CHARACTER_SPECS = {
     "file": "animal_owl.glb",
     "type": "glb",
     "scaleH": 0.9
+  },
+  "albedo_overlord": {
+    "file": "goth_victoria.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 1446943,
+    "irisTint": 16435989,
+    "wings": "demon",
+    "dragonHorns": true
+  },
+  "raiden_shogun": {
+    "file": "longhair_kaguya.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 5980118,
+    "irisTint": 11032055,
+    "clothTint": 4988309,
+    "crystalCrown": true
+  },
+  "yorha_2b": {
+    "file": "cyber_seed.vrm",
+    "type": "vrm",
+    "scaleH": 1.49,
+    "hairTint": 15857145,
+    "irisTint": 9741240,
+    "clothTint": 1579035,
+    "visor": true
+  },
+  "ahri_nine": {
+    "file": "waifu.vrm",
+    "type": "vrm",
+    "scaleH": 1.48,
+    "hairTint": 1973038,
+    "irisTint": 16096779,
+    "clothTint": 15680580,
+    "ears": "white",
+    "multiTail": "white",
+    "kitsuneMask": true
+  },
+  "celestial_valkyrie": {
+    "file": "princess_b.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 16708551,
+    "irisTint": 3718648,
+    "clothTint": 14742270,
+    "wings": "angel",
+    "halo": true,
+    "crystalCrown": true
+  },
+  "shadow_dragoness": {
+    "file": "witch_dark.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 3215407,
+    "irisTint": 16722517,
+    "clothTint": 2034461,
+    "dragonHorns": true,
+    "wings": "demon",
+    "tail": "devil"
+  },
+  "starlight_neko": {
+    "file": "neko_vita.vrm",
+    "type": "vrm",
+    "scaleH": 1.46,
+    "hairTint": 8246268,
+    "irisTint": 16638023,
+    "clothTint": 1973067,
+    "ears": "cyber",
+    "tail": "cyber",
+    "halo": true
+  },
+  "butterfly_fairy": {
+    "file": "sakura_idol.vrm",
+    "type": "vrm",
+    "scaleH": 1.46,
+    "hairTint": 12616956,
+    "irisTint": 16020150,
+    "clothTint": 16109822,
+    "wings": "butterfly",
+    "flowerCrown": true
+  },
+  "cyber_kitty": {
+    "file": "mio_neko.vrm",
+    "type": "vrm",
+    "scaleH": 1.45,
+    "hairTint": 2282478,
+    "irisTint": 16731533,
+    "clothTint": 988970,
+    "cyberEars": true,
+    "visor": true,
+    "tail": "cyber"
+  },
+  "frost_kitsune": {
+    "file": "longhair_kaguya.vrm",
+    "type": "vrm",
+    "scaleH": 1.48,
+    "hairTint": 14742270,
+    "irisTint": 3718648,
+    "clothTint": 12248829,
+    "ears": "white",
+    "multiTail": "white",
+    "crystalCrown": true
+  },
+  "sakura_shrine_neko": {
+    "file": "maid_alice.vrm",
+    "type": "vrm",
+    "scaleH": 1.46,
+    "hairTint": 16361684,
+    "irisTint": 16007006,
+    "clothTint": 16773618,
+    "ears": "pink",
+    "multiTail": "pink",
+    "kitsuneMask": true
+  },
+  "moonlight_witch": {
+    "file": "witch_dark.vrm",
+    "type": "vrm",
+    "scaleH": 1.48,
+    "hairTint": 8490232,
+    "irisTint": 16638023,
+    "clothTint": 1973067,
+    "hat": "witch",
+    "ears": "black",
+    "tail": "black"
+  },
+  "pastel_hoodie": {
+    "file": "shibu_girl.vrm",
+    "type": "vrm",
+    "scaleH": 1.45,
+    "hairTint": 16502760,
+    "irisTint": 3718648,
+    "clothTint": 16361684,
+    "ears": "pink"
+  },
+  "hu_tao_3d": {
+    "file": "academy_rin.vrm",
+    "type": "vrm",
+    "scaleH": 1.46,
+    "hairTint": 4528643,
+    "irisTint": 15680580,
+    "clothTint": 2560526,
+    "flowerCrown": true
+  },
+  "saber_alter": {
+    "file": "princess_b.vrm",
+    "type": "vrm",
+    "scaleH": 1.48,
+    "hairTint": 16707722,
+    "irisTint": 16096779,
+    "clothTint": 1579035,
+    "crystalCrown": true
+  },
+  "lucy_cyber": {
+    "file": "cyber_orion.vrm",
+    "type": "vrm",
+    "scaleH": 1.48,
+    "hairTint": 16118783,
+    "irisTint": 15485081,
+    "clothTint": 1976635,
+    "visor": true,
+    "wings": "cyber"
+  },
+  "roxy_mage": {
+    "file": "school_shino.vrm",
+    "type": "vrm",
+    "scaleH": 1.44,
+    "hairTint": 3899894,
+    "irisTint": 6333946,
+    "clothTint": 1920728,
+    "hat": "witch"
+  },
+  "keqing_3d": {
+    "file": "liya.vrm",
+    "type": "vrm",
+    "scaleH": 1.46,
+    "hairTint": 12891645,
+    "irisTint": 11032055,
+    "clothTint": 4988309,
+    "ears": "black"
+  },
+  "sakura_cat": {
+    "file": "animal_cat.glb",
+    "type": "glb",
+    "scaleH": 0.92,
+    "tint": 16761306
+  },
+  "cyber_cat": {
+    "file": "animal_cat.glb",
+    "type": "glb",
+    "scaleH": 0.93,
+    "tint": 2282478
+  },
+  "emerald_cat": {
+    "file": "animal_cat.glb",
+    "type": "glb",
+    "scaleH": 0.93,
+    "tint": 3462041
+  },
+  "sakura_fox": {
+    "file": "animal_fox.glb",
+    "type": "glb",
+    "scaleH": 0.95,
+    "tint": 16361684
+  },
+  "shadow_fox": {
+    "file": "animal_fox.glb",
+    "type": "glb",
+    "scaleH": 0.96,
+    "tint": 3223169
+  },
+  "snow_owl": {
+    "file": "animal_owl.glb",
+    "type": "glb",
+    "scaleH": 0.91,
+    "tint": 15857145
   }
 };
 
@@ -1207,5 +1423,221 @@ export const CHARACTER_LIST = [
     "name": "Athena",
     "desc": "Kadim Orman Bilge Baykuşu",
     "cat": 3
+  },
+  {
+    "id": "albedo_overlord",
+    "name": "Albedo",
+    "desc": "Nazarick Baş Muhafızı • Kara Kanat",
+    "cat": 0,
+    "thumb": "fallen_seraph",
+    "accent": "#facc15",
+    "isNew": true
+  },
+  {
+    "id": "raiden_shogun",
+    "name": "Raiden Shogun",
+    "desc": "Inazuma Yıldırım Hükümdarı",
+    "cat": 0,
+    "thumb": "kaguya_neko",
+    "accent": "#a855f7",
+    "isNew": true
+  },
+  {
+    "id": "yorha_2b",
+    "name": "YoRHa 2B",
+    "desc": "Siyah Gözbağlı Savaş Androidi",
+    "cat": 0,
+    "thumb": "cyber_neko",
+    "accent": "#cbd5e1",
+    "isNew": true
+  },
+  {
+    "id": "ahri_nine",
+    "name": "Ahri",
+    "desc": "Dokuz Kuyruklu Ruh Tilkisi",
+    "cat": 0,
+    "thumb": "tamamo_kitsune",
+    "accent": "#f43f5e",
+    "isNew": true
+  },
+  {
+    "id": "celestial_valkyrie",
+    "name": "Seraphina Astra",
+    "desc": "Yıldız Kanatlı Gök Valkürü",
+    "cat": 0,
+    "thumb": "angel_waifu",
+    "accent": "#38bdf8",
+    "isNew": true
+  },
+  {
+    "id": "shadow_dragoness",
+    "name": "Drakina Nox",
+    "desc": "Obsidyen Alev Ejderha Prensesi",
+    "cat": 0,
+    "thumb": "vampire_queen",
+    "accent": "#f43f5e",
+    "isNew": true
+  },
+  {
+    "id": "starlight_neko",
+    "name": "Lumina Neko",
+    "desc": "Galaksi Işığı • Yıldız Nekosu",
+    "cat": 1,
+    "thumb": "neko_vita",
+    "accent": "#38bdf8",
+    "isNew": true
+  },
+  {
+    "id": "butterfly_fairy",
+    "name": "Kochou Yume",
+    "desc": "Kelebek Kanatlı Rüya Perisi",
+    "cat": 1,
+    "thumb": "fairy_queen",
+    "accent": "#e879f9",
+    "isNew": true
+  },
+  {
+    "id": "cyber_kitty",
+    "name": "Kuro-X9",
+    "desc": "Neon Kulaklıklı Siber Kedi Kız",
+    "cat": 1,
+    "thumb": "cyber_bunny",
+    "accent": "#22d3ee",
+    "isNew": true
+  },
+  {
+    "id": "frost_kitsune",
+    "name": "Yukihime Kitsune",
+    "desc": "Buzul Tapınağı Dokuz Kuyruklu",
+    "cat": 1,
+    "thumb": "snow_neko",
+    "accent": "#7dd3fc",
+    "isNew": true
+  },
+  {
+    "id": "sakura_shrine_neko",
+    "name": "Hanako Inari",
+    "desc": "Kiraz Bahçesi Tilki Rahibesi",
+    "cat": 1,
+    "thumb": "sakura_neko",
+    "accent": "#fb7185",
+    "isNew": true
+  },
+  {
+    "id": "moonlight_witch",
+    "name": "Aurelia Luna",
+    "desc": "Dolunay Yıldız Cadısı",
+    "cat": 1,
+    "thumb": "starlight_witch",
+    "accent": "#818cf8",
+    "isNew": true
+  },
+  {
+    "id": "pastel_hoodie",
+    "name": "Momo Hoodie",
+    "desc": "Yumuşacık Pastel Kapüşonlu Arkadaş",
+    "cat": 2,
+    "thumb": "pastel_hoodie",
+    "accent": "#f472b6",
+    "isNew": true
+  },
+  {
+    "id": "hu_tao_3d",
+    "name": "Hu Tao",
+    "desc": "Wangsheng Direktörü • Ateş Kelebeği",
+    "cat": 2,
+    "thumb": "crimson_witch",
+    "accent": "#ef4444",
+    "isNew": true
+  },
+  {
+    "id": "saber_alter",
+    "name": "Saber Alter",
+    "desc": "Karanlık Excalibur • Zırhlı Şövalye",
+    "cat": 2,
+    "thumb": "alice_sao",
+    "accent": "#f59e0b",
+    "isNew": true
+  },
+  {
+    "id": "lucy_cyber",
+    "name": "Lucy Kushinada",
+    "desc": "Night City Netrunner • Ay Hayali",
+    "cat": 2,
+    "thumb": "cyber_idol",
+    "accent": "#ec4899",
+    "isNew": true
+  },
+  {
+    "id": "roxy_mage",
+    "name": "Roxy Migurdia",
+    "desc": "Su İmparatoriçesi • Büyücü Akademisi",
+    "cat": 2,
+    "thumb": "frieren_3d",
+    "accent": "#3b82f6",
+    "isNew": true
+  },
+  {
+    "id": "keqing_3d",
+    "name": "Keqing",
+    "desc": "Liyue Yıldırım Kılıç Ustası",
+    "cat": 2,
+    "thumb": "lavender_neko",
+    "accent": "#a855f7",
+    "isNew": true
+  },
+  {
+    "id": "sakura_cat",
+    "name": "Mochi",
+    "desc": "Pembe Kiraz Çiçeği Kedisi",
+    "cat": 3,
+    "thumb": "oneko",
+    "accent": "#f472b6",
+    "isNew": true
+  },
+  {
+    "id": "cyber_cat",
+    "name": "Byte-01",
+    "desc": "Neon Siber Masaüstü Kedisi",
+    "cat": 3,
+    "thumb": "cosmic_cat",
+    "accent": "#22d3ee",
+    "isNew": true
+  },
+  {
+    "id": "emerald_cat",
+    "name": "Zümrüt",
+    "desc": "Büyülü Orman Yeşili Kedi",
+    "cat": 3,
+    "thumb": "silver_cat",
+    "accent": "#10b981",
+    "isNew": true
+  },
+  {
+    "id": "sakura_fox",
+    "name": "Hana",
+    "desc": "Pembe Bahar Tilkisi",
+    "cat": 3,
+    "thumb": "kitsune",
+    "accent": "#fb7185",
+    "isNew": true
+  },
+  {
+    "id": "shadow_fox",
+    "name": "Kage",
+    "desc": "Geceyarısı Gölge Tilkisi",
+    "cat": 3,
+    "thumb": "snow_fox",
+    "accent": "#6366f1",
+    "isNew": true
+  },
+  {
+    "id": "snow_owl",
+    "name": "Hedwig",
+    "desc": "Bembeyaz Kutup Kar Baykuşu",
+    "cat": 3,
+    "thumb": "owl_sage",
+    "accent": "#bae6fd",
+    "isNew": true
   }
 ];

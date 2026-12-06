@@ -14,6 +14,7 @@ struct VideoTrackSnapshot {
 
 void InitVideoTracker();
 void ShutdownVideoTracker();
+void UpdateVideoTrackerOverlay(HWND mainWnd, int catSize, const RECT& windowRect);
 VideoTrackSnapshot GetVideoTrackSnapshot();
 
 #endif // VIDEO_TRACKER_H

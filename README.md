@@ -1,68 +1,55 @@
 # Keday
 
-Masaüstünüzde fare imlecini takip eden sevimli, native C++ desktop pet uygulaması.
-
----
-
-## 🐱 Açıklama
-
-Keday, klasik masaüstü evcil hayvan kavramını modern seviyeye taşıyan, **20 farklı anime/neko/kedi karakterli, 12 kare yürüme & koşma döngülü, düşük RAM'li (yaklaşık ~15-25 MB)** native masaüstü arkadaşı uygulamasıdır. **Native C++17, GDI+ 32bpp PARGB ve önceden işlenmiş yüksek kaliteli 3D mocap sprite atlas** mimarisiyle tarayıcı/WebView alt süreci olmadan çalışır.
+Masaüstünüzde yaşayan, fareyi takip eden, video izlerken ekranı kapatmadan kenarlardan dolaşan **3D VRM / Three.js + Native Win32 C++17** masaüstü arkadaşı uygulaması.
 
 ---
 
 ## ✨ Özellikler
 
-- **Düşük RAM & Saf 60 FPS Native C++ Motoru:**
-  - Tarayıcı / WebView2 alt süreçleri olmadan tek işlem (`Keday.exe`) üzerinde akıcı 60 FPS hareket.
-  - **12 Kare Akıcı Hareket Döngüleri:** Rahat yürüyüş (Walk) ve hızlı koşu (Run) animasyonları hızınıza göre otomatik geçiş yapar; 8 yönde hareket, bekleme/göz kırpma, el sallama, dans, oturarak uyuma, tutunca sallanma, yemek yeme, kod yazma ve kutu animasyonları içerir.
-- **Dahili 20 Karakter + Özel Shimeji Paketi Yükleme:**
-  - 🎀 **Neko Kızlar:** Maid Neko, Gotik Neko, Cyber Kız, Cadı Neko, Vita Neko, Mio Neko, Kaguya.
-  - 🌟 **Anime & Bilimkurgu:** Sakura İdol, Okul Kızı, Pop Vivi, Prenses B, Akademi Rin, Cyber Orion.
-  - 🐱 **Tatlı Dostlar:** Keday, Tombul Tekir, Gümüş Kedi, Kozmik Kedi, Kara Kedi, Kitsune, Bilge Baykuş.
-  - 📥 **+ Özel Shimeji Paketi Yükleyici:** Herhangi bir klasik Shimeji klasöründeki `shime1.png` dosyasını seçerek tek tıkla 12×9 atlasa dönüştürün!
-  - 🎚️ **Şeffaflık:** %10 ile %100 arasında şeffaflık ayarı.
-  - 🪟 **Gölge Efekti:** Kedinin altında gerçek zamanlı yarı şeffaf gölge.
-  - ⚙️ **Çalışma Ayarları:** Her zaman üstte kalma, fareyi takip etme, tam ekranda gizlenme, sistem tepsisine küçülme ve başlangıçta otomatik açılma (Autostart).
-- **Modern Kurulum Sihirbazı:** Eğlenceli ve samimi Türkçe metinlerle süslenmiş kolay kurulum ekranı.
+- **Hibrit Native C++17 + Şeffaf WebView2 3D Sahne Motoru:**
+  - Win32 C++17 çekirdeği, DWM şeffaf pencere yönetimi ve adaptif 60/30/0 FPS VSync Three.js / `@pixiv/three-vrm` 3D sahne motoru.
+  - Pencere gizlendiğinde render otomatik duraklar, hareketsiz modda düşük GPU tüketimi için 30 FPS'e iner.
+- **114 Dahili 3D Karakter + Özel `.vrm`/`.glb` İçe Aktarma:**
+  - Popüler anime karakterleri, Neko kızlar, okul/günlük karakterler ve 3D evcil dostlar.
+  - Kontrol Merkezi üzerinden kendi `.vrm` veya `.glb` 3D avatar dosyanızı tek tıkla sahneye aktarabilirsiniz.
+- **Akıllı Video & Tam Ekran Takibi:**
+  - YouTube, Twitch, Kick ve masaüstü medya oynatıcılarında `<video>` alanını otomatik algılar; tıklamaları videoya geçirir ve karakteri video çerçevesinin etrafında dolaştırır.
+  - Tam ekran oyun veya videoda otomatik gizlenme desteği.
+- **Zengin Etkileşim, Market & Mini Sistemler:**
+  - ⚔️ **3D Dövüş Arenası:** 80 farklı K.O. bitirici, klavye kontrolü (`J/K/L/U`), talep anında (lazy-load) yüklenen mocap kütüphanesi.
+  - 🍱 **Gurme Mutfak & Yaşam Animasyonları:** 24 farklı 3D yemek, 12 sevgi animasyonu ve 8 yatak/uyku pozu.
+  - 🛒 **Market, Günlük Görevler & Başarımlar:** Altın biriktirme, 3D aura/taç/hale/kraliyet yatağı eşyaları ve günlük görev takibi.
+  - 🎨 **Görünüm ve Kontroller:** Doğal Stüdyo, Sepia, Neon ve Hologram ışık temaları; hız, boyut, şeffaflık, ses seviyesi, hayalet mod (click-through), müzikle dans modu ve Windows başlangıç desteği.
+- **Türkçe Kurulum Sihirbazı (NSIS):** `Keday.exe`, `WebView2Loader.dll` ve tüm `assets/` varlıklarını içeren tek dosya kurulum (`KedaySetup.exe`).
 
 ---
 
 ## 🛠️ Derleme ve Kurulum
 
-### Geliştiriciler İçin Derleme
+### Gereksinimler
+- Windows 10/11 + **Microsoft Edge WebView2 Runtime** (Windows 11'de dahili gelir)
+- MinGW-w64 / w64devkit (`g++`, `windres`)
+- *(Opsiyonel)* Kurulum paketi için **NSIS (`makensis`)**
 
-Projeyi yerel makinenizde derlemek için bir C++ derleyicisine (örneğin MinGW-w64 g++) ihtiyacınız vardır.
-
+### Derleme
 1. **Projeyi indirin:**
-   ```bash
+   ```cmd
    git clone https://github.com/blackeker/Keday.git
    cd Keday
    ```
-
-2. **Uygulamayı derleyin:**
-   `build.bat` dosyasını çalıştırarak kaynak kodları g++ ile otomatik olarak derleyebilirsiniz:
+2. **Derleyin (`build.bat` veya `Makefile`):**
    ```cmd
    build.bat
    ```
-   Derleme tamamlandığında dizinde `Keday.exe` dosyası oluşturulacaktır.
-
-### Kurulum Paketini Hazırlama (NSIS)
-
-Eğlenceli Türkçe arayüze sahip kurulum sihirbazını (`KedaySetup.exe`) paketlemek için:
-1. Bilgisayarınızda **NSIS (Nullsoft Scriptable Install System)** kurulu olmalıdır.
-2. Root dizindeki `setup.nsi` dosyasına sağ tıklayıp **Compile NSIS Script** seçeneğini seçin veya terminalden şu komutu verin:
-   ```cmd
-   makensis setup.nsi
-   ```
-3. Oluşan `KedaySetup.exe` dosyasını çalıştırarak kolayca kurulum yapabilirsiniz.
+   Derleme tamamlandığında dizinde `Keday.exe` (ve NSIS kuruluysa `KedaySetup.exe`) oluşturulur.
+   > **Not:** `Keday.exe` çalıştırılırken `WebView2Loader.dll` ve `assets/` klasörü aynı dizinde bulunmalıdır. Hata ayıklama günlüğü için uygulamayı `Keday.exe --debug` parametresiyle başlatabilirsiniz (`%LOCALAPPDATA%\Keday\stage_debug.log`).
 
 ---
 
 ## 🚀 Kullanım
 
-- Uygulama başladığında kedi fare imlecinizi kovalamaya başlar.
-- Sistem tepsisindeki (Tray) kedi simgesine **sağ tıklayarak** Ayarlar panelini açabilir, kediyi gizleyebilir veya uygulamadan çıkış yapabilirsiniz.
-- Sistem tepsisindeki kedi simgesine **çift tıklayarak** doğrudan Ayarlar ekranına ulaşabilirsiniz.
+- Karakterin üzerine **sağ tıklayarak** hızlı etkileşim menüsüne, **çift tıklayarak** sevme/uyandırma aksiyonlarına ulaşabilirsiniz.
+- Sistem tepsisindeki (Tray) Keday simgesine **sol tıklayarak** Kontrol Merkezi'ni, **sağ tıklayarak** tam menüyü açabilirsiniz.
 
 ---
 

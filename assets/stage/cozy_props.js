@@ -46,7 +46,24 @@ export function createCozyProps({ THREE, scene, rootPivot, setVrmBoneLerp }) {
   screenGlow.position.set(0, 0.625, 0.368);
   screenGlow.rotation.x = 0.22;
 
-  codingGroup.add(deskTop, rgbStrip, lapBase, lapScreen, screenGlow);
+  const mugBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.028, 0.068, 14),
+    new THREE.MeshStandardMaterial({ color: 0xf9a8d4, emissive: 0xf472b6, emissiveIntensity: 0.18, roughness: 0.35 })
+  );
+  mugBody.position.set(0.20, 0.568, 0.28);
+  const lampStem = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.008, 0.012, 0.18, 8),
+    new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7, roughness: 0.25 })
+  );
+  lampStem.position.set(-0.21, 0.61, 0.26);
+  const lampHead = new THREE.Mesh(
+    new THREE.ConeGeometry(0.045, 0.055, 14),
+    new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 0.75 })
+  );
+  lampHead.position.set(-0.19, 0.71, 0.28);
+  lampHead.rotation.z = -0.35;
+
+  codingGroup.add(deskTop, rgbStrip, lapBase, lapScreen, screenGlow, mugBody, lampStem, lampHead);
   codingGroup.visible = false;
   group.add(codingGroup);
 
@@ -99,7 +116,7 @@ export function createCozyProps({ THREE, scene, rootPivot, setVrmBoneLerp }) {
   const headWorldPos = new THREE.Vector3();
   const headWorldQuat = new THREE.Quaternion();
 
-  function update(dt, t, nekoState, isFighting, isDragging, isFalling, currentVrm) {
+  function update(dt, t, nekoState, isFighting, isDragging, isFalling, currentVrm, pomodoroMode = 0) {
     if (isFighting || isDragging || isFalling) {
       codingGroup.visible = false;
       bedGroup.visible = false;
@@ -107,7 +124,7 @@ export function createCozyProps({ THREE, scene, rootPivot, setVrmBoneLerp }) {
       return;
     }
 
-    const showCoding = nekoState === 'coding';
+    const showCoding = (nekoState === 'coding' || pomodoroMode === 1) && nekoState !== 'sleep' && nekoState !== 'eating' && nekoState !== 'affection';
     const showBed = nekoState === 'tired';
     const showHp = nekoState === 'dancing' && !!currentVrm?.humanoid;
 

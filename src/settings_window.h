@@ -4,7 +4,7 @@
 #include <windows.h>
 #include "settings.h"
 
-void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSettings, void (*onSettingsChanged)());
+void OpenSettingsWindow(HINSTANCE hInstance, HWND hParent, Settings& currentSettings, void (*onSettingsChanged)(), const wchar_t* initialTab = nullptr);
 bool IsSettingsWindowOpen();
 void CloseSettingsWindow();
 void NotifySettingsWindowRefresh();

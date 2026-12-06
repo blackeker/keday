@@ -2,669 +2,1620 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>Keday 3D Stüdyo Ayarları</title>
+<title>Keday — Masaüstü Arkadaşım</title>
 <style>
   :root {
-    --bg: #0f111a;
-    --panel: #171a28;
-    --card: #1e2235;
-    --card-hover: #262b42;
+    --bg-deep: #0b0d15;
+    --bg-main: #101320;
+    --sidebar: #141829;
+    --panel: rgba(24, 29, 48, 0.86);
+    --card: #1b2036;
+    --card-hover: #232a46;
     --border: rgba(255, 255, 255, 0.08);
-    --text: #f3f5ff;
-    --muted: #9aa3c2;
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #f4f6ff;
+    --muted: #939ec4;
     --accent: #ff4d8d;
     --accent2: #7c5cff;
+    --gold: #fbbf24;
+    --emerald: #10b981;
+    --cyan: #38bdf8;
   }
   body.light {
-    --bg: #f4f6fc;
-    --panel: #ffffff;
-    --card: #f0f2fa;
-    --card-hover: #e5e8f5;
-    --border: rgba(20, 25, 45, 0.1);
-    --text: #181b28;
-    --muted: #5c6584;
+    --bg-deep: #eef1f9;
+    --bg-main: #f6f8fe;
+    --sidebar: #ffffff;
+    --panel: rgba(255, 255, 255, 0.94);
+    --card: #eff2fb;
+    --card-hover: #e4e9f8;
+    --border: rgba(20, 28, 58, 0.09);
+    --border-strong: rgba(20, 28, 58, 0.18);
+    --text: #16192b;
+    --muted: #5d678a;
   }
   * { box-sizing: border-box; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: var(--bg); color: var(--text);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    display: flex; flex-direction: column; overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 8%, rgba(124, 92, 255, 0.14), transparent 42%),
+      radial-gradient(circle at 15% 92%, rgba(255, 77, 141, 0.12), transparent 42%),
+      var(--bg-main);
+    color: var(--text);
+    font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
   }
-  header {
-    padding: 16px 20px 12px;
-    background: var(--panel);
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 252px 1fr;
+    grid-template-rows: 48px 1fr auto;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── Top Glass Command Bar ── */
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 22px;
+    background: rgba(20, 24, 41, 0.72);
+    backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .title-wrap h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
-  .title-wrap p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-  .nav-tabs {
-    display: flex; gap: 6px; padding: 10px 20px;
-    background: var(--panel); border-bottom: 1px solid var(--border);
+  body.light .topbar { background: rgba(255, 255, 255, 0.84); }
+  .topbar-group { display: flex; align-items: center; gap: 6px; }
+  .top-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
   }
+  .top-pill:hover { background: var(--card-hover); border-color: var(--accent); transform: translateY(-1px); }
+  .top-pill.accent {
+    background: linear-gradient(135deg, rgba(255, 77, 141, 0.22), rgba(124, 92, 255, 0.22));
+    border-color: rgba(255, 77, 141, 0.45);
+  }
+  .top-pill.running {
+    border-color: rgba(16, 185, 129, 0.65);
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+  }
+
+  /* ── Sidebar ── */
+  aside {
+    grid-row: 1 / 4;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 28%), var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 14px 12px 12px;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .nav-group-lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    color: var(--muted);
+    opacity: 0.72;
+    padding: 6px 10px 2px;
+    text-transform: uppercase;
+  }
+  .brand-row { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+  .brand-logo { display: flex; align-items: center; gap: 9px; }
+  .brand-badge-icon {
+    width: 31px; height: 31px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(255, 77, 141, 0.35);
+  }
+  .brand-logo h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.3px; }
+  .steam-tag {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.7px;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15); color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+
+  .companion-card {
+    background: linear-gradient(155deg, rgba(255, 77, 141, 0.16), rgba(124, 92, 255, 0.13) 55%, rgba(56, 189, 248, 0.08));
+    border: 1px solid var(--border-strong);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 6px 18px rgba(0, 0, 0, 0.22);
+    border-radius: 15px;
+    padding: 10px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .comp-top { display: flex; align-items: center; gap: 10px; }
+  .comp-top img {
+    width: 48px; height: 48px; border-radius: 13px; object-fit: contain;
+    background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.12), rgba(0,0,0,0.28));
+    border: 1.5px solid rgba(255, 77, 141, 0.45);
+    box-shadow: 0 0 14px rgba(255, 77, 141, 0.22);
+  }
+  .comp-meta { min-width: 0; flex: 1; }
+  .comp-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .comp-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .mood-bar-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .mood-lbl { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .mood-lbl > span:first-child { display: inline-flex; align-items: center; gap: 5px; }
+  .mood-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.10); overflow: hidden; }
+  .mood-fill { height: 100%; width: 90%; background: linear-gradient(90deg, #fb7185, #f43f5e); transition: width 0.25s; }
+  .bond-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #a855f7, #ec4899); transition: width 0.25s; }
+  .bond-pill {
+    font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+    background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.4);
+  }
+
+  .wallet-card {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(250, 204, 21, 0.08));
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    border-radius: 12px;
+    padding: 8px 11px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .wallet-left { display: flex; flex-direction: column; }
+  .wallet-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: rgba(253, 224, 71, 0.8); }
+  .wallet-val { font-size: 15.5px; font-weight: 900; color: #fde047; display: inline-flex; align-items: center; gap: 5px; }
+  .quick-pat-btn {
+    padding: 5px 8px; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.16); color: #fef08a; font-size: 11px; font-weight: 800;
+    cursor: pointer; transition: transform 0.12s, background 0.12s;
+  }
+  .quick-pat-btn:hover { background: rgba(251, 191, 36, 0.28); transform: scale(1.04); }
+
+  .side-nav { display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; padding-right: 2px; }
+  .side-nav::-webkit-scrollbar { width: 4px; }
+  .side-nav::-webkit-scrollbar-thumb { background: rgba(140, 150, 195, 0.25); border-radius: 99px; }
   .nav-btn {
-    border: 1px solid var(--border); background: transparent; color: var(--muted);
-    padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
-    cursor: pointer; transition: all 0.15s ease;
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 8px 11px; border-radius: 10px;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer;
+    transition: all 0.14s ease;
   }
-  .nav-btn:hover { color: var(--text); background: var(--card); }
+  .nav-btn .nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .nav-btn .nav-count {
+    font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.07); color: var(--muted); flex-shrink: 0;
+  }
+  .nav-btn:hover { background: var(--card); color: var(--text); }
   .nav-btn.active {
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff; border-color: transparent;
-    box-shadow: 0 4px 14px rgba(255, 77, 141, 0.3);
+    color: #fff; box-shadow: 0 5px 16px rgba(255, 77, 141, 0.28);
   }
-  main { flex: 1; overflow-y: auto; padding: 16px 20px; }
+  .nav-btn.active .nav-count { background: rgba(255,255,255,0.22); color: #fff; }
+  .nav-btn.market-highlight:not(.active) {
+    border-color: rgba(251, 191, 36, 0.32);
+    background: rgba(251, 191, 36, 0.07);
+    color: #fde68a;
+  }
+
+  /* ── Main Content ── */
+  main { padding: 18px 24px 16px; overflow-y: auto; }
   main::-webkit-scrollbar { width: 7px; }
-  main::-webkit-scrollbar-thumb { background: rgba(130, 140, 180, 0.3); border-radius: 99px; }
-  .tab-pane { display: none; }
+  main::-webkit-scrollbar-thumb { background: rgba(140, 150, 195, 0.28); border-radius: 99px; }
+
+  .tab-pane { display: none; animation: fadeIn 0.16s ease; }
   .tab-pane.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
-  .search-box {
-    flex: 1; padding: 9px 13px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    font-size: 13px; outline: none;
-  }
-  .search-box:focus { border-color: var(--accent); }
-  .import-btn {
-    padding: 9px 14px; border-radius: 10px; border: none; cursor: pointer;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff;
-    font-size: 12.5px; font-weight: 600; white-space: nowrap;
-  }
-  .import-btn:hover { filter: brightness(1.08); }
+  .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .page-header h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+  .page-header p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
 
-  .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .banner-hero {
+    background: linear-gradient(135deg, rgba(255, 77, 141, 0.18), rgba(124, 92, 255, 0.22), rgba(245, 158, 11, 0.14));
+    border: 1px solid var(--border-strong); border-radius: 15px;
+    padding: 15px 18px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .banner-hero h3 { margin: 0 0 4px; font-size: 15.5px; font-weight: 800; }
+  .banner-hero p { margin: 0; font-size: 12px; color: var(--muted); max-width: 520px; line-height: 1.4; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .search-box, .anim-select, .form-input {
+    flex: 1; min-width: 170px; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
+    font-size: 12.5px; font-weight: 600; outline: none; user-select: text;
+  }
+  .search-box:focus, .anim-select:focus, .form-input:focus { border-color: var(--accent); }
+
+  .primary-btn {
+    padding: 8px 14px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(124, 92, 255, 0.25); transition: filter 0.14s, transform 0.12s;
+  }
+  .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
   .cat-pill {
-    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
     border: 1px solid var(--border); background: var(--card); color: var(--muted);
     cursor: pointer; transition: all 0.14s ease;
   }
-  .cat-pill.active {
-    background: rgba(255, 77, 141, 0.18); color: #ff7aa8; border-color: var(--accent);
-  }
+  .cat-pill:hover { color: var(--text); border-color: var(--border-strong); }
+  .cat-pill.active { background: rgba(255, 77, 141, 0.18); color: #ff85b3; border-color: var(--accent); }
 
-  .char-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: 10px;
-  }
+  .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
   .char-card {
-    background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
-    padding: 8px; text-align: center; cursor: pointer;
-    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    position: relative;
+    background: linear-gradient(165deg, rgba(255,255,255,0.035), rgba(0,0,0,0.08)), var(--card);
+    border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 10px 8px 9px; text-align: center; cursor: pointer;
+    transition: transform 0.16s cubic-bezier(.2,.8,.2,1), border-color 0.16s ease, box-shadow 0.18s ease, background 0.16s ease;
   }
-  .char-card:hover { transform: translateY(-2px); background: var(--card-hover); }
-  .char-card.selected {
-    border-color: var(--accent);
-    background: linear-gradient(180deg, rgba(255, 77, 141, 0.16), rgba(124, 92, 255, 0.12));
-    box-shadow: 0 4px 16px rgba(255, 77, 141, 0.25);
+  .char-card:hover { transform: translateY(-3px); background: var(--card-hover); border-color: var(--card-accent, var(--border-strong)); box-shadow: 0 10px 22px rgba(0,0,0,0.28); }
+  .char-card.selected { border-color: var(--accent); background: linear-gradient(180deg, rgba(255, 77, 141, 0.20), rgba(124, 92, 255, 0.14)); box-shadow: 0 8px 22px rgba(255, 77, 141, 0.28); }
+  .char-new-badge {
+    position: absolute; top: 6px; right: 6px; font-size: 8.5px; font-weight: 900; letter-spacing: 0.5px;
+    padding: 2px 6px; border-radius: 999px; background: linear-gradient(135deg, #ff4d8d, #7c5cff); color: #fff;
   }
   .char-card img {
-    width: 68px; height: 68px; object-fit: contain; border-radius: 10px;
-    background: rgba(0, 0, 0, 0.15); margin-bottom: 6px;
+    width: 74px; height: 74px; object-fit: contain; border-radius: 12px;
+    background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.08), rgba(0,0,0,0.26));
+    border: 1px solid rgba(255,255,255,0.06); margin-bottom: 6px; transition: transform 0.18s ease;
   }
-  .char-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char-card:hover img { transform: scale(1.06); }
+  .char-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .char-desc { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
-  .section-card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 14px 16px; margin-bottom: 14px;
+  .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 11px; }
+  .store-card {
+    position: relative; background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 13px 11px 11px; display: flex; flex-direction: column; align-items: center; text-align: center;
+    cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   }
-  .section-card h3 { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-  .slider-row { margin-bottom: 14px; }
-  .slider-row:last-child { margin-bottom: 0; }
-  .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-  .slider-head span.val { color: var(--accent); }
-  input[type=range] {
-    width: 100%; accent-color: var(--accent); cursor: pointer;
+  .store-card:hover { transform: translateY(-3px); background: var(--card-hover); border-color: var(--accent2); }
+  .store-card.equipped { border-color: var(--emerald); box-shadow: 0 6px 18px rgba(16, 185, 129, 0.18); }
+  .rarity-badge {
+    position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 800; letter-spacing: 0.5px;
+    text-transform: uppercase; padding: 2px 6px; border-radius: 999px;
   }
+  .rarity-legend { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.45); }
+  .rarity-epic   { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.45); }
+  .rarity-rare   { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+  .store-icon {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.09), rgba(0,0,0,0.22));
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    margin: 3px 0 8px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.28)); transition: transform 0.16s ease;
+  }
+  .store-card:hover .store-icon { transform: scale(1.08); }
+  .store-title { font-size: 12.5px; font-weight: 800; color: var(--text); }
+  .store-desc { font-size: 11px; color: var(--muted); margin: 4px 0 9px; line-height: 1.35; flex: 1; }
+  .buy-btn {
+    width: 100%; padding: 7px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 800;
+    border: 1px solid rgba(251, 191, 36, 0.45); background: rgba(245, 158, 11, 0.16); color: #fde047;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .store-card:hover .buy-btn { background: rgba(245, 158, 11, 0.28); }
+  .buy-btn.owned { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+  .buy-btn.equipped { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-color: transparent; }
+  .buy-btn.locked { opacity: 0.62; }
 
-  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .section-card {
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: 15px;
+    padding: 14px 17px;
+    margin-bottom: 13px;
+  }
+  .section-card h3 { margin: 0 0 11px; font-size: 12.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.55px; }
+  .quest-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 10px; }
+  .quest-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 13px; padding: 11px 13px; }
+  .quest-card.done { border-color: rgba(52, 211, 153, 0.55); background: rgba(16, 185, 129, 0.08); }
+  .quest-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .quest-title { font-size: 12.5px; font-weight: 800; }
+  .quest-reward { font-size: 11.5px; font-weight: 800; color: var(--gold); white-space: nowrap; }
+  .quest-desc { font-size: 11px; color: var(--muted); margin: 4px 0 8px; }
+  .qbar-bg { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
+  .qbar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.25s; }
+  .quest-card.done .qbar-fill { background: var(--emerald); }
+
+  /* Pomodoro & Weather */
+  .pomo-hero {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(99, 102, 241, 0.16));
+    border: 1px solid var(--border-strong); border-radius: 15px; padding: 16px 20px; margin-bottom: 12px;
+  }
+  .pomo-ring-wrap { display: flex; align-items: center; gap: 16px; }
+  .pomo-ring-box { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
+  .pomo-ring-box svg { width: 92px; height: 92px; transform: rotate(-90deg); }
+  .pomo-ring-bg { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 7; }
+  .pomo-ring-fg { fill: none; stroke: url(#pomoGrad); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+  .pomo-ring-center {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums;
+  }
+  .pomo-clock { font-size: 32px; font-weight: 900; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; color: #fff; }
+  body.light .pomo-clock { color: var(--text); }
+  .json-status-pill {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4);
+  }
+  .json-status-pill.err {
+    background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: rgba(248, 113, 113, 0.45);
+  }
+  .pomo-status { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .weather-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--border-strong); border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 12px;
+  }
+  .swatch-row { display: flex; flex-wrap: wrap; gap: 9px; }
+  .swatch-btn {
+    padding: 7px 12px; border-radius: 999px; border: 2px solid var(--border); background: var(--card);
+    color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .swatch-btn.active { border-color: var(--accent); background: rgba(255, 77, 141, 0.16); }
+  .swatch-dot { width: 14px; height: 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.45); }
+
+  /* JSON Editor */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .form-field { display: flex; flex-direction: column; gap: 4px; }
+  .form-field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .json-textarea {
+    width: 100%; min-height: 250px; padding: 12px; border-radius: 11px;
+    border: 1px solid var(--border-strong); background: #0d101c; color: #e2e8f0;
+    font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 12px; line-height: 1.45;
+    resize: vertical; outline: none; user-select: text;
+  }
+  body.light .json-textarea { background: #1e2438; color: #f8fafc; }
+
+  .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 18px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+  .slider-head span.val { color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   .toggle-item {
     display: flex; align-items: center; justify-content: space-between;
     background: var(--card); padding: 10px 12px; border-radius: 10px;
     border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; cursor: pointer;
   }
+  .toggle-item:hover { border-color: var(--border-strong); }
   .toggle-item input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
-
   .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
   .act-btn {
-    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 600;
-    cursor: pointer;
+    padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border-strong);
+    background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .act-btn:hover { background: var(--card-hover); border-color: var(--accent); }
+  .act-btn.active { border-color: var(--accent); background: rgba(255, 77, 141, 0.18); color: #ff85b3; }
 
-  .food-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
-  }
-  .food-card {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 8px;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.14s, border-color 0.14s, background 0.14s;
-  }
-  .food-card:hover {
-    transform: translateY(-2px);
-    background: var(--card-hover);
-    border-color: var(--accent);
-  }
-  .food-card.selected {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(124,108,255,0.28);
-  }
-  .food-emoji { font-size: 28px; line-height: 1.2; margin-bottom: 4px; }
-  .food-name { font-size: 12px; font-weight: 700; color: var(--text); }
-  .food-cat { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-  .anim-select {
-    flex: 1;
-    min-width: 240px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    font-size: 12.5px;
-    font-weight: 600;
-    outline: none;
-  }
-  .anim-select:focus { border-color: var(--accent); }
-  .wallet-bar { display: flex; gap: 8px; align-items: center; }
-  .coin-pill {
-    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(250,204,21,0.12));
-    border: 1px solid rgba(250,204,21,0.55);
-    color: #fde047;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 800;
-  }
-  .quest-pill {
-    background: rgba(124,108,255,0.16);
-    border: 1px solid rgba(124,108,255,0.45);
-    color: var(--text);
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .price-tag {
-    display: inline-block;
-    margin-top: 5px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 800;
-    background: rgba(245,158,11,0.18);
-    color: #fbbf24;
-    border: 1px solid rgba(251,191,36,0.35);
-  }
-  .price-tag.owned {
-    background: rgba(16,185,129,0.18);
-    color: #34d399;
-    border-color: rgba(52,211,153,0.45);
-  }
-  .price-tag.equipped {
-    background: linear-gradient(135deg, #ec4899, #8b5cf6);
-    color: #fff;
-    border-color: transparent;
-  }
-  .quest-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-  .quest-card {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-  }
-  .quest-card.done { border-color: rgba(52,211,153,0.6); background: rgba(16,185,129,0.08); }
-  .quest-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .quest-title { font-size: 12.5px; font-weight: 700; }
-  .quest-reward { font-size: 11.5px; font-weight: 800; color: #fbbf24; white-space: nowrap; }
-  .quest-desc { font-size: 11px; color: var(--muted); margin: 3px 0 7px 0; }
-  .qbar-bg { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden; }
-  .qbar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.2s; }
-  .quest-card.done .qbar-fill { background: #10b981; }
+  .k-ico svg { width: 100%; height: 100%; display: block; }
+  .buy-btn, .primary-btn, .act-btn, .quick-pat-btn, .cat-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .page-header h2, .banner-hero h3, .section-card h3, .footer-tip, .quest-title, .quest-reward { display: inline-flex; align-items: center; gap: 6px; }
 
   footer {
-    padding: 12px 20px; background: var(--panel); border-top: 1px solid var(--border);
-    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 10px 22px; background: var(--sidebar); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
+  .footer-tip { font-size: 11px; color: var(--muted); }
+  .footer-btns { display: flex; gap: 10px; }
   .btn-cancel {
-    padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border-strong);
+    background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
   .btn-ok {
     padding: 8px 22px; border-radius: 10px; border: none;
     background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
-    font-size: 13px; font-weight: 700; cursor: pointer;
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
   }
+  #toast {
+    position: fixed; right: 24px; bottom: 62px; padding: 10px 16px; border-radius: 12px;
+    background: rgba(18, 22, 38, 0.96); border: 1px solid var(--border-strong);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45); color: #fff; font-size: 12.5px; font-weight: 700;
+    opacity: 0; transform: translateY(10px); pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease; z-index: 50;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
-  <header>
-    <div class="title-wrap">
-      <h1>Keday 3D Stüdyo</h1>
-      <p id="subtitle">90 Karakter • Market & Günlük Görevler • 3D Sevgi, Yatak, Yemek & 80 K.O. Arena</p>
+<div class="app-shell">
+  <aside>
+    <div class="brand-row">
+      <div class="brand-logo">
+        <div class="brand-badge-icon"><span data-ico="paw" data-size="18"></span></div>
+        <h1>Keday</h1>
+      </div>
+      <span class="steam-tag" data-i18n="app.proTag">PRO SÜRÜM</span>
     </div>
-    <div class="wallet-bar">
-      <div class="quest-pill" id="questBadge">📋 Görev: 0/18</div>
-      <div class="coin-pill" id="coinBadge">🪙 250 Altın</div>
+
+    <div class="companion-card">
+      <div class="comp-top">
+        <img id="heroThumb" src="/atlases/rias_gremory/thumb.png" alt="Companion">
+        <div class="comp-meta">
+          <div class="comp-name" id="heroName">Rias Gremory</div>
+          <div class="comp-sub" id="heroDesc">Kızıl Yıkım Düşesi</div>
+        </div>
+      </div>
+      <div class="mood-bar-wrap">
+        <div class="mood-lbl"><span><span data-ico="heart" data-size="13"></span><span data-i18n="app.happiness">Mutluluk</span></span><span id="heroHappy">90%</span></div>
+        <div class="mood-track"><div class="mood-fill" id="heroHappyBar"></div></div>
+      </div>
+      <div class="mood-bar-wrap">
+        <div class="mood-lbl"><span><span data-ico="bond" data-size="13"></span><span id="bondLvLbl">Bağ Sv.1</span></span><span class="bond-pill" id="bondRankLbl">Yeni Tanışık</span></div>
+        <div class="mood-track"><div class="bond-fill" id="bondXpBar"></div></div>
+      </div>
+    </div>
+
+    <div class="wallet-card">
+      <div class="wallet-left">
+        <span class="wallet-lbl" data-i18n="app.walletLabel">Cüzdan Bakiyesi</span>
+        <span class="wallet-val" id="coinBadge"><span data-ico="coin" data-size="16"></span><span>250</span></span>
+      </div>
+      <button class="quick-pat-btn" id="sidePatBtn" data-i18n-title="app.quickPatTip"><span data-ico="heart_spark" data-size="14"></span><span data-i18n="app.quickPat">Sev +5</span><span data-ico="coin" data-size="13"></span></button>
+    </div>
+
+    <nav class="side-nav">
+      <div class="nav-group-lbl" data-i18n="nav.groupCompanion">ARKADAŞIM</div>
+      <button class="nav-btn active" data-tab="chars">
+        <span class="nav-left"><span data-ico="sparkle" data-size="15"></span><span data-i18n="nav.chars">Karakterler</span></span><span class="nav-count" id="charCountBadge">114</span>
+      </button>
+      <button class="nav-btn market-highlight" data-tab="market">
+        <span class="nav-left"><span data-ico="shop" data-size="15"></span><span data-i18n="nav.market">Mağaza (Market)</span></span><span class="nav-count" id="marketCountBadge">32</span>
+      </button>
+      <button class="nav-btn" data-tab="kitchen">
+        <span class="nav-left"><span data-ico="kitchen" data-size="15"></span><span data-i18n="nav.kitchen">Mutfak & Ziyafet</span></span><span class="nav-count" id="kitchenCountBadge">42</span>
+      </button>
+      <button class="nav-btn" data-tab="quests">
+        <span class="nav-left"><span data-ico="quests" data-size="15"></span><span data-i18n="nav.quests">Görevler & Başarımlar</span></span><span class="nav-count" id="questBadge">0/18</span>
+      </button>
+      <div class="nav-group-lbl" data-i18n="nav.groupStudio">YAŞAM & STÜDYO</div>
+      <button class="nav-btn" data-tab="life">
+        <span class="nav-left"><span data-ico="heart_spark" data-size="15"></span><span data-i18n="nav.life">Sevgi, Uyku & Oyuncak</span></span><span class="nav-count" id="lifeCountBadge">24</span>
+      </button>
+      <button class="nav-btn" data-tab="focus">
+        <span class="nav-left"><span data-ico="timer" data-size="15"></span><span data-i18n="nav.focus">Odaklanma & Hava</span></span><span class="nav-count" id="pomoSideBadge">25:00</span>
+      </button>
+      <button class="nav-btn" data-tab="atelier">
+        <span class="nav-left"><span data-ico="palette" data-size="15"></span><span data-i18n="nav.atelier">Görünüm Atölyesi</span></span>
+      </button>
+      <button class="nav-btn" data-tab="arena">
+        <span class="nav-left"><span data-ico="sword" data-size="15"></span><span data-i18n="nav.arena">3D Arena & K.O.</span></span><span class="nav-count" id="arenaCountBadge">80</span>
+      </button>
+      <div class="nav-group-lbl" data-i18n="nav.groupTools">ARAÇLAR</div>
+      <button class="nav-btn" data-tab="editor">
+        <span class="nav-left"><span data-ico="code" data-size="15"></span><span data-i18n="nav.editor">JSON İçerik Editörü</span></span>
+      </button>
+      <button class="nav-btn" data-tab="visual">
+        <span class="nav-left"><span data-ico="settings" data-size="15"></span><span data-i18n="nav.visual">Ayarlar & Dil</span></span>
+      </button>
+    </nav>
+  </aside>
+
+  <header class="topbar">
+    <div class="topbar-group">
+      <button class="top-pill accent" id="topQuickFeast"><span data-ico="feast" data-size="13"></span><span data-i18n="topbar.quickFeast">Ziyafet</span></button>
+      <button class="top-pill" id="topQuickSleep"><span data-ico="moon" data-size="13"></span><span data-i18n="topbar.quickSleep">Uyut</span></button>
+      <button class="top-pill" id="topQuickDuel"><span data-ico="sword" data-size="13"></span><span data-i18n="topbar.quickDuel">Düello</span></button>
+    </div>
+    <div class="topbar-group">
+      <button class="top-pill" id="topWeatherPill"><span data-ico="cloud_sun" data-size="13"></span><span id="topWeatherLbl">--°C</span></button>
+      <button class="top-pill" id="topPomoPill"><span data-ico="timer" data-size="13"></span><span id="topPomoLbl">25:00</span></button>
+      <button class="top-pill" id="topThemePill" data-i18n-title="topbar.themeToggle"><span data-ico="sun" data-size="13"></span></button>
+      <button class="top-pill" id="topLangPill"><span data-ico="globe" data-size="13"></span><span id="topLangLbl">TR</span></button>
     </div>
   </header>
 
-  <div class="nav-tabs">
-    <button class="nav-btn active" data-tab="chars">✨ Karakterler (90)</button>
-    <button class="nav-btn" data-tab="kitchen">🛒 Market & Yemek</button>
-    <button class="nav-btn" data-tab="quests">📋 Görevler (28)</button>
-    <button class="nav-btn" data-tab="life">💕 Sevgi & 🛏️ Uyku</button>
-    <button class="nav-btn" data-tab="arena">⚔️ Arena & 80 K.O.</button>
-    <button class="nav-btn" data-tab="visual">⚙️ Görünüm & Sistem</button>
-  </div>
-
   <main>
+    <!-- 1. CHARACTERS -->
     <div id="tab-chars" class="tab-pane active">
-      <div class="toolbar">
-        <input id="searchInput" class="search-box" type="text" placeholder="Karakter ara... (örn: Rias, Miku, Bunny, Frieren, Zero Two)">
-        <button id="fightBtn" class="import-btn" style="background:linear-gradient(135deg,#ef4444,#f97316);">⚔️ 3D Dövüş!</button>
-        <button id="importBtn" class="import-btn">+ Özel 3D (.vrm)</button>
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="sparkle" data-size="19"></span><span data-i18n="chars.title">Karakter Koleksiyonu</span></h2>
+          <p data-i18n="chars.subtitle">Masaüstünde sana eşlik edecek 3D karakterini seç veya kendi özel VRM modelini yükle.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="fightBtn" class="primary-btn" style="background:linear-gradient(135deg,#ef4444,#f97316);"><span data-ico="sword" data-size="15"></span><span data-i18n="chars.quickFight">Hızlı Düello</span></button>
+          <button id="importBtn" class="primary-btn"><span data-ico="plus" data-size="15"></span><span data-i18n="chars.importVrm">Özel Model (.vrm)</span></button>
+        </div>
       </div>
-      <div class="cat-pills">
-        <button class="cat-pill active" data-cat="-1">Tümü (90)</button>
-        <button class="cat-pill" data-cat="0">🔥 Ecchi & Waifu (24)</button>
-        <button class="cat-pill" data-cat="1">🎀 Neko & Cadı (18)</button>
-        <button class="cat-pill" data-cat="2">⭐ Popüler Anime & Okul (38)</button>
-        <button class="cat-pill" data-cat="3">🐱 3D Kediler (10)</button>
+      <div class="toolbar">
+        <input id="searchInput" class="search-box" type="text" data-i18n-placeholder="chars.searchPlaceholder" placeholder="Karakter veya unvan ara...">
+      </div>
+      <div class="cat-pills" id="charCatPills">
+        <button class="cat-pill active" data-cat="-1">Tümü</button>
+        <button class="cat-pill" data-cat="0">Popüler & Fantastik</button>
+        <button class="cat-pill" data-cat="1">Neko & Büyücü</button>
+        <button class="cat-pill" data-cat="2">Anime & Akademi</button>
+        <button class="cat-pill" data-cat="3">3D Evcil Dostlar</button>
       </div>
       <div id="charGrid" class="char-grid"></div>
     </div>
 
-    <div id="tab-arena" class="tab-pane">
-      <div class="section-card">
-        <h3>⚔️ Oynanabilir 3D Arena & 80 Özel K.O. Karakter Animasyonu</h3>
-        <p style="font-size:12px;color:var(--muted);margin:0 0 10px 0;">
-          Dövüş sırasında masaüstünde <b>[J]</b> Hızlı Yumruk, <b>[K]</b> Ağır Tekme, <b>[L]</b> Counter-Parry, <b>[U]</b> Süper Ulti tuşlarıyla karakterini bizzat yönetebilir veya AI düellosunu izleyebilirsin!
-        </p>
-        <div class="toolbar" style="margin-bottom:10px;">
-          <select id="koSelect" class="anim-select">
-            <option value="-1">🎲 Karakterin Özel İmza K.O. Hareketi (80 Çeşit)</option>
-          </select>
-          <button id="startCustomFightBtn" class="import-btn" style="background:linear-gradient(135deg,#ef4444,#f97316);">⚔️ Tam Düello Başlat</button>
-          <button id="instantKoBtn" class="import-btn" style="background:linear-gradient(135deg,#9333ea,#ec4899);">💥 K.O. Animasyonunu Hemen İzle!</button>
+    <!-- 2. STORE -->
+    <div id="tab-market" class="tab-pane">
+      <div class="banner-hero">
+        <div>
+          <h3><span data-ico="shop" data-size="18"></span><span data-i18n="market.title">Keday Mağazası</span></h3>
+          <p data-i18n="market.subtitle"></p>
         </div>
-        <div id="koGrid" class="food-grid"></div>
+        <button class="primary-btn" id="goQuestsFromShopBtn"><span data-ico="quests" data-size="15"></span><span data-i18n="market.goQuests">Görevlerle Altın Kazan</span></button>
+      </div>
+      <div class="cat-pills" id="shopCatPills">
+        <button class="cat-pill active" data-shop="all" id="shopPillAll"></button>
+        <button class="cat-pill" data-shop="aura" id="shopPillAura"></button>
+        <button class="cat-pill" data-shop="gear" id="shopPillGear"></button>
+        <button class="cat-pill" data-shop="food" id="shopPillFood"></button>
+      </div>
+      <div id="shopLuxurySection" class="section-card">
+        <h3><span data-ico="sparkle" data-size="15"></span><span data-i18n="market.luxSection"></span></h3>
+        <div id="marketItemGrid" class="store-grid"></div>
+      </div>
+      <div id="shopFoodSection" class="section-card">
+        <h3><span data-ico="ramen" data-size="15"></span><span data-i18n="market.foodSection"></span></h3>
+        <div id="marketFoodGrid" class="store-grid"></div>
       </div>
     </div>
 
+    <!-- 3. KITCHEN -->
     <div id="tab-kitchen" class="tab-pane">
-      <div class="section-card">
-        <h3>✨ Kalıcı Lüks Market Eşyaları (3D Auralar, Taç, Hale & Kraliyet Yatağı)</h3>
-        <div id="marketItemGrid" class="food-grid"></div>
-      </div>
-      <div class="section-card">
-        <h3>🍱 Gurme Restoran Menüsü (24 Ücretli Yemek • 42 Yeme Animasyonu)</h3>
-        <div class="toolbar" style="margin-bottom: 10px;">
-          <select id="eatAnimSelect" class="anim-select">
-            <option value="-1">🎲 Yemeğe Uygun Otomatik Animasyon (42 Çeşit)</option>
-          </select>
-          <button id="randomFeastBtn" class="import-btn" style="background:linear-gradient(135deg,#ec4899,#f59e0b);">🍽️ Rastgele Yemek Satın Al!</button>
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="kitchen" data-size="19"></span><span data-i18n="kitchen.title">Mutfak & Ziyafet Stüdyosu</span></h2>
+          <p id="kitchenSubDesc"></p>
         </div>
-        <div id="foodGrid" class="food-grid"></div>
+        <button id="randomFeastBtn" class="primary-btn" style="background:linear-gradient(135deg,#ec4899,#f59e0b);"><span data-ico="feast" data-size="15"></span><span data-i18n="kitchen.randomFeast">Rastgele Ziyafet</span></button>
       </div>
+      <div class="toolbar">
+        <select id="eatAnimSelect" class="anim-select"><option value="-1"></option></select>
+      </div>
+      <div id="foodGrid" class="store-grid"></div>
     </div>
 
+    <!-- 4. QUESTS & ACHIEVEMENTS -->
     <div id="tab-quests" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="quests" data-size="19"></span><span data-i18n="quests.title"></span></h2>
+          <p data-i18n="quests.subtitle"></p>
+        </div>
+      </div>
       <div class="section-card">
-        <h3>📅 Günlük Görevler (Her Gün Yenilenir • Altın Kazandırır!)</h3>
+        <h3><span data-ico="calendar" data-size="15"></span><span data-i18n="quests.dailyHead"></span></h3>
         <div id="dailyQuestGrid" class="quest-list"></div>
       </div>
       <div class="section-card">
-        <h3>🏆 Kalıcı Başarımlar (10 Rozet)</h3>
+        <h3><span data-ico="trophy" data-size="15"></span><span data-i18n="quests.achHead"></span></h3>
         <div id="achGrid" class="quest-list"></div>
       </div>
     </div>
 
+    <!-- 5. LOVE, SLEEP & 3D TOYS -->
     <div id="tab-life" class="tab-pane">
-      <div class="section-card">
-        <h3>💕 12 Özel 3D Sevgi & Şefkat Animasyonu (Her Sevgi +5 🪙 Kazandırır!)</h3>
-        <div id="affectionGrid" class="food-grid"></div>
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="heart_spark" data-size="19"></span><span data-i18n="life.title"></span></h2>
+          <p data-i18n="life.subtitle"></p>
+        </div>
       </div>
       <div class="section-card">
-        <h3>🛏️ 8 Özel 3D Yatakta Uyuma Animasyonu</h3>
-        <div id="bedSleepGrid" class="food-grid"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">
+          <h3 style="margin:0;"><span data-ico="yarn" data-size="15"></span><span data-i18n="life.toysHead"></span></h3>
+          <button id="clearToyBtn" class="act-btn"><span data-ico="reset" data-size="14"></span><span data-i18n="life.toyClear"></span></button>
+        </div>
+        <div id="toysGrid" class="store-grid"></div>
+      </div>
+      <div class="section-card">
+        <h3 id="affSectionHead"></h3>
+        <div id="affectionGrid" class="store-grid"></div>
+      </div>
+      <div class="section-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:11px;">
+          <h3 id="bedSectionHead" style="margin:0;"></h3>
+          <div style="display:flex;gap:8px;">
+            <button id="autoSleepBtn" class="primary-btn"><span data-ico="moon" data-size="14"></span><span data-i18n="life.autoSleep"></span></button>
+            <button id="wakeBedBtn" class="primary-btn" style="background:linear-gradient(135deg,#f59e0b,#eab308);color:#1a1205;"><span data-ico="sun" data-size="14"></span><span data-i18n="life.wakeBed"></span></button>
+          </div>
+        </div>
+        <div id="bedSleepGrid" class="store-grid"></div>
       </div>
     </div>
 
-    <div id="tab-visual" class="tab-pane">
-      <div class="section-card">
-        <h3>Boyut, Hız & Şeffaflık</h3>
-        <div class="slider-row">
-          <div class="slider-head"><span>Yürüme Hızı</span><span class="val" id="val-speed">10</span></div>
-          <input type="range" id="sl-speed" min="1" max="30" value="10">
-        </div>
-        <div class="slider-row">
-          <div class="slider-head"><span>Karakter Boyutu</span><span class="val" id="val-size">120%</span></div>
-          <input type="range" id="sl-size" min="50" max="300" value="120">
-        </div>
-        <div class="slider-row">
-          <div class="slider-head"><span>Şeffaflık</span><span class="val" id="val-opacity">100%</span></div>
-          <input type="range" id="sl-opacity" min="15" max="100" value="100">
-        </div>
-        <div class="slider-row">
-          <div class="slider-head"><span>Ses Düzeyi</span><span class="val" id="val-volume">50%</span></div>
-          <input type="range" id="sl-volume" min="0" max="100" value="50">
+    <!-- 6. POMODORO FOCUS & LIVE LOCATION WEATHER -->
+    <div id="tab-focus" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="timer" data-size="19"></span><span data-i18n="focus.title"></span></h2>
+          <p data-i18n="focus.subtitle"></p>
         </div>
       </div>
 
       <div class="section-card">
-        <h3>Görsel Ayarlar</h3>
-        <div class="toggle-grid">
-          <label class="toggle-item"><span>Her Zaman Üstte</span><input type="checkbox" id="tg-alwaysOnTop"></label>
-          <label class="toggle-item"><span>Fareyi Takip Et</span><input type="checkbox" id="tg-followMouse"></label>
-          <label class="toggle-item"><span>Zemin Gölgesi</span><input type="checkbox" id="tg-showShadow"></label>
-          <label class="toggle-item"><span>Koyu Arayüz</span><input type="checkbox" id="tg-isDarkMode"></label>
-          <label class="toggle-item"><span>Tıklamayı Geçir</span><input type="checkbox" id="tg-clickThrough"></label>
-          <label class="toggle-item"><span>Tepsiye Küçült</span><input type="checkbox" id="tg-minimizeToTray"></label>
-          <label class="toggle-item"><span>Başlangıçta Aç</span><input type="checkbox" id="tg-autoLaunch"></label>
-          <label class="toggle-item"><span>Video & Tam Ekranda Gizle</span><input type="checkbox" id="tg-hideOnFullscreen"></label>
-          <label class="toggle-item"><span>Müzik Dans Modu</span><input type="checkbox" id="tg-musicMode"></label>
+        <h3><span data-ico="timer" data-size="15"></span><span data-i18n="focus.pomoHead"></span></h3>
+        <div class="pomo-hero">
+          <div class="pomo-ring-wrap">
+            <div class="pomo-ring-box">
+              <svg viewBox="0 0 100 100">
+                <defs>
+                  <linearGradient id="pomoGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ff4d8d"/>
+                    <stop offset="100%" stop-color="#7c5cff"/>
+                  </linearGradient>
+                </defs>
+                <circle class="pomo-ring-bg" cx="50" cy="50" r="42"/>
+                <circle class="pomo-ring-fg" id="pomoRingFg" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="0"/>
+              </svg>
+              <div class="pomo-ring-center" id="pomoRingPct">100%</div>
+            </div>
+            <div>
+              <div class="pomo-clock" id="pomoClock">25:00</div>
+              <div class="pomo-status" id="pomoStatusText"></div>
+              <div class="pomo-status" id="pomoSessionsText" style="color:var(--gold);margin-top:4px;"></div>
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="primary-btn" id="pomoStartBtn"><span data-ico="play" data-size="14"></span><span data-i18n="focus.start"></span></button>
+            <button class="act-btn" id="pomoPauseBtn"><span data-ico="pause" data-size="14"></span><span data-i18n="focus.pause"></span></button>
+            <button class="act-btn" id="pomoSkipBtn"><span data-ico="sparkle" data-size="14"></span><span data-i18n="focus.skip"></span></button>
+            <button class="act-btn" id="pomoResetBtn"><span data-ico="reset" data-size="14"></span><span data-i18n="focus.reset"></span></button>
+          </div>
+        </div>
+        <div class="slider-grid">
+          <div>
+            <div class="slider-head"><span data-i18n="focus.workMin"></span><span class="val" id="val-pomodoroWorkMin">25</span></div>
+            <input type="range" id="sl-pomodoroWorkMin" min="1" max="90" value="25">
+          </div>
+          <div>
+            <div class="slider-head"><span data-i18n="focus.breakMin"></span><span class="val" id="val-pomodoroBreakMin">5</span></div>
+            <input type="range" id="sl-pomodoroBreakMin" min="1" max="30" value="5">
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3><span data-ico="cloud_sun" data-size="15"></span><span data-i18n="focus.weatherHead"></span></h3>
+        <div class="weather-banner">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="liveWeatherIcon"></span>
+            <div>
+              <div style="font-size:13px;font-weight:800;" id="liveWeatherText"></div>
+              <div style="font-size:11px;color:var(--muted);">Open-Meteo Live Location Feed</div>
+            </div>
+          </div>
+          <button class="act-btn" id="refreshWeatherBtn"><span data-ico="reset" data-size="14"></span><span data-i18n="focus.refreshWeather"></span></button>
+        </div>
+        <div class="action-row" id="weatherModeBtns" style="margin-bottom:12px;"></div>
+        <label class="toggle-item"><span data-i18n="focus.timeLight"></span><input type="checkbox" id="tg-timeLighting"></label>
+      </div>
+    </div>
+
+    <!-- 7. LIVE STYLE ATELIER -->
+    <div id="tab-atelier" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="palette" data-size="19"></span><span data-i18n="atelier.title"></span></h2>
+          <p data-i18n="atelier.subtitle"></p>
+        </div>
+        <button id="resetAtelierBtn" class="act-btn"><span data-ico="reset" data-size="14"></span><span data-i18n="atelier.resetAll"></span></button>
+      </div>
+      <div class="section-card">
+        <h3><span data-ico="wing" data-size="15"></span><span data-i18n="atelier.accHead"></span></h3>
+        <div id="atelierAccGrid" class="store-grid"></div>
+      </div>
+      <div class="section-card">
+        <h3><span data-ico="palette" data-size="15"></span><span data-i18n="atelier.tintHead"></span></h3>
+        <div id="atelierTintRow" class="swatch-row"></div>
+      </div>
+      <div class="section-card">
+        <h3><span data-ico="camera" data-size="15"></span><span data-i18n="atelier.camHead"></span></h3>
+        <div id="atelierCamRow" class="action-row"></div>
+      </div>
+    </div>
+
+    <!-- 8. 3D ARENA -->
+    <div id="tab-arena" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="sword" data-size="19"></span><span data-i18n="arena.title"></span></h2>
+          <p data-i18n="arena.subtitle"></p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <select id="koSelect" class="anim-select"><option value="-1"></option></select>
+        <button id="startCustomFightBtn" class="primary-btn" style="background:linear-gradient(135deg,#ef4444,#f97316);"><span data-ico="sword" data-size="15"></span><span data-i18n="arena.startDuel"></span></button>
+        <button id="instantKoBtn" class="primary-btn"><span data-ico="impact" data-size="15"></span><span data-i18n="arena.watchKo"></span></button>
+      </div>
+      <div id="koGrid" class="store-grid"></div>
+    </div>
+
+    <!-- 9. JSON CONTENT EDITOR + EXTERNAL 3D MODEL / MOTION IMPORTER -->
+    <div id="tab-editor" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="code" data-size="19"></span><span data-i18n="editor.title"></span></h2>
+          <p data-i18n="editor.subtitle"></p>
+        </div>
+      </div>
+      <div class="cat-pills" id="editorFilePills">
+        <button class="cat-pill active" data-file="foods.json" data-i18n="editor.fileFoods"></button>
+        <button class="cat-pill" data-file="market.json" data-i18n="editor.fileMarket"></button>
+        <button class="cat-pill" data-file="life_animations.json" data-i18n="editor.fileLife"></button>
+        <button class="cat-pill" data-file="quotes_tr.json">quotes_tr.json (TR)</button>
+        <button class="cat-pill" data-file="quotes_en.json">quotes_en.json (EN)</button>
+      </div>
+
+      <div id="quickAddFoodCard" class="section-card">
+        <h3><span data-ico="plus" data-size="15"></span><span data-i18n="editor.quickAddFood"></span></h3>
+        <div class="form-grid">
+          <div class="form-field"><label data-i18n="editor.foodName"></label><input id="qaFoodName" class="form-input" placeholder="Tiramisu"></div>
+          <div class="form-field"><label data-i18n="editor.foodPrice"></label><input id="qaFoodPrice" type="number" class="form-input" value="40" min="0"></div>
+          <div class="form-field"><label data-i18n="editor.foodCat"></label><input id="qaFoodCat" class="form-input" value="Tatlı & Pasta"></div>
+          <div class="form-field"><label data-i18n="editor.foodIcon"></label><select id="qaFoodIcon" class="anim-select"></select></div>
+          <div class="form-field"><label data-i18n="editor.foodMesh"></label><select id="qaFoodMesh" class="anim-select"></select></div>
+          <div class="form-field"><label data-i18n="editor.foodGroup"></label>
+            <select id="qaFoodGroup" class="anim-select">
+              <option value="fork">fork</option><option value="bowl">bowl</option><option value="twohand">twohand</option>
+              <option value="skewer">skewer</option><option value="cone">cone</option><option value="drink">drink</option>
+            </select>
+          </div>
+          <div class="form-field" style="grid-column:1 / -1;"><label data-i18n="editor.foodBubble"></label><input id="qaFoodBubble" class="form-input" placeholder="Harika görünüyor~! :sparkle:"></div>
+        </div>
+        <div class="action-row">
+          <button class="primary-btn" id="qaFoodAddBtn"><span data-ico="save" data-size="14"></span><span data-i18n="editor.addAndSave"></span></button>
+          <button class="act-btn" id="importFoodModelBtn"><span data-ico="upload" data-size="14"></span><span>3D Model (.glb/.fbx) Sketchfab/CGTrader</span></button>
+          <button class="act-btn" id="importMotionClipBtn"><span data-ico="upload" data-size="14"></span><span>Motion (.fbx/.glb/.vrma) Mixamo/Unity</span></button>
+        </div>
+        <div id="importedAssetHint" style="font-size:11.5px;color:var(--cyan);margin-top:8px;"></div>
+      </div>
+
+      <div id="charQuoteCard" class="section-card" style="display:none;">
+        <h3><span data-ico="heart_spark" data-size="15"></span><span data-i18n="editor.charQuoteHead"></span></h3>
+        <div class="form-grid">
+          <div class="form-field" style="grid-column:1 / -1;">
+            <label data-i18n="editor.charQuotePick"></label>
+            <select id="cqCharSelect" class="anim-select"></select>
+          </div>
+          <div class="form-field" style="grid-column:1 / -1;">
+            <label data-i18n="editor.charQuoteLines"></label>
+            <textarea id="cqLinesArea" class="json-textarea" style="min-height:115px;" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <button class="primary-btn" id="cqSaveBtn"><span data-ico="save" data-size="14"></span><span data-i18n="editor.charQuoteSave"></span></button>
+      </div>
+
+      <div class="section-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h3 style="margin:0;"><span data-ico="code" data-size="15"></span><span data-i18n="editor.rawJsonHead"></span></h3>
+            <span id="jsonStatusPill" class="json-status-pill">JSON</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="act-btn" id="formatJsonBtn"><span data-i18n="editor.formatBtn"></span></button>
+            <button class="primary-btn" id="saveRawJsonBtn"><span data-ico="save" data-size="14"></span><span data-i18n="editor.saveRawBtn"></span></button>
+          </div>
+        </div>
+        <textarea id="rawJsonArea" class="json-textarea" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <!-- 10. SETTINGS & LANGUAGE -->
+    <div id="tab-visual" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2><span data-ico="settings" data-size="19"></span><span data-i18n="visual.title"></span></h2>
+          <p data-i18n="visual.subtitle"></p>
         </div>
       </div>
       <div class="section-card">
-        <h3>Hızlı Etkileşim & Işık Temaları</h3>
+        <h3><span data-ico="globe" data-size="15"></span><span data-i18n="visual.langHead"></span></h3>
+        <div class="action-row" id="langButtons" style="margin-bottom:8px;"></div>
+        <div style="font-size:11.5px;color:var(--muted);" data-i18n="visual.langDesc"></div>
+      </div>
+      <div class="section-card">
+        <h3 data-i18n="visual.slidersHead"></h3>
+        <div class="slider-grid">
+          <div><div class="slider-head"><span data-i18n="visual.speed"></span><span class="val" id="val-speed">10</span></div><input type="range" id="sl-speed" min="1" max="30" value="10"></div>
+          <div><div class="slider-head"><span data-i18n="visual.size"></span><span class="val" id="val-size">120%</span></div><input type="range" id="sl-size" min="50" max="300" value="120"></div>
+          <div><div class="slider-head"><span data-i18n="visual.opacity"></span><span class="val" id="val-opacity">100%</span></div><input type="range" id="sl-opacity" min="15" max="100" value="100"></div>
+          <div><div class="slider-head"><span data-i18n="visual.volume"></span><span class="val" id="val-volume">50%</span></div><input type="range" id="sl-volume" min="0" max="100" value="50"></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3 data-i18n="visual.behaviorHead"></h3>
+        <div class="toggle-grid">
+          <label class="toggle-item"><span data-i18n="visual.alwaysOnTop"></span><input type="checkbox" id="tg-alwaysOnTop"></label>
+          <label class="toggle-item"><span data-i18n="visual.followMouse"></span><input type="checkbox" id="tg-followMouse"></label>
+          <label class="toggle-item"><span data-i18n="visual.hideOnFullscreen"></span><input type="checkbox" id="tg-hideOnFullscreen"></label>
+          <label class="toggle-item"><span data-i18n="visual.clickThrough"></span><input type="checkbox" id="tg-clickThrough"></label>
+          <label class="toggle-item"><span data-i18n="visual.showShadow"></span><input type="checkbox" id="tg-showShadow"></label>
+          <label class="toggle-item"><span data-i18n="visual.isDarkMode"></span><input type="checkbox" id="tg-isDarkMode"></label>
+          <label class="toggle-item"><span data-i18n="visual.autoLaunch"></span><input type="checkbox" id="tg-autoLaunch"></label>
+          <label class="toggle-item"><span data-i18n="visual.musicMode"></span><input type="checkbox" id="tg-musicMode"></label>
+          <label class="toggle-item"><span data-i18n="visual.minimizeToTray"></span><input type="checkbox" id="tg-minimizeToTray"></label>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3 data-i18n="visual.themeHead"></h3>
         <div class="action-row">
-          <button class="act-btn" data-act="pet">Sev (+5 🪙) ♥</button>
-          <button class="act-btn" data-act="feed">Rastgele Yemek Al 🍰</button>
-          <button class="act-btn" data-act="theme0">Normal Işık</button>
-          <button class="act-btn" data-act="theme2">Neon Cyberpunk</button>
-          <button class="act-btn" data-act="theme3">Hologram</button>
+          <button class="act-btn" data-act="theme0"><span data-ico="sun" data-size="15"></span><span data-i18n="visual.theme0"></span></button>
+          <button class="act-btn" data-act="theme1"><span data-ico="retro" data-size="15"></span><span data-i18n="visual.theme1"></span></button>
+          <button class="act-btn" data-act="theme2"><span data-ico="neon" data-size="15"></span><span data-i18n="visual.theme2"></span></button>
+          <button class="act-btn" data-act="theme3"><span data-ico="crystal" data-size="15"></span><span data-i18n="visual.theme3"></span></button>
         </div>
       </div>
     </div>
   </main>
 
   <footer>
-    <button id="cancelBtn" class="btn-cancel">İptal</button>
-    <button id="okBtn" class="btn-ok">Kaydet ve Kapat</button>
+    <span class="footer-tip"><span data-ico="lightbulb" data-size="14"></span><span data-i18n="footer.tip"></span></span>
+    <div class="footer-btns">
+      <button id="cancelBtn" class="btn-cancel" data-i18n="footer.cancel"></button>
+      <button id="okBtn" class="btn-ok" data-i18n="footer.saveClose"></button>
+    </div>
   </footer>
+</div>
+<div id="toast"></div>
 
 <script type="module">
-import { CHARACTER_LIST } from '/stage/characters.js?v=29';
-import { FOOD_CATALOG, EATING_ANIMATIONS } from '/stage/eating_engine.js?v=29';
-import { KO_FINISHERS } from '/stage/fight_vfx.js?v=29';
-import { KO_MOTION_SPECS } from '/stage/ko_animations.js?v=29';
-import { FOOD_PRICES, MARKET_ITEMS, AFFECTION_ANIMATIONS, BED_SLEEP_ANIMATIONS } from '/stage/life_animations.js?v=29';
+import { CHARACTER_LIST } from '/stage/characters.js?v=37';
+import { FOOD_CATALOG, EATING_ANIMATIONS } from '/stage/eating_engine.js?v=37';
+import { KO_FINISHERS } from '/stage/fight_vfx.js?v=37';
+import { KO_MOTION_SPECS } from '/stage/ko_animations.js?v=37';
+import { FOOD_PRICES, MARKET_ITEMS, AFFECTION_ANIMATIONS, BED_SLEEP_ANIMATIONS } from '/stage/life_animations.js?v=37';
+import { reloadGameData } from '/stage/data_loader.js?v=37';
+import { ICONS, renderIcon, renderRichText } from '/stage/symbols.js?v=37';
+import { t, setLanguage, getLanguage, getAvailableLanguages, applyI18nToDom } from '/stage/i18n.js?v=37';
+import { fetchLiveWeatherInfo } from '/stage/weather_engine.js?v=37';
+
+// Hydrate declarative [data-ico] SVG symbols once
+document.querySelectorAll('[data-ico]').forEach((el) => {
+  el.outerHTML = renderIcon(el.dataset.ico, { size: Number(el.dataset.size) || 16 });
+});
 
 let activeChar = 'rias_gremory';
 let activeCat = -1;
+let shopFilter = 'all';
 let searchText = '';
 let selectedFoodIdx = -1;
 let userCoins = 250;
 let unlockedMask = 0;
 let activeAura = 0;
 let activeGear = 0;
+let royalBedEnabled = true;
+let weatherMode = 0;
+let timeLighting = true;
+let customAccMask = 0;
+let customTintHex = '';
+let cameraPreset = 0;
+let activeToy = 0;
+let pomodoroMode = 0;
+let pomodoroPaused = false;
+let pomodoroRemainSec = 1500;
+let pomodoroSessions = 0;
+let lastPatToastMs = 0;
+let currentEditorFile = 'foods.json';
+let pendingFoodModelUrl = '';
+let cachedQuests = [];
+let cachedAchievements = [];
 
-const eatAnimSelect = document.getElementById('eatAnimSelect');
-if (eatAnimSelect) {
-  for (const a of EATING_ANIMATIONS) {
-    const opt = document.createElement('option');
-    opt.value = String(a.idx);
-    opt.textContent = a.label;
-    eatAnimSelect.appendChild(opt);
-  }
+function escapeHtml(val) {
+  return String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-
-function renderMarketItems() {
-  const mGrid = document.getElementById('marketItemGrid');
-  if (!mGrid) return;
-  mGrid.innerHTML = '';
-  for (const it of MARKET_ITEMS) {
-    const owned = (unlockedMask & it.bit) !== 0;
-    const equipped = owned && (
-      (it.slot === 'aura' && activeAura === it.val) ||
-      (it.slot === 'gear' && activeGear === it.val) ||
-      (it.slot === 'bed')
-    );
-    const card = document.createElement('div');
-    card.className = 'food-card' + (equipped ? ' selected' : '');
-    const badgeCls = equipped ? 'price-tag equipped' : (owned ? 'price-tag owned' : 'price-tag');
-    const badgeTxt = equipped ? '✨ Kuşanıldı' : (owned ? '✔ Satın Alındı (Kuşan)' : `🪙 ${it.price} Altın`);
-    card.innerHTML = `
-      <div class="food-emoji">${it.emoji}</div>
-      <div class="food-name">${it.name}</div>
-      <div class="food-cat">${it.desc}</div>
-      <div class="${badgeCls}">${badgeTxt}</div>
-    `;
-    card.onclick = () => post({ type: 'lifeAction', kind: 3, val: it.idx });
-    mGrid.appendChild(card);
-  }
-}
-
-function renderFoodGrid() {
-  const fGrid = document.getElementById('foodGrid');
-  if (!fGrid) return;
-  fGrid.innerHTML = '';
-  for (const f of FOOD_CATALOG) {
-    const price = FOOD_PRICES[f.idx] || 30;
-    const card = document.createElement('div');
-    card.className = 'food-card' + (f.idx === selectedFoodIdx ? ' selected' : '');
-    card.innerHTML = `
-      <div class="food-emoji">${f.emoji}</div>
-      <div class="food-name">${f.name}</div>
-      <div class="food-cat">${f.cat}${f.hot ? ' • 🔥 Sıcak' : ''}</div>
-      <div class="price-tag">🪙 ${price} Altın</div>
-    `;
-    card.onclick = () => {
-      selectedFoodIdx = f.idx;
-      const animIdx = eatAnimSelect ? parseInt(eatAnimSelect.value, 10) : -1;
-      post({ type: 'feedCustom', foodIdx: f.idx, animIdx });
-      renderFoodGrid();
-    };
-    fGrid.appendChild(card);
-  }
-}
-
-function renderLifeGrids() {
-  const affGrid = document.getElementById('affectionGrid');
-  if (affGrid && affGrid.children.length === 0) {
-    for (const a of AFFECTION_ANIMATIONS) {
-      const card = document.createElement('div');
-      card.className = 'food-card';
-      card.innerHTML = `
-        <div class="food-emoji">${a.emoji}</div>
-        <div class="food-name">${a.label}</div>
-        <div class="price-tag owned">+5 🪙 Sevgi Ödülü</div>
-      `;
-      card.onclick = () => post({ type: 'lifeAction', kind: 1, val: a.idx });
-      affGrid.appendChild(card);
-    }
-  }
-  const slpGrid = document.getElementById('bedSleepGrid');
-  if (slpGrid && slpGrid.children.length === 0) {
-    for (const s of BED_SLEEP_ANIMATIONS) {
-      const card = document.createElement('div');
-      card.className = 'food-card';
-      card.innerHTML = `
-        <div class="food-emoji">${s.emoji}</div>
-        <div class="food-name">${s.label}</div>
-        <div class="food-cat">3D Yatak & Yorgan</div>
-      `;
-      card.onclick = () => post({ type: 'lifeAction', kind: 2, val: s.idx });
-      slpGrid.appendChild(card);
-    }
-  }
-}
-
-function renderQuestsAndAchievements(quests = [], achievements = []) {
-  const qGrid = document.getElementById('dailyQuestGrid');
-  if (qGrid) {
-    qGrid.innerHTML = '';
-    let doneCount = 0;
-    for (const q of quests) {
-      if (q.done) doneCount++;
-      const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
-      const card = document.createElement('div');
-      card.className = 'quest-card' + (q.done ? ' done' : '');
-      card.innerHTML = `
-        <div class="quest-top">
-          <span class="quest-title">${q.done ? '✅ ' : '🎯 '}${q.title}</span>
-          <span class="quest-reward">+${q.reward} 🪙</span>
-        </div>
-        <div class="quest-desc">${q.desc} (${q.progress} / ${q.target})</div>
-        <div class="qbar-bg"><div class="qbar-fill" style="width:${pct}%"></div></div>
-      `;
-      qGrid.appendChild(card);
-    }
-    const qBadge = document.getElementById('questBadge');
-    if (qBadge) qBadge.textContent = `📋 Görev: ${doneCount}/${quests.length || 18}`;
-  }
-
-  const aGrid = document.getElementById('achGrid');
-  if (aGrid) {
-    aGrid.innerHTML = '';
-    for (const a of achievements) {
-      const card = document.createElement('div');
-      card.className = 'quest-card' + (a.unlocked ? ' done' : '');
-      card.innerHTML = `
-        <div class="quest-top">
-          <span class="quest-title">${a.unlocked ? '🏆 ' : '🔒 '}${a.title}</span>
-          <span class="quest-reward">+${a.reward} 🪙</span>
-        </div>
-        <div class="quest-desc">${a.desc}</div>
-        <div class="qbar-bg"><div class="qbar-fill" style="width:${a.unlocked ? 100 : 0}%"></div></div>
-      `;
-      aGrid.appendChild(card);
-    }
-  }
-}
-
-renderMarketItems();
-renderFoodGrid();
-renderLifeGrids();
-
-const randomFeastBtn = document.getElementById('randomFeastBtn');
-if (randomFeastBtn) {
-  randomFeastBtn.onclick = () => {
-    const fIdx = Math.floor(Math.random() * FOOD_CATALOG.length);
-    const aIdx = Math.floor(Math.random() * EATING_ANIMATIONS.length);
-    selectedFoodIdx = fIdx;
-    if (eatAnimSelect) eatAnimSelect.value = String(aIdx);
-    post({ type: 'feedCustom', foodIdx: fIdx, animIdx: aIdx });
-    renderFoodGrid();
-  };
-}
-
-const koSelect = document.getElementById('koSelect');
-const koGrid = document.getElementById('koGrid');
-const mechLabels = {
-  samurai_delay: 'Samuray Gecikmeli Çöküş',
-  electro_spasm: 'Elektrik Çarpma & Sırtüstü',
-  abyss_suspend: 'Havada Zincirli Asılı Kalma',
-  ice_tomb: '3D Buz Kristali Hapsi',
-  corkscrew_sky: 'Gökyüzü Burgu Fırlatma',
-  tornado_spin: '1080° Kasırga Dönüşü',
-  wall_splat: 'Ekran Kenarına Yapışma',
-  orbital_kneel: 'Yargı Işığında Diz Çöküş',
-  blood_kneel: 'Kanlı Ay Diz Çöküşü',
-  gut_jackknife: 'Mide Darbesi Katlanma',
-  petal_spiral: 'Bale Dönüşüyle Düşüş',
-  dizzy_timber: 'Baş Dönmesi & Devrilme',
-  shatter_statue: 'Taşlaşıp Yıkılma',
-  meteor_bounce: 'Çift Sekmeli Ragdoll',
-  scorpion_slide: 'Zeminde Sürüklenme',
-  cross_recoil: 'Çapraz Kesik Savrulması',
-};
-
-if (koSelect) {
-  for (let i = 0; i < KO_FINISHERS.length; i++) {
-    const fin = KO_FINISHERS[i];
-    const sp = KO_MOTION_SPECS[i];
-    const opt = document.createElement('option');
-    opt.value = String(i);
-    opt.textContent = `${fin.title} (${mechLabels[sp?.mechanic] || 'Özel K.O.'})`;
-    koSelect.appendChild(opt);
-  }
-}
-
-if (koGrid) {
-  for (let i = 0; i < KO_FINISHERS.length; i++) {
-    const fin = KO_FINISHERS[i];
-    const sp = KO_MOTION_SPECS[i];
-    const card = document.createElement('div');
-    card.className = 'food-card';
-    card.innerHTML = `
-      <div class="food-name" style="color:${fin.col1};">${fin.title}</div>
-      <div class="food-cat">${mechLabels[sp?.mechanic] || sp?.mechanic}</div>
-    `;
-    card.onclick = () => {
-      if (koSelect) koSelect.value = String(i);
-      post({ type: 'fightCustom', koIdx: i, instantKo: 1 });
-    };
-    koGrid.appendChild(card);
-  }
-}
-
-const startCustomFightBtn = document.getElementById('startCustomFightBtn');
-if (startCustomFightBtn) {
-  startCustomFightBtn.onclick = () => {
-    const kIdx = koSelect ? parseInt(koSelect.value, 10) : -1;
-    post({ type: 'fightCustom', koIdx: kIdx, instantKo: 0 });
-  };
-}
-
-const instantKoBtn = document.getElementById('instantKoBtn');
-if (instantKoBtn) {
-  instantKoBtn.onclick = () => {
-    let kIdx = koSelect ? parseInt(koSelect.value, 10) : -1;
-    if (kIdx < 0) kIdx = Math.floor(Math.random() * KO_FINISHERS.length);
-    post({ type: 'fightCustom', koIdx: kIdx, instantKo: 1 });
-  };
-}
-
 function post(obj) {
   if (window.chrome?.webview) window.chrome.webview.postMessage(obj);
 }
 
-// Nav tabs
-document.querySelectorAll('.nav-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+let toastTimer = null;
+function showToast(msg, iconKey = null) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.innerHTML = `${iconKey ? renderIcon(iconKey, { size: 15 }) : ''}<span>${renderRichText(msg, 14)}</span>`;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+  if (tabId === 'editor') loadEditorFile(currentEditorFile);
+  if (tabId === 'focus') updateLiveWeatherBanner(false);
+}
+document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+
+document.getElementById('goQuestsFromShopBtn').onclick = () => switchTab('quests');
+document.getElementById('sidePatBtn').onclick = () => {
+  const now = Date.now();
+  const earns = (now - lastPatToastMs) >= 1800;
+  if (earns) lastPatToastMs = now;
+  post({ type: 'action', name: 'pet' });
+  showToast(earns ? t('toast.patEarn') : t('toast.pat'), 'heart_spark');
+};
+
+function getCharThumbUrl(info) {
+  return `/atlases/${encodeURIComponent(info?.thumb || info?.id || 'maid_neko')}/thumb.png`;
+}
+
+function syncHeroCard() {
+  if (activeChar && activeChar.startsWith('vrm:')) {
+    document.getElementById('heroThumb').src = '/icon.png';
+    document.getElementById('heroName').textContent = activeChar.slice(4) || 'Custom Avatar';
+    document.getElementById('heroDesc').textContent = t('chars.customVrmDesc');
+    return;
+  }
+  const info = CHARACTER_LIST.find(c => c.id === activeChar) || CHARACTER_LIST[0];
+  if (info) {
+    document.getElementById('heroThumb').src = getCharThumbUrl(info);
+    document.getElementById('heroName').textContent = info.name;
+    document.getElementById('heroDesc').textContent = info.desc;
+  }
+}
+
+function syncDynamicCountsAndLabels() {
+  document.title = t('app.title');
+  applyI18nToDom(document);
+
+  const total = CHARACTER_LIST.length;
+  document.getElementById('charCountBadge').textContent = String(total);
+  const catMeta = {
+    '-1': { icon: null, key: 'chars.catAll' },
+    '0': { icon: 'flame', key: 'chars.cat0' },
+    '1': { icon: 'ribbon', key: 'chars.cat1' },
+    '2': { icon: 'star', key: 'chars.cat2' },
+    '3': { icon: 'cat', key: 'chars.cat3' },
+  };
+  document.querySelectorAll('#charCatPills .cat-pill').forEach(pill => {
+    const c = pill.dataset.cat;
+    const cnt = c === '-1' ? total : CHARACTER_LIST.filter(x => String(x.cat) === c).length;
+    const m = catMeta[c] || { icon: null, key: 'chars.catAll' };
+    pill.innerHTML = `${m.icon ? renderIcon(m.icon, { size: 14 }) : ''}<span>${escapeHtml(t(m.key))} (${cnt})</span>`;
+  });
+
+  const auraCnt = MARKET_ITEMS.filter(x => x.slot === 'aura').length;
+  const gearCnt = MARKET_ITEMS.filter(x => x.slot !== 'aura').length;
+  const foodCnt = FOOD_CATALOG.length;
+  const mTotal = MARKET_ITEMS.length + foodCnt;
+  document.getElementById('marketCountBadge').textContent = String(mTotal);
+  document.getElementById('kitchenCountBadge').textContent = String(EATING_ANIMATIONS.length);
+  document.getElementById('lifeCountBadge').textContent = String(AFFECTION_ANIMATIONS.length + BED_SLEEP_ANIMATIONS.length + 4);
+  document.getElementById('arenaCountBadge').textContent = String(KO_FINISHERS.length);
+
+  document.getElementById('shopPillAll').innerHTML = `${renderIcon('star', { size: 14 })}<span>${escapeHtml(t('market.pillAll'))} (${mTotal})</span>`;
+  document.getElementById('shopPillAura').innerHTML = `${renderIcon('sparkle', { size: 14 })}<span>${escapeHtml(t('market.pillAura'))} (${auraCnt})</span>`;
+  document.getElementById('shopPillGear').innerHTML = `${renderIcon('crown', { size: 14 })}<span>${escapeHtml(t('market.pillGear'))} (${gearCnt})</span>`;
+  document.getElementById('shopPillFood').innerHTML = `${renderIcon('ramen', { size: 14 })}<span>${escapeHtml(t('market.pillFood'))} (${foodCnt})</span>`;
+
+  document.getElementById('kitchenSubDesc').textContent = t('kitchen.subtitle', { anims: EATING_ANIMATIONS.length, foods: foodCnt });
+  const eatDefaultOpt = document.querySelector('#eatAnimSelect option[value="-1"]');
+  if (eatDefaultOpt) eatDefaultOpt.textContent = t('kitchen.autoAnim', { anims: EATING_ANIMATIONS.length });
+  const koDefaultOpt = document.querySelector('#koSelect option[value="-1"]');
+  if (koDefaultOpt) koDefaultOpt.textContent = t('arena.autoKo');
+
+  document.getElementById('affSectionHead').innerHTML = `${renderIcon('heart_spark', { size: 15 })}<span>${escapeHtml(t('life.affHead', { count: AFFECTION_ANIMATIONS.length }))}</span>`;
+  document.getElementById('bedSectionHead').innerHTML = `${renderIcon('bed', { size: 15 })}<span>${escapeHtml(t('life.bedHead', { count: BED_SLEEP_ANIMATIONS.length }))}</span>`;
+}
+
+// ── Filter & Search ──
+document.querySelectorAll('#shopCatPills .cat-pill').forEach(pill => {
+  pill.onclick = () => {
+    document.querySelectorAll('#shopCatPills .cat-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    shopFilter = pill.dataset.shop;
+    renderStore();
   };
 });
-
-// Category pills
-document.querySelectorAll('.cat-pill').forEach(pill => {
+document.querySelectorAll('#charCatPills .cat-pill').forEach(pill => {
   pill.onclick = () => {
-    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('#charCatPills .cat-pill').forEach(p => p.classList.remove('active'));
     pill.classList.add('active');
     activeCat = parseInt(pill.dataset.cat, 10);
     renderGrid();
   };
 });
+document.getElementById('searchInput').oninput = (e) => { searchText = e.target.value.trim().toLowerCase(); renderGrid(); };
 
-document.getElementById('searchInput').oninput = (e) => {
-  searchText = e.target.value.trim().toLowerCase();
-  renderGrid();
+function populateEatAnimSelect() {
+  const sel = document.getElementById('eatAnimSelect');
+  const prev = sel.value;
+  sel.innerHTML = `<option value="-1">${escapeHtml(t('kitchen.autoAnim', { anims: EATING_ANIMATIONS.length }))}</option>`;
+  for (const a of EATING_ANIMATIONS) {
+    const opt = document.createElement('option');
+    opt.value = String(a.idx);
+    opt.textContent = a.label;
+    sel.appendChild(opt);
+  }
+  sel.value = prev || '-1';
+}
+
+function renderStore() {
+  const showLux = shopFilter === 'all' || shopFilter === 'aura' || shopFilter === 'gear';
+  const showFood = shopFilter === 'all' || shopFilter === 'food';
+  document.getElementById('shopLuxurySection').style.display = showLux ? 'block' : 'none';
+  document.getElementById('shopFoodSection').style.display = showFood ? 'block' : 'none';
+
+  const mGrid = document.getElementById('marketItemGrid');
+  mGrid.innerHTML = '';
+  for (const it of MARKET_ITEMS) {
+    if (shopFilter === 'aura' && it.slot !== 'aura') continue;
+    if (shopFilter === 'gear' && it.slot === 'aura') continue;
+    const owned = (unlockedMask & it.bit) !== 0;
+    const equipped = owned && ((it.slot === 'aura' && activeAura === it.val) || (it.slot === 'gear' && activeGear === it.val) || (it.slot === 'bed' && royalBedEnabled));
+    const canAfford = userCoins >= it.price;
+    const rarityLabel = it.rarity || (it.price >= 180 ? 'Efsanevi' : 'Epik');
+    const rarityCls = (rarityLabel === 'Efsanevi' || it.price >= 180) ? 'rarity-legend' : 'rarity-epic';
+
+    const card = document.createElement('div');
+    card.className = 'store-card' + (equipped ? ' equipped' : '');
+    const btnCls = equipped ? 'buy-btn equipped' : (owned ? 'buy-btn owned' : ('buy-btn' + (canAfford ? '' : ' locked')));
+    const btnHtml = equipped
+      ? `${renderIcon('sparkle', { size: 13 })}<span>${escapeHtml(t('market.equipped'))}</span>`
+      : (owned ? `${renderIcon('check', { size: 13 })}<span>${escapeHtml(t('market.equip'))}</span>`
+               : `${renderIcon('coin', { size: 13 })}<span>${escapeHtml(t('market.buy', { price: it.price }))}</span>`);
+    card.innerHTML = `
+      <span class="rarity-badge ${rarityCls}">${escapeHtml(rarityLabel)}</span>
+      <div class="store-icon">${renderIcon(it.icon, { size: 27 })}</div>
+      <div class="store-title">${escapeHtml(it.name)}</div>
+      <div class="store-desc">${escapeHtml(it.desc)}</div>
+      <button class="${btnCls}">${btnHtml}</button>`;
+    card.onclick = () => {
+      if (!owned && userCoins < it.price) { showToast(t('market.notEnoughCoins', { price: it.price }), 'coin'); return; }
+      showToast(!owned ? t('market.bought', { name: it.name }) : (equipped ? t('market.unequipped', { name: it.name }) : t('market.equippedToast', { name: it.name })), 'sparkle');
+      post({ type: 'lifeAction', kind: 3, val: it.idx });
+    };
+    mGrid.appendChild(card);
+  }
+
+  const mfGrid = document.getElementById('marketFoodGrid');
+  mfGrid.innerHTML = '';
+  for (const f of FOOD_CATALOG) {
+    const price = f.price ?? FOOD_PRICES[f.idx] ?? 30;
+    const canAfford = userCoins >= price;
+    const rarity = price >= 50 ? ['Gurme', 'rarity-legend'] : ['Taze', 'rarity-rare'];
+    const card = document.createElement('div');
+    card.className = 'store-card';
+    const hotBadge = f.hot ? ` • ${renderIcon('flame', { size: 12 })} ${escapeHtml(t('market.hotService'))}` : '';
+    card.innerHTML = `
+      <span class="rarity-badge ${rarity[1]}">${escapeHtml(rarity[0])}</span>
+      <div class="store-icon">${renderIcon(f.icon, { size: 27 })}</div>
+      <div class="store-title">${escapeHtml(f.name)}</div>
+      <div class="store-desc">${escapeHtml(f.cat)}${hotBadge}</div>
+      <button class="buy-btn${canAfford ? '' : ' locked'}">${renderIcon('coin', { size: 13 })}<span>${escapeHtml(t('market.treat', { price }))}</span></button>`;
+    card.onclick = () => {
+      showToast(userCoins < price ? t('market.notEnoughCoins', { price }) : t('market.orderedToast', { name: f.name, price }), userCoins < price ? 'coin' : f.icon);
+      post({ type: 'feedCustom', foodIdx: f.idx, animIdx: -1 });
+    };
+    mfGrid.appendChild(card);
+  }
+}
+
+function renderKitchenGrid() {
+  const fGrid = document.getElementById('foodGrid');
+  fGrid.innerHTML = '';
+  for (const f of FOOD_CATALOG) {
+    const price = f.price ?? FOOD_PRICES[f.idx] ?? 30;
+    const canAfford = userCoins >= price;
+    const card = document.createElement('div');
+    card.className = 'store-card' + (f.idx === selectedFoodIdx ? ' equipped' : '');
+    const hotBadge = f.hot ? ` • ${renderIcon('flame', { size: 12 })} ${escapeHtml(t('market.hot'))}` : '';
+    card.innerHTML = `
+      <div class="store-icon">${renderIcon(f.icon, { size: 27 })}</div>
+      <div class="store-title">${escapeHtml(f.name)}</div>
+      <div class="store-desc">${escapeHtml(f.cat)}${hotBadge}</div>
+      <button class="buy-btn${canAfford ? '' : ' locked'}">${renderIcon('coin', { size: 13 })}<span>${escapeHtml(t('market.feed', { price }))}</span></button>`;
+    card.onclick = () => {
+      showToast(userCoins < price ? t('market.notEnoughCoins', { price }) : t('market.servingToast', { name: f.name, price }), userCoins < price ? 'coin' : f.icon);
+      selectedFoodIdx = f.idx;
+      post({ type: 'feedCustom', foodIdx: f.idx, animIdx: parseInt(document.getElementById('eatAnimSelect').value, 10) });
+      renderKitchenGrid();
+    };
+    fGrid.appendChild(card);
+  }
+}
+
+function renderToysGrid() {
+  const grid = document.getElementById('toysGrid');
+  const toys = [
+    { id: 1, icon: 'yarn',  title: t('life.toyYarn'),  desc: t('life.toyYarnDesc') },
+    { id: 2, icon: 'laser', title: t('life.toyLaser'), desc: t('life.toyLaserDesc') },
+    { id: 3, icon: 'mouse', title: t('life.toyMouse'), desc: t('life.toyMouseDesc') },
+    { id: 4, icon: 'water', title: t('life.toyWater'), desc: t('life.toyWaterDesc') },
+  ];
+  grid.innerHTML = '';
+  for (const ty of toys) {
+    const card = document.createElement('div');
+    card.className = 'store-card' + (activeToy === ty.id ? ' equipped' : '');
+    card.innerHTML = `
+      <div class="store-icon">${renderIcon(ty.icon, { size: 27 })}</div>
+      <div class="store-title">${escapeHtml(ty.title)}</div>
+      <div class="store-desc">${escapeHtml(ty.desc)}</div>
+      <button class="buy-btn ${activeToy === ty.id ? 'equipped' : 'owned'}">${renderIcon(ty.icon, { size: 13 })}<span>${escapeHtml(ty.title)}</span></button>`;
+    card.onclick = () => {
+      activeToy = ty.id;
+      post({ type: 'toy', id: ty.id });
+      showToast(t('life.toyStarted', { name: ty.title }), ty.icon);
+      renderToysGrid();
+    };
+    grid.appendChild(card);
+  }
+}
+document.getElementById('clearToyBtn').onclick = () => {
+  activeToy = 0;
+  post({ type: 'toy', id: 0 });
+  showToast(t('life.toyCleared'), 'reset');
+  renderToysGrid();
 };
 
+function renderLifeGrids() {
+  renderToysGrid();
+  const affGrid = document.getElementById('affectionGrid');
+  affGrid.innerHTML = '';
+  for (const a of AFFECTION_ANIMATIONS) {
+    const card = document.createElement('div');
+    card.className = 'store-card';
+    card.innerHTML = `
+      <div class="store-icon">${renderIcon(a.icon, { size: 27 })}</div>
+      <div class="store-title">${escapeHtml(a.label)}</div>
+      <div class="store-desc">${renderRichText(a.bubble, 12)}</div>
+      <button class="buy-btn owned">${renderIcon('heart_spark', { size: 13 })}<span>${escapeHtml(t('life.affStart'))}</span>${renderIcon('coin', { size: 12 })}<span>)</span></button>`;
+    card.onclick = () => { post({ type: 'lifeAction', kind: 1, val: a.idx }); showToast(a.label, a.icon); };
+    affGrid.appendChild(card);
+  }
+  const slpGrid = document.getElementById('bedSleepGrid');
+  slpGrid.innerHTML = '';
+  for (const s of BED_SLEEP_ANIMATIONS) {
+    const card = document.createElement('div');
+    card.className = 'store-card';
+    card.innerHTML = `
+      <div class="store-icon">${renderIcon(s.icon, { size: 27 })}</div>
+      <div class="store-title">${escapeHtml(s.label)}</div>
+      <div class="store-desc">${renderRichText(s.bubble, 12)}</div>
+      <button class="buy-btn owned">${renderIcon('bed', { size: 13 })}<span>${escapeHtml(t('life.sleepBtn'))}</span></button>`;
+    card.onclick = () => { post({ type: 'lifeAction', kind: 2, val: s.idx }); showToast(s.label, s.icon); };
+    slpGrid.appendChild(card);
+  }
+}
+
+document.getElementById('autoSleepBtn').onclick = () => { post({ type: 'lifeAction', kind: 5, val: 0 }); showToast(t('life.autoSleep'), 'moon'); };
+document.getElementById('wakeBedBtn').onclick = () => { post({ type: 'lifeAction', kind: 4, val: 0 }); showToast(t('life.wakeToast'), 'sun'); };
+
+function renderQuestsAndAchievements(quests = cachedQuests, achievements = cachedAchievements) {
+  cachedQuests = quests; cachedAchievements = achievements;
+  const qGrid = document.getElementById('dailyQuestGrid');
+  qGrid.innerHTML = '';
+  let doneCount = 0;
+  for (const q of quests) {
+    if (q.done) doneCount++;
+    const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
+    const card = document.createElement('div');
+    card.className = 'quest-card' + (q.done ? ' done' : '');
+    card.innerHTML = `
+      <div class="quest-top">
+        <span class="quest-title">${renderIcon(q.done ? 'check' : 'target', { size: 14 })}<span>${escapeHtml(q.title)}</span></span>
+        <span class="quest-reward">+${Number(q.reward) || 0} ${renderIcon('coin', { size: 13 })}</span>
+      </div>
+      <div class="quest-desc">${escapeHtml(q.desc)} (${Number(q.progress) || 0} / ${Number(q.target) || 1})</div>
+      <div class="qbar-bg"><div class="qbar-fill" style="width:${pct}%"></div></div>`;
+    qGrid.appendChild(card);
+  }
+  document.getElementById('questBadge').textContent = `${doneCount}/${quests.length || 18}`;
+
+  const aGrid = document.getElementById('achGrid');
+  aGrid.innerHTML = '';
+  for (const a of achievements) {
+    const card = document.createElement('div');
+    card.className = 'quest-card' + (a.unlocked ? ' done' : '');
+    card.innerHTML = `
+      <div class="quest-top">
+        <span class="quest-title">${renderIcon(a.unlocked ? 'trophy' : 'lock', { size: 14 })}<span>${escapeHtml(a.title)}</span></span>
+        <span class="quest-reward">+${Number(a.reward) || 0} ${renderIcon('coin', { size: 13 })}</span>
+      </div>
+      <div class="quest-desc">${escapeHtml(a.desc)}</div>
+      <div class="qbar-bg"><div class="qbar-fill" style="width:${a.unlocked ? 100 : 0}%"></div></div>`;
+    aGrid.appendChild(card);
+  }
+}
+
+// ── Pomodoro Focus & Live Location Weather ──
+function syncPomodoroUI() {
+  const mm = String(Math.floor(Math.max(0, pomodoroRemainSec) / 60)).padStart(2, '0');
+  const ss = String(Math.max(0, pomodoroRemainSec) % 60).padStart(2, '0');
+  const timeStr = `${mm}:${ss}`;
+  document.getElementById('pomoClock').textContent = timeStr;
+  document.getElementById('pomoSideBadge').textContent = timeStr;
+  const topPomoLbl = document.getElementById('topPomoLbl');
+  const topPomoPill = document.getElementById('topPomoPill');
+  if (topPomoLbl) topPomoLbl.textContent = timeStr;
+  if (topPomoPill) topPomoPill.classList.toggle('running', pomodoroMode > 0 && !pomodoroPaused);
+
+  const workSlider = document.getElementById('sl-pomodoroWorkMin');
+  const breakSlider = document.getElementById('sl-pomodoroBreakMin');
+  const totalSec = Math.max(60, ((pomodoroMode === 2 ? (parseInt(breakSlider?.value, 10) || 5) : (parseInt(workSlider?.value, 10) || 25)) * 60));
+  const frac = Math.max(0, Math.min(1, pomodoroRemainSec / totalSec));
+  const ring = document.getElementById('pomoRingFg');
+  const pctEl = document.getElementById('pomoRingPct');
+  if (ring) ring.style.strokeDashoffset = String((263.89 * (1 - frac)).toFixed(1));
+  if (pctEl) pctEl.textContent = `${Math.round(frac * 100)}%`;
+
+  const statusKey = pomodoroMode === 1 ? 'focus.statusWork' : (pomodoroMode === 2 ? 'focus.statusBreak' : 'focus.statusOff');
+  document.getElementById('pomoStatusText').textContent = t(statusKey) + (pomodoroPaused ? ' (||)' : '');
+  document.getElementById('pomoSessionsText').textContent = t('focus.completed', { count: pomodoroSessions });
+}
+document.getElementById('pomoStartBtn').onclick = () => post({ type: 'pomodoro', cmd: 'start' });
+document.getElementById('pomoPauseBtn').onclick = () => post({ type: 'pomodoro', cmd: 'pause' });
+document.getElementById('pomoResetBtn').onclick = () => post({ type: 'pomodoro', cmd: 'reset' });
+document.getElementById('pomoSkipBtn').onclick  = () => post({ type: 'pomodoro', cmd: 'skip' });
+
+function renderWeatherControls() {
+  const modes = [
+    { val: 0, icon: 'globe',     key: 'focus.wAuto' },
+    { val: 1, icon: 'reset',     key: 'focus.wOff' },
+    { val: 2, icon: 'sun',       key: 'focus.wSunny' },
+    { val: 3, icon: 'rain',      key: 'focus.wRain' },
+    { val: 4, icon: 'snowflake', key: 'focus.wSnow' },
+    { val: 5, icon: 'sakura',    key: 'focus.wSakura' },
+    { val: 6, icon: 'storm',     key: 'focus.wStorm' },
+    { val: 7, icon: 'moon',      key: 'focus.wNight' },
+  ];
+  const row = document.getElementById('weatherModeBtns');
+  row.innerHTML = '';
+  for (const m of modes) {
+    const b = document.createElement('button');
+    b.className = 'act-btn' + (weatherMode === m.val ? ' active' : '');
+    b.innerHTML = `${renderIcon(m.icon, { size: 14 })}<span>${escapeHtml(t(m.key))}</span>`;
+    b.onclick = () => {
+      weatherMode = m.val;
+      post({ type: 'set', key: 'weatherMode', value: m.val });
+      renderWeatherControls();
+    };
+    row.appendChild(b);
+  }
+}
+
+async function updateLiveWeatherBanner(force = false) {
+  const iconEl = document.getElementById('liveWeatherIcon');
+  const txtEl = document.getElementById('liveWeatherText');
+  iconEl.innerHTML = renderIcon('cloud_sun', { size: 26 });
+  txtEl.textContent = t('focus.weatherDetecting');
+  const info = await fetchLiveWeatherInfo(force);
+  if (!info) {
+    txtEl.textContent = t('focus.weatherFallback');
+    return;
+  }
+  const kindMeta = {
+    sunny:  { icon: 'sun',       key: 'focus.condClear' },
+    cloudy: { icon: 'cloud_sun', key: 'focus.condCloudy' },
+    rain:   { icon: 'rain',      key: 'focus.condRain' },
+    snow:   { icon: 'snowflake', key: 'focus.condSnow' },
+    storm:  { icon: 'storm',     key: 'focus.condStorm' },
+    night:  { icon: 'moon',      key: 'focus.condNight' },
+  };
+  const km = kindMeta[info.kind] || kindMeta.sunny;
+  iconEl.innerHTML = renderIcon(km.icon, { size: 28 });
+  txtEl.textContent = t('focus.weatherSummary', { city: info.city, temp: info.temp, cond: t(km.key) });
+  const topW = document.getElementById('topWeatherLbl');
+  if (topW) topW.textContent = `${info.city} • ${info.temp}°C`;
+}
+document.getElementById('refreshWeatherBtn').onclick = () => {
+  post({ type: 'refreshWeather' });
+  updateLiveWeatherBanner(true);
+};
+
+// ── Live Style Atelier ──
+function renderAtelier() {
+  const accList = [
+    { bit: 1,  icon: 'wing',   key: 'atelier.accAngelWings' },
+    { bit: 2,  icon: 'flame',  key: 'atelier.accDevilWings' },
+    { bit: 4,  icon: 'cat',    key: 'atelier.accCyberEars' },
+    { bit: 8,  icon: 'crown',  key: 'atelier.accCrystalCrown' },
+    { bit: 16, icon: 'sakura', key: 'atelier.accFlowerCrown' },
+    { bit: 32, icon: 'mask',   key: 'atelier.accKitsuneMask' },
+    { bit: 64, icon: 'star',   key: 'atelier.accNineTails' },
+  ];
+  const grid = document.getElementById('atelierAccGrid');
+  grid.innerHTML = '';
+  for (const a of accList) {
+    const on = (customAccMask & a.bit) !== 0;
+    const card = document.createElement('div');
+    card.className = 'store-card' + (on ? ' equipped' : '');
+    card.innerHTML = `
+      <div class="store-icon">${renderIcon(a.icon, { size: 27 })}</div>
+      <div class="store-title">${escapeHtml(t(a.key))}</div>
+      <button class="buy-btn ${on ? 'equipped' : 'owned'}">${renderIcon(on ? 'check' : 'plus', { size: 13 })}<span>${escapeHtml(on ? t('market.equipped') : t('market.equip'))}</span></button>`;
+    card.onclick = () => {
+      customAccMask ^= a.bit;
+      if (a.bit === 1 && (customAccMask & 1)) customAccMask &= ~2;
+      if (a.bit === 2 && (customAccMask & 2)) customAccMask &= ~1;
+      post({ type: 'set', key: 'customAccMask', value: customAccMask });
+      renderAtelier();
+    };
+    grid.appendChild(card);
+  }
+
+  const swatches = [
+    { hex: '',        label: t('atelier.tintNone'), dot: 'linear-gradient(135deg,#fff,#94a3b8)' },
+    { hex: '#ff4d8d', label: 'Sakura Rose', dot: '#ff4d8d' },
+    { hex: '#38bdf8', label: 'Cyber Cyan',  dot: '#38bdf8' },
+    { hex: '#a855f7', label: 'Amethyst',    dot: '#a855f7' },
+    { hex: '#fbbf24', label: 'Royal Gold',  dot: '#fbbf24' },
+    { hex: '#34d399', label: 'Emerald',     dot: '#34d399' },
+    { hex: '#f43f5e', label: 'Crimson',     dot: '#f43f5e' },
+  ];
+  const sRow = document.getElementById('atelierTintRow');
+  sRow.innerHTML = '';
+  for (const sw of swatches) {
+    const b = document.createElement('button');
+    b.className = 'swatch-btn' + (customTintHex.toLowerCase() === sw.hex.toLowerCase() ? ' active' : '');
+    b.innerHTML = `<span class="swatch-dot" style="background:${sw.dot};"></span><span>${escapeHtml(sw.label)}</span>`;
+    b.onclick = () => {
+      customTintHex = sw.hex;
+      post({ type: 'set', key: 'customTintHex', value: sw.hex });
+      renderAtelier();
+    };
+    sRow.appendChild(b);
+  }
+
+  const cams = [
+    { val: 0, key: 'atelier.cam0' },
+    { val: 1, key: 'atelier.cam1' },
+    { val: 2, key: 'atelier.cam2' },
+    { val: 3, key: 'atelier.cam3' },
+  ];
+  const cRow = document.getElementById('atelierCamRow');
+  cRow.innerHTML = '';
+  for (const cm of cams) {
+    const b = document.createElement('button');
+    b.className = 'act-btn' + (cameraPreset === cm.val ? ' active' : '');
+    b.innerHTML = `${renderIcon('camera', { size: 14 })}<span>${escapeHtml(t(cm.key))}</span>`;
+    b.onclick = () => {
+      cameraPreset = cm.val;
+      post({ type: 'set', key: 'cameraPreset', value: cm.val });
+      renderAtelier();
+    };
+    cRow.appendChild(b);
+  }
+}
+document.getElementById('resetAtelierBtn').onclick = () => {
+  customAccMask = 0; customTintHex = ''; cameraPreset = 0;
+  post({ type: 'set', key: 'customAccMask', value: 0 });
+  post({ type: 'set', key: 'customTintHex', value: '' });
+  post({ type: 'set', key: 'cameraPreset', value: 0 });
+  renderAtelier();
+  showToast(t('atelier.resetToast'), 'reset');
+};
+
+// ── JSON Content Editor & Sketchfab/Mixamo Asset Importer ──
+function initQuickAddSelectors() {
+  const iconSel = document.getElementById('qaFoodIcon');
+  iconSel.innerHTML = '';
+  for (const k of Object.keys(ICONS)) {
+    const o = document.createElement('option'); o.value = k; o.textContent = k; iconSel.appendChild(o);
+  }
+  iconSel.value = 'cake';
+  const meshSel = document.getElementById('qaFoodMesh');
+  meshSel.innerHTML = '';
+  const presets = ['ramen','sushi','onigiri','dango','taiyaki','takoyaki','bento','curry','strawberry_cake','donut','ice_cream','parfait','macaron','chocolate','pudding','pizza','burger','doner','lahmacun','baklava','boba_tea','strawberry_milk','matcha_latte','watermelon'];
+  for (const p of presets) {
+    const o = document.createElement('option'); o.value = p; o.textContent = p; meshSel.appendChild(o);
+  }
+  meshSel.value = 'strawberry_cake';
+}
+initQuickAddSelectors();
+
+function validateRawJsonPill() {
+  const pill = document.getElementById('jsonStatusPill');
+  const area = document.getElementById('rawJsonArea');
+  if (!pill || !area) return;
+  const txt = area.value;
+  try {
+    JSON.parse(txt);
+    const lines = txt.split('\n').length;
+    pill.textContent = t('editor.jsonValid', { lines });
+    pill.classList.remove('err');
+  } catch {
+    pill.textContent = t('editor.jsonInvalid');
+    pill.classList.add('err');
+  }
+}
+
+function populateCharQuoteSelect() {
+  const sel = document.getElementById('cqCharSelect');
+  if (!sel || sel.options.length > 0) return;
+  for (const c of CHARACTER_LIST) {
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = `${c.name} (${c.id})`;
+    sel.appendChild(o);
+  }
+  sel.value = activeChar;
+}
+
+function syncCharQuoteTextarea() {
+  const sel = document.getElementById('cqCharSelect');
+  const linesEl = document.getElementById('cqLinesArea');
+  if (!sel || !linesEl) return;
+  try {
+    const data = JSON.parse(document.getElementById('rawJsonArea').value);
+    const arr = data?.characters?.[sel.value];
+    linesEl.value = Array.isArray(arr) ? arr.join('\n') : '';
+  } catch {
+    linesEl.value = '';
+  }
+}
+
+async function loadEditorFile(fileName) {
+  currentEditorFile = fileName;
+  const isQuoteFile = (fileName === 'quotes_tr.json' || fileName === 'quotes_en.json');
+  document.getElementById('quickAddFoodCard').style.display = (fileName === 'foods.json') ? 'block' : 'none';
+  document.getElementById('charQuoteCard').style.display = isQuoteFile ? 'block' : 'none';
+  try {
+    const res = await fetch(`/data/${fileName}`, { cache: 'no-store' });
+    const txt = await res.text();
+    document.getElementById('rawJsonArea').value = txt;
+  } catch (e) {
+    document.getElementById('rawJsonArea').value = '{}';
+  }
+  validateRawJsonPill();
+  if (isQuoteFile) {
+    populateCharQuoteSelect();
+    const sel = document.getElementById('cqCharSelect');
+    if (sel && CHARACTER_LIST.some(c => c.id === activeChar)) sel.value = activeChar;
+    syncCharQuoteTextarea();
+  }
+}
+document.getElementById('rawJsonArea').oninput = validateRawJsonPill;
+document.getElementById('cqCharSelect').onchange = syncCharQuoteTextarea;
+document.getElementById('cqSaveBtn').onclick = () => {
+  const charId = document.getElementById('cqCharSelect').value;
+  const lines = document.getElementById('cqLinesArea').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!charId || lines.length === 0) { showToast(t('editor.fillName'), 'impact'); return; }
+  try {
+    const data = JSON.parse(document.getElementById('rawJsonArea').value);
+    if (!data.characters || typeof data.characters !== 'object') data.characters = {};
+    data.characters[charId] = lines;
+    const formatted = JSON.stringify(data, null, 2);
+    document.getElementById('rawJsonArea').value = formatted;
+    validateRawJsonPill();
+    post({ type: 'saveDataJson', file: currentEditorFile, content: formatted });
+  } catch (err) {
+    showToast(t('editor.invalidJson', { err: err.message }), 'impact');
+  }
+};
+document.querySelectorAll('#editorFilePills .cat-pill').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('#editorFilePills .cat-pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    loadEditorFile(p.dataset.file);
+  };
+});
+document.getElementById('formatJsonBtn').onclick = () => {
+  try {
+    const obj = JSON.parse(document.getElementById('rawJsonArea').value);
+    document.getElementById('rawJsonArea').value = JSON.stringify(obj, null, 2);
+  } catch (err) { showToast(t('editor.invalidJson', { err: err.message }), 'impact'); }
+};
+document.getElementById('saveRawJsonBtn').onclick = () => {
+  const txt = document.getElementById('rawJsonArea').value;
+  try { JSON.parse(txt); } catch (err) { showToast(t('editor.invalidJson', { err: err.message }), 'impact'); return; }
+  post({ type: 'saveDataJson', file: currentEditorFile, content: txt });
+};
+document.getElementById('qaFoodAddBtn').onclick = () => {
+  const name = document.getElementById('qaFoodName').value.trim();
+  if (!name) { showToast(t('editor.fillName'), 'impact'); return; }
+  try {
+    const data = JSON.parse(document.getElementById('rawJsonArea').value);
+    if (!Array.isArray(data.foods)) data.foods = [];
+    const nextIdx = data.foods.length;
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('custom_' + nextIdx);
+    const entry = {
+      idx: nextIdx,
+      id: slug,
+      price: Math.max(0, parseInt(document.getElementById('qaFoodPrice').value, 10) || 35),
+      icon: document.getElementById('qaFoodIcon').value || 'cake',
+      name,
+      cat: document.getElementById('qaFoodCat').value.trim() || 'Özel',
+      hot: false,
+      group: document.getElementById('qaFoodGroup').value || 'fork',
+      meshPreset: document.getElementById('qaFoodMesh').value || 'strawberry_cake',
+      bubble: document.getElementById('qaFoodBubble').value.trim() || `${name} harika! :sparkle:`,
+    };
+    if (pendingFoodModelUrl) entry.modelUrl = pendingFoodModelUrl;
+    data.foods.push(entry);
+    const formatted = JSON.stringify(data, null, 2);
+    document.getElementById('rawJsonArea').value = formatted;
+    document.getElementById('qaFoodName').value = '';
+    pendingFoodModelUrl = '';
+    document.getElementById('importedAssetHint').textContent = '';
+    post({ type: 'saveDataJson', file: 'foods.json', content: formatted });
+  } catch (err) { showToast(t('editor.invalidJson', { err: err.message }), 'impact'); }
+};
+document.getElementById('importFoodModelBtn').onclick = () => post({ type: 'importAsset', kind: 'foodModel' });
+document.getElementById('importMotionClipBtn').onclick = () => post({ type: 'importAsset', kind: 'motionClip' });
+
+// ── Language Selector ──
+function renderLanguageButtons() {
+  const box = document.getElementById('langButtons');
+  box.innerHTML = '';
+  const cur = getLanguage();
+  for (const lang of getAvailableLanguages()) {
+    const b = document.createElement('button');
+    b.className = 'act-btn' + (cur === lang.code ? ' active' : '');
+    b.innerHTML = `${renderIcon('globe', { size: 14 })}<span>${escapeHtml(lang.native || lang.name)} (${escapeHtml(lang.code.toUpperCase())})</span>`;
+    b.onclick = async () => {
+      await setLanguage(lang.code);
+      post({ type: 'set', key: 'language', value: lang.code });
+      refreshAllLocalizedViews();
+      showToast(t('visual.langChanged', { lang: lang.native || lang.name }), 'globe');
+    };
+    box.appendChild(b);
+  }
+}
+
+// ── Arena & Characters ──
+const mechLabels = {
+  samurai_delay: 'Samurai Delay', ice_coffin_freeze: 'Ice Coffin', abyss_chain_crucifix: 'Abyss Chain',
+  guillotine_sword_pin: 'Guillotine Pin', meteor_crater_slam: 'Meteor Slam', tornado_helicopter: 'Tornado 1080',
+  electro_skeleton_shock: 'Electro Shock', wall_splat_peel: 'Wall Splat', black_hole_crumple: 'Black Hole',
+  sakura_swan_pirouette: 'Sakura Pirouette', coffin_tombstone_bury: 'R.I.P. Tombstone', cartoon_stars_dizzy: 'Dizzy Stars',
+  gut_punch_fold: 'Gut Fold', uppercut_moon_launch: 'Moon Launch', anvil_pancake_squash: '100T Hammer',
+  laser_vaporize_ash: 'Orbital Laser', spider_web_cocoon: 'Light Cocoon', throne_kneel_submit: 'Royal Kneel',
+  banish_portal_sink: 'Abyss Portal', ragdoll_cartwheel: '720 Cartwheel',
+};
+function renderArenaGrid() {
+  const koSelect = document.getElementById('koSelect');
+  const koGrid = document.getElementById('koGrid');
+  koSelect.innerHTML = `<option value="-1">${escapeHtml(t('arena.autoKo'))}</option>`;
+  koGrid.innerHTML = '';
+  for (let i = 0; i < KO_FINISHERS.length; i++) {
+    const fin = KO_FINISHERS[i];
+    const sp = KO_MOTION_SPECS[i];
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = `${fin.title} (${mechLabels[sp?.mechanic] || 'K.O.'})`;
+    koSelect.appendChild(opt);
+    const card = document.createElement('div');
+    card.className = 'store-card';
+    card.innerHTML = `
+      <div class="store-title" style="color:${escapeHtml(fin.col1)};">${escapeHtml(fin.title)}</div>
+      <div class="store-desc">${escapeHtml(mechLabels[sp?.mechanic] || sp?.mechanic)}</div>
+      <button class="buy-btn owned">${renderIcon('impact', { size: 13 })}<span>${escapeHtml(t('arena.preview'))}</span></button>`;
+    card.onclick = () => { koSelect.value = String(i); post({ type: 'fightCustom', koIdx: i, instantKo: 1 }); };
+    koGrid.appendChild(card);
+  }
+}
+
+document.getElementById('randomFeastBtn').onclick = () => {
+  const fIdx = Math.floor(Math.random() * FOOD_CATALOG.length);
+  const aIdx = Math.floor(Math.random() * EATING_ANIMATIONS.length);
+  selectedFoodIdx = fIdx;
+  document.getElementById('eatAnimSelect').value = String(aIdx);
+  post({ type: 'feedCustom', foodIdx: fIdx, animIdx: aIdx });
+  renderKitchenGrid();
+};
+document.getElementById('startCustomFightBtn').onclick = () => post({ type: 'fightCustom', koIdx: parseInt(document.getElementById('koSelect').value, 10), instantKo: 0 });
+document.getElementById('instantKoBtn').onclick = () => {
+  let k = parseInt(document.getElementById('koSelect').value, 10);
+  if (k < 0) k = Math.floor(Math.random() * KO_FINISHERS.length);
+  post({ type: 'fightCustom', koIdx: k, instantKo: 1 });
+};
 document.getElementById('importBtn').onclick = () => post({ type: 'importVrm' });
 document.getElementById('fightBtn').onclick = () => post({ type: 'action', name: 'fight' });
 document.getElementById('okBtn').onclick = () => post({ type: 'ok' });
 document.getElementById('cancelBtn').onclick = () => post({ type: 'cancel' });
-
-document.querySelectorAll('.act-btn').forEach(b => {
-  b.onclick = () => post({ type: 'action', name: b.dataset.act });
-});
+document.querySelectorAll('.act-btn[data-act]').forEach(b => { b.onclick = () => post({ type: 'action', name: b.dataset.act }); });
 
 function bindControl(id, key, isBool, suffix = '') {
   const el = document.getElementById(id);
+  if (!el) return;
   el.oninput = () => {
     const val = isBool ? el.checked : parseInt(el.value, 10);
     if (!isBool) {
@@ -675,12 +1626,13 @@ function bindControl(id, key, isBool, suffix = '') {
     post({ type: 'set', key, value: val });
   };
 }
-
 bindControl('sl-speed', 'speed', false, '');
 bindControl('sl-size', 'size', false, '%');
 bindControl('sl-opacity', 'opacity', false, '%');
 bindControl('sl-volume', 'volume', false, '%');
-['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode']
+bindControl('sl-pomodoroWorkMin', 'pomodoroWorkMin', false, '');
+bindControl('sl-pomodoroBreakMin', 'pomodoroBreakMin', false, '');
+['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting']
   .forEach(k => bindControl('tg-' + k, k, true));
 
 function renderGrid() {
@@ -691,57 +1643,154 @@ function renderGrid() {
     if (searchText && !c.name.toLowerCase().includes(searchText) && !c.desc.toLowerCase().includes(searchText)) return false;
     return true;
   });
-
   for (const c of filtered) {
     const card = document.createElement('div');
     card.className = 'char-card' + (c.id === activeChar ? ' selected' : '');
-    card.innerHTML = `
-      <img src="/atlases/${c.id}/thumb.png" loading="lazy" alt="${c.name}">
-      <div class="char-name">${c.name}</div>
-      <div class="char-desc">${c.desc}</div>
-    `;
+    if (c.accent) card.style.setProperty('--card-accent', c.accent);
+    const ringStyle = c.accent ? ` style="box-shadow:0 0 0 2px ${escapeHtml(c.accent)}55;"` : '';
+    const newBadge = c.isNew ? `<span class="char-new-badge">${escapeHtml(t('chars.newBadge'))}</span>` : '';
+    card.innerHTML = `${newBadge}<img src="${getCharThumbUrl(c)}" loading="lazy" alt="${escapeHtml(c.name)}"${ringStyle} onerror="this.src='/icon.png'"><div class="char-name">${escapeHtml(c.name)}</div><div class="char-desc">${escapeHtml(c.desc)}</div>`;
     card.onclick = () => {
       activeChar = c.id;
+      syncHeroCard();
       post({ type: 'set', key: 'character', value: c.id });
       renderGrid();
+      showToast(t('chars.summoned', { name: c.name }), 'sparkle');
     };
     grid.appendChild(card);
   }
 }
 
+// ── Top Glass Command Bar Actions & Ctrl+K Shortcut ──
+document.getElementById('topQuickFeast').onclick = () => document.getElementById('randomFeastBtn').click();
+document.getElementById('topQuickSleep').onclick = () => document.getElementById('autoSleepBtn').click();
+document.getElementById('topQuickDuel').onclick  = () => post({ type: 'action', name: 'fight' });
+document.getElementById('topWeatherPill').onclick = () => switchTab('focus');
+document.getElementById('topPomoPill').onclick    = () => switchTab('focus');
+document.getElementById('topThemePill').onclick   = () => {
+  const tg = document.getElementById('tg-isDarkMode');
+  if (tg) {
+    tg.checked = !tg.checked;
+    document.body.classList.toggle('light', !tg.checked);
+    post({ type: 'set', key: 'isDarkMode', value: tg.checked });
+  }
+};
+document.getElementById('topLangPill').onclick = async () => {
+  const next = getLanguage() === 'tr' ? 'en' : 'tr';
+  await setLanguage(next);
+  post({ type: 'set', key: 'language', value: next });
+  refreshAllLocalizedViews();
+  showToast(t('visual.langChanged', { lang: next.toUpperCase() }), 'globe');
+};
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    switchTab('chars');
+    document.getElementById('searchInput')?.focus();
+  }
+});
+
+function refreshAllLocalizedViews() {
+  syncDynamicCountsAndLabels();
+  populateEatAnimSelect();
+  syncHeroCard();
+  renderStore();
+  renderKitchenGrid();
+  renderLifeGrids();
+  renderQuestsAndAchievements();
+  syncPomodoroUI();
+  renderWeatherControls();
+  renderAtelier();
+  renderArenaGrid();
+  renderLanguageButtons();
+  renderGrid();
+  const topLangLbl = document.getElementById('topLangLbl');
+  if (topLangLbl) topLangLbl.textContent = getLanguage().toUpperCase();
+  validateRawJsonPill();
+}
+
+refreshAllLocalizedViews();
+updateLiveWeatherBanner(false);
+
 if (window.chrome?.webview) {
-  window.chrome.webview.addEventListener('message', (ev) => {
+  window.chrome.webview.addEventListener('message', async (ev) => {
     const m = ev.data;
-    if (!m || m.type !== 'init') return;
+    if (!m) return;
+    if (m.type === 'dataSaved') {
+      if (m.ok) {
+        await reloadGameData();
+        refreshAllLocalizedViews();
+        showToast(t('editor.savedOk', { file: m.file }), 'save');
+      } else {
+        showToast('Save failed!', 'impact');
+      }
+      return;
+    }
+    if (m.type === 'assetImported') {
+      if (m.kind === 'foodModel') {
+        pendingFoodModelUrl = m.url;
+        document.getElementById('importedAssetHint').textContent = `3D Model ready: ${m.url}`;
+      } else {
+        document.getElementById('importedAssetHint').textContent = `Motion Clip copied: ${m.url} (add "clipUrl": "${m.url}" in JSON)`;
+      }
+      showToast(`${m.fileName} -> ${m.url}`, 'upload');
+      return;
+    }
+    if (m.type !== 'init') return;
+
+    if (typeof m.language === 'string' && m.language !== getLanguage()) {
+      await setLanguage(m.language);
+    }
     activeChar = m.character || 'rias_gremory';
     if (typeof m.coins === 'number') {
       userCoins = m.coins;
-      const cb = document.getElementById('coinBadge');
-      if (cb) cb.textContent = `🪙 ${userCoins} Altın`;
+      document.getElementById('coinBadge').innerHTML = `${renderIcon('coin', { size: 16 })}<span>${userCoins}</span>`;
+    }
+    if (typeof m.happiness === 'number') {
+      document.getElementById('heroHappy').textContent = `${m.happiness}%`;
+      document.getElementById('heroHappyBar').style.width = `${m.happiness}%`;
+    }
+    if (typeof m.bondLevel === 'number') {
+      document.getElementById('bondLvLbl').textContent = t('app.bondLevel', { level: m.bondLevel });
+      document.getElementById('bondRankLbl').textContent = m.bondRank || '';
+      const span = Math.max(1, (m.bondNextXp || 25) - (m.bondFloorXp || 0));
+      const pct = m.bondLevel >= 20 ? 100 : Math.min(100, Math.round(((m.bondXp - (m.bondFloorXp || 0)) / span) * 100));
+      document.getElementById('bondXpBar').style.width = `${pct}%`;
     }
     if (typeof m.unlockedItemsMask === 'number') unlockedMask = m.unlockedItemsMask;
     if (typeof m.activeAura === 'number') activeAura = m.activeAura;
     if (typeof m.activeGear === 'number') activeGear = m.activeGear;
-    renderMarketItems();
-    renderQuestsAndAchievements(m.quests || [], m.achievements || []);
+    if (typeof m.royalBedEnabled === 'boolean') royalBedEnabled = m.royalBedEnabled;
+    if (typeof m.weatherMode === 'number') weatherMode = m.weatherMode;
+    if (typeof m.timeLighting === 'boolean') timeLighting = m.timeLighting;
+    if (typeof m.customAccMask === 'number') customAccMask = m.customAccMask;
+    if (typeof m.customTintHex === 'string') customTintHex = m.customTintHex;
+    if (typeof m.cameraPreset === 'number') cameraPreset = m.cameraPreset;
+    if (typeof m.activeToy === 'number') activeToy = m.activeToy;
+    if (typeof m.pomodoroMode === 'number') pomodoroMode = m.pomodoroMode;
+    if (typeof m.pomodoroPaused === 'boolean') pomodoroPaused = m.pomodoroPaused;
+    if (typeof m.pomodoroRemainSec === 'number') pomodoroRemainSec = m.pomodoroRemainSec;
+    if (typeof m.pomodoroSessions === 'number') pomodoroSessions = m.pomodoroSessions;
+    if (m.openTab) switchTab(m.openTab);
+
     document.body.classList.toggle('light', !m.isDarkMode);
-    for (const k of ['speed','size','opacity','volume']) {
+    for (const k of ['speed','size','opacity','volume','pomodoroWorkMin','pomodoroBreakMin']) {
       const el = document.getElementById('sl-' + k);
       if (el && typeof m[k] === 'number') {
         el.value = m[k];
         const lbl = document.getElementById('val-' + k);
-        if (lbl) lbl.textContent = m[k] + (k === 'speed' ? '' : '%');
+        if (lbl) lbl.textContent = m[k] + (k === 'speed' || k.startsWith('pomodoro') ? '' : '%');
       }
     }
-    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode']) {
+    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting']) {
       const el = document.getElementById('tg-' + k);
-      if (el) el.checked = !!m[k];
+      if (el && typeof m[k] === 'boolean') el.checked = m[k];
     }
-    renderGrid();
+    cachedQuests = m.quests || [];
+    cachedAchievements = m.achievements || [];
+    refreshAllLocalizedViews();
   });
   post({ type: 'uiReady' });
-} else {
-  renderGrid();
 }
 </script>
 </body>

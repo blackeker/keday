@@ -1,0 +1,101 @@
+{
+  "_info": "Keday Market Esyalari — Yeni esya eklemek veya fiyat/isim degistirmek icin bu dosyayi duzenleyebilirsiniz. Kullanilabilir icon adlari assets/stage/symbols.js icindedir.",
+  "marketItems": [
+    {
+      "idx": 0,
+      "id": "sakura_aura",
+      "bit": 1,
+      "price": 120,
+      "slot": "aura",
+      "val": 1,
+      "rarity": "Epik",
+      "icon": "sakura",
+      "name": "Dökülen Sakura Aurası",
+      "desc": "Etrafında sürekli pembe kiraz çiçekleri süzülür"
+    },
+    {
+      "idx": 1,
+      "id": "lightning_aura",
+      "bit": 2,
+      "price": 150,
+      "slot": "aura",
+      "val": 2,
+      "rarity": "Epik",
+      "icon": "lightning",
+      "name": "Yıldırım Elektrik Aurası",
+      "desc": "Çevresinde mavi-altın şimşek kıvılcımları çakar"
+    },
+    {
+      "idx": 2,
+      "id": "crimson_flame_aura",
+      "bit": 4,
+      "price": 180,
+      "slot": "aura",
+      "val": 3,
+      "rarity": "Efsanevi",
+      "icon": "flame",
+      "name": "Kızıl İblis Alevi Aurası",
+      "desc": "Yükselen kızıl-altın kor küreleri ve ateş halesi"
+    },
+    {
+      "idx": 3,
+      "id": "crystal_snow_aura",
+      "bit": 8,
+      "price": 140,
+      "slot": "aura",
+      "val": 4,
+      "rarity": "Epik",
+      "icon": "snowflake",
+      "name": "Kristal Kar Aurası",
+      "desc": "Zarifçe süzülen 3D buz kristalleri ve kar taneleri"
+    },
+    {
+      "idx": 4,
+      "id": "golden_idol_aura",
+      "bit": 16,
+      "price": 200,
+      "slot": "aura",
+      "val": 5,
+      "rarity": "Efsanevi",
+      "icon": "star",
+      "name": "Altın İdol Yıldız Aurası",
+      "desc": "Yörüngede dönen parıltılı altın yıldızlar"
+    },
+    {
+      "idx": 5,
+      "id": "royal_crown",
+      "bit": 32,
+      "price": 160,
+      "slot": "gear",
+      "val": 1,
+      "rarity": "Epik",
+      "icon": "crown",
+      "name": "Kraliyet Elmas Tacı",
+      "desc": "Başında parlayan mücevherli 3D altın taç"
+    },
+    {
+      "idx": 6,
+      "id": "angel_halo",
+      "bit": 64,
+      "price": 175,
+      "slot": "gear",
+      "val": 2,
+      "rarity": "Epik",
+      "icon": "halo",
+      "name": "Kutsal Melek Halesi",
+      "desc": "Başının üzerinde süzülen ışıklı altın hale"
+    },
+    {
+      "idx": 7,
+      "id": "royal_bed",
+      "bit": 128,
+      "price": 220,
+      "slot": "bed",
+      "val": 1,
+      "rarity": "Efsanevi",
+      "icon": "bed",
+      "name": "Kraliyet Lüks Yatak Seti",
+      "desc": "Uyku yatağını altın işlemeli kadife yatağa yükseltir"
+    }
+  ]
+}

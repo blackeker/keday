@@ -53,9 +53,24 @@ static void UpdateWindowClickThrough() {
 }
 
 static void WriteDebugLog(const std::wstring& line) {
-    std::wstring p = GetExeDir() + L"\\stage_debug.log";
+    if (!g_debugMode) return;
+    wchar_t appData[MAX_PATH] = {};
+    std::wstring p;
+    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, appData))) {
+        std::wstring dir = std::wstring(appData) + L"\\Keday";
+        CreateDirectoryW(dir.c_str(), NULL);
+        p = dir + L"\\stage_debug.log";
+    } else {
+        p = GetExeDir() + L"\\stage_debug.log";
+    }
     HANDLE h = CreateFileW(p.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h != INVALID_HANDLE_VALUE) {
+        LARGE_INTEGER fsz = {};
+        if (GetFileSizeEx(h, &fsz) && fsz.QuadPart > 256 * 1024) {
+            CloseHandle(h);
+            h = CreateFileW(p.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+            if (h == INVALID_HANDLE_VALUE) return;
+        }
         int len = WideCharToMultiByte(CP_UTF8, 0, line.c_str(), (int)line.size(), NULL, 0, NULL, NULL);
         if (len > 0) {
             std::string utf8(len, '\0');
@@ -101,15 +116,42 @@ static void HandleStageMessage(const std::wstring& json) {
         g_dragStartMousePos = cur;
         g_lastMousePos      = cur;
         g_dragStartWndPos   = { (LONG)std::lround(g_nekoX), (LONG)std::lround(g_nekoY) };
-        g_currentState      = STATE_ALERT;
-        g_currentFrameIndex = 0;
+        if (g_currentState != STATE_SLEEPING) {
+            g_currentState      = STATE_ALERT;
+            g_currentFrameIndex = 0;
+        }
         UpdateWindowClickThrough();
         UpdateNekoWindow(true);
         return;
     }
 
     if (json.find(L"\"type\":\"dblclick\"") != std::wstring::npos) {
-        PostMessageW(s_hHostWnd, WM_COMMAND, IDM_PET, 0);
+        if (g_currentState == STATE_SLEEPING) {
+            PostMessageW(s_hHostWnd, WM_COMMAND, IDM_WAKE_BED, 0);
+        } else {
+            PostMessageW(s_hHostWnd, WM_COMMAND, IDM_PET, 0);
+        }
+        return;
+    }
+
+    if (json.find(L"\"type\":\"fightReady\"") != std::wstring::npos) {
+        if (g_isFighting) {
+            g_fightTicks = g_instantKoTest ? 900 : 2100;
+        }
+        return;
+    }
+
+    if (json.find(L"\"type\":\"fightDone\"") != std::wstring::npos) {
+        if (g_isFighting) {
+            g_isFighting        = false;
+            g_fightTicks        = 0;
+            g_fightOpponent     = L"";
+            g_fightHeroOverride = L"";
+            g_instantKoTest     = false;
+            g_idleTicks         = 0;
+            g_currentState      = STATE_IDLE;
+            UpdateNekoWindow(true);
+        }
         return;
     }
 
@@ -173,6 +215,10 @@ public:
     }
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT result, ICoreWebView2Controller* controller) override {
         if (FAILED(result) || !controller) return S_OK;
+        if (!s_hHostWnd || !IsWindow(s_hHostWnd)) {
+            controller->Close();
+            return S_OK;
+        }
         s_pController = controller;
         s_pController->AddRef();
         s_pController->get_CoreWebView2(&s_pWebView);
@@ -253,6 +299,62 @@ public:
     }
 };
 
+class HighFpsEnvOptions : public ICoreWebView2EnvironmentOptions {
+    std::atomic<ULONG> m_ref{1};
+    static LPWSTR AllocComStr(const wchar_t* src) {
+        if (!src) return nullptr;
+        size_t bytes = (wcslen(src) + 1) * sizeof(wchar_t);
+        LPWSTR buf = static_cast<LPWSTR>(CoTaskMemAlloc(bytes));
+        if (buf) memcpy(buf, src, bytes);
+        return buf;
+    }
+public:
+    virtual ~HighFpsEnvOptions() = default;
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override {
+        if (!ppv) return E_POINTER;
+        if (riid == IID_IUnknown || riid == IID_ICoreWebView2EnvironmentOptions) {
+            *ppv = static_cast<ICoreWebView2EnvironmentOptions*>(this);
+            AddRef();
+            return S_OK;
+        }
+        *ppv = nullptr;
+        return E_NOINTERFACE;
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return ++m_ref; }
+    ULONG STDMETHODCALLTYPE Release() override {
+        ULONG r = --m_ref;
+        if (r == 0) delete this;
+        return r;
+    }
+    HRESULT STDMETHODCALLTYPE get_AdditionalBrowserArguments(LPWSTR* value) override {
+        if (!value) return E_POINTER;
+        *value = AllocComStr(
+            L"--disable-renderer-backgrounding "
+            L"--disable-background-timer-throttling "
+            L"--disable-features=CalculateNativeWinOcclusion,IntensiveWakeUpThrottling"
+        );
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE put_AdditionalBrowserArguments(LPCWSTR) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE get_Language(LPWSTR* value) override {
+        if (!value) return E_POINTER;
+        *value = nullptr;
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE put_Language(LPCWSTR) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE get_TargetCompatibleBrowserVersion(LPWSTR* value) override {
+        if (!value) return E_POINTER;
+        *value = AllocComStr(L"86.0.616.0");
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE put_TargetCompatibleBrowserVersion(LPCWSTR) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE get_AllowSingleSignOnUsingOSPrimaryAccount(BOOL* allow) override {
+        if (allow) *allow = FALSE;
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE put_AllowSingleSignOnUsingOSPrimaryAccount(BOOL) override { return S_OK; }
+};
+
 bool StageInit(HWND hWnd) {
     s_hHostWnd = hWnd;
     if (!s_hLoaderDll) {
@@ -269,14 +371,16 @@ bool StageInit(HWND hWnd) {
     wchar_t appData[MAX_PATH] = {};
     std::wstring userDataDir;
     if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, appData))) {
-        userDataDir = std::wstring(appData) + L"\\Keday\\WebView2";
+        userDataDir = std::wstring(appData) + L"\\Keday\\WebView2Stage";
     } else {
-        userDataDir = GetExeDir() + L"\\WebView2Data";
+        userDataDir = GetExeDir() + L"\\WebView2StageData";
     }
 
+    HighFpsEnvOptions* envOpts = new HighFpsEnvOptions();
     EnvironmentCompletedHandler* envHandler = new EnvironmentCompletedHandler();
-    HRESULT hr = pfnCreateEnv(nullptr, userDataDir.c_str(), nullptr, envHandler);
+    HRESULT hr = pfnCreateEnv(nullptr, userDataDir.c_str(), envOpts, envHandler);
     envHandler->Release();
+    envOpts->Release();
     return SUCCEEDED(hr);
 }
 
@@ -287,6 +391,7 @@ void StageResize(int width, int height) {
 }
 
 void StageShutdown() {
+    s_hHostWnd = NULL;
     s_stageReady = false;
     if (s_pWebView) {
         s_pWebView->remove_WebMessageReceived(s_msgToken);
@@ -298,11 +403,6 @@ void StageShutdown() {
         s_pController->Release();
         s_pController = nullptr;
     }
-    if (s_hLoaderDll) {
-        FreeLibrary(s_hLoaderDll);
-        s_hLoaderDll = NULL;
-    }
-    s_hHostWnd = NULL;
 }
 
 bool StageIsReady() { return s_stageReady; }
@@ -316,6 +416,6 @@ void StagePostStateJson(const std::wstring& json) {
 
 void StagePostBurst(const std::wstring& symbol, int count) {
     if (!s_stageReady || !s_pWebView) return;
-    std::wstring json = L"{\"type\":\"burst\",\"symbol\":\"" + symbol + L"\",\"count\":" + std::to_wstring(count) + L"}";
+    std::wstring json = L"{\"type\":\"burst\",\"symbol\":\"" + JsonEscapeW(symbol) + L"\",\"count\":" + std::to_wstring(count) + L"}";
     s_pWebView->PostWebMessageAsJson(json.c_str());
 }

@@ -11,9 +11,12 @@
 
 import { FBXLoader } from './lib/FBXLoader.js';
 import { createVRMAnimationClip } from '@pixiv/three-vrm-animation';
-import { CHARACTER_LIST } from './characters.js?v=27';
-import { createAnimeFightVfx, KO_FINISHERS } from './fight_vfx.js?v=27';
-import { createKoChoreographer } from './ko_animations.js?v=27';
+import { CHARACTER_LIST } from './characters.js?v=37';
+import { createAnimeFightVfx, KO_FINISHERS } from './fight_vfx.js?v=37';
+import { createKoChoreographer } from './ko_animations.js?v=37';
+import { getAudioBus, disposeObject3D } from './audio_bus.js?v=37';
+import { MIXAMO_VRM_RIG_MAP as MIXAMO_VRM_MAP } from './ik_utils.js?v=37';
+import { renderRichText } from './symbols.js?v=37';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -34,62 +37,7 @@ if (Array.isArray(CHARACTER_LIST)) {
 
 const COMBO_SCALING = [1.0, 0.90, 0.82, 0.74, 0.66, 0.58, 0.50];
 
-// ── 1. Full Body + 30-Finger Bone Rig Maps ──────────────────────────────────
-const MIXAMO_VRM_MAP = {
-  mixamorigHips: 'hips',
-  mixamorigSpine: 'spine',
-  mixamorigSpine1: 'chest',
-  mixamorigSpine2: 'upperChest',
-  mixamorigNeck: 'neck',
-  mixamorigHead: 'head',
-  mixamorigLeftShoulder: 'leftShoulder',
-  mixamorigLeftArm: 'leftUpperArm',
-  mixamorigLeftForeArm: 'leftLowerArm',
-  mixamorigLeftHand: 'leftHand',
-  mixamorigRightShoulder: 'rightShoulder',
-  mixamorigRightArm: 'rightUpperArm',
-  mixamorigRightForeArm: 'rightLowerArm',
-  mixamorigRightHand: 'rightHand',
-  mixamorigLeftUpLeg: 'leftUpperLeg',
-  mixamorigLeftLeg: 'leftLowerLeg',
-  mixamorigLeftFoot: 'leftFoot',
-  mixamorigLeftToeBase: 'leftToes',
-  mixamorigRightUpLeg: 'rightUpperLeg',
-  mixamorigRightLeg: 'rightLowerLeg',
-  mixamorigRightFoot: 'rightFoot',
-  mixamorigRightToeBase: 'rightToes',
-  mixamorigLeftHandThumb1: 'leftThumbMetacarpal',
-  mixamorigLeftHandThumb2: 'leftThumbProximal',
-  mixamorigLeftHandThumb3: 'leftThumbDistal',
-  mixamorigLeftHandIndex1: 'leftIndexProximal',
-  mixamorigLeftHandIndex2: 'leftIndexIntermediate',
-  mixamorigLeftHandIndex3: 'leftIndexDistal',
-  mixamorigLeftHandMiddle1: 'leftMiddleProximal',
-  mixamorigLeftHandMiddle2: 'leftMiddleIntermediate',
-  mixamorigLeftHandMiddle3: 'leftMiddleDistal',
-  mixamorigLeftHandRing1: 'leftRingProximal',
-  mixamorigLeftHandRing2: 'leftRingIntermediate',
-  mixamorigLeftHandRing3: 'leftRingDistal',
-  mixamorigLeftHandPinky1: 'leftLittleProximal',
-  mixamorigLeftHandPinky2: 'leftLittleIntermediate',
-  mixamorigLeftHandPinky3: 'leftLittleDistal',
-  mixamorigRightHandThumb1: 'rightThumbMetacarpal',
-  mixamorigRightHandThumb2: 'rightThumbProximal',
-  mixamorigRightHandThumb3: 'rightThumbDistal',
-  mixamorigRightHandIndex1: 'rightIndexProximal',
-  mixamorigRightHandIndex2: 'rightIndexIntermediate',
-  mixamorigRightHandIndex3: 'rightIndexDistal',
-  mixamorigRightHandMiddle1: 'rightMiddleProximal',
-  mixamorigRightHandMiddle2: 'rightMiddleIntermediate',
-  mixamorigRightHandMiddle3: 'rightMiddleDistal',
-  mixamorigRightHandRing1: 'rightRingProximal',
-  mixamorigRightHandRing2: 'rightRingIntermediate',
-  mixamorigRightHandRing3: 'rightRingDistal',
-  mixamorigRightHandPinky1: 'rightLittleProximal',
-  mixamorigRightHandPinky2: 'rightLittleIntermediate',
-  mixamorigRightHandPinky3: 'rightLittleDistal',
-};
-
+// ── 1. UAL Full Body + 30-Finger Bone Rig Map (Mixamo map imported from ik_utils) ─
 const UAL_VRM_MAP = {
   'DEF-hips': 'hips',
   'DEF-spine.001': 'spine',
@@ -145,81 +93,78 @@ const UAL_VRM_MAP = {
   'DEF-f_pinky.03.R': 'rightLittleDistal',
 };
 
-// ── 2. Procedural WebAudio Combat SFX Synthesizer ───────────────────────────
+// ── 2. Procedural WebAudio Combat SFX Synthesizer (Shared Master Bus) ───────
 class CombatAudioEngine {
-  constructor() { this.ctx = null; }
-  ensure() {
-    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-      try { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); } catch (_) {}
-    }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-    return this.ctx;
-  }
   playWhoosh(pitch = 220) {
-    const c = this.ensure();
-    if (!c) return;
+    const bus = getAudioBus();
+    if (!bus) return;
+    const { ctx: c, dest } = bus;
     const now = c.currentTime;
     const osc = c.createOscillator(), gain = c.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(pitch * 1.4, now);
     osc.frequency.exponentialRampToValueAtTime(pitch * 0.4, now + 0.13);
-    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.setValueAtTime(0.08, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.connect(gain).connect(c.destination);
+    osc.connect(gain).connect(dest);
     osc.start(now); osc.stop(now + 0.15);
   }
   playHit(heavy = false, ultimate = false) {
-    const c = this.ensure();
-    if (!c) return;
+    const bus = getAudioBus();
+    if (!bus) return;
+    const { ctx: c, dest } = bus;
     const now = c.currentTime;
     const osc = c.createOscillator(), gain = c.createGain();
     osc.type = ultimate ? 'sawtooth' : 'sine';
     osc.frequency.setValueAtTime(ultimate ? 170 : (heavy ? 140 : 200), now);
     osc.frequency.exponentialRampToValueAtTime(30, now + (ultimate ? 0.36 : (heavy ? 0.22 : 0.12)));
-    gain.gain.setValueAtTime(ultimate ? 0.24 : (heavy ? 0.17 : 0.10), now);
+    gain.gain.setValueAtTime(ultimate ? 0.30 : (heavy ? 0.22 : 0.13), now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + (ultimate ? 0.38 : 0.23));
-    osc.connect(gain).connect(c.destination);
+    osc.connect(gain).connect(dest);
     osc.start(now); osc.stop(now + 0.39);
   }
   playClash() {
-    const c = this.ensure();
-    if (!c) return;
+    const bus = getAudioBus();
+    if (!bus) return;
+    const { ctx: c, dest } = bus;
     const now = c.currentTime;
     for (const f of [820, 1240, 1780]) {
       const osc = c.createOscillator(), gain = c.createGain();
       osc.type = 'square';
       osc.frequency.setValueAtTime(f, now);
       osc.frequency.exponentialRampToValueAtTime(f * 1.35, now + 0.12);
-      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.setValueAtTime(0.08, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      osc.connect(gain).connect(c.destination);
+      osc.connect(gain).connect(dest);
       osc.start(now); osc.stop(now + 0.19);
     }
   }
   playParry() {
-    const c = this.ensure();
-    if (!c) return;
+    const bus = getAudioBus();
+    if (!bus) return;
+    const { ctx: c, dest } = bus;
     const now = c.currentTime;
     const osc = c.createOscillator(), gain = c.createGain();
     osc.type = 'square';
     osc.frequency.setValueAtTime(980, now);
     osc.frequency.exponentialRampToValueAtTime(1680, now + 0.08);
-    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.setValueAtTime(0.10, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.connect(gain).connect(c.destination);
+    osc.connect(gain).connect(dest);
     osc.start(now); osc.stop(now + 0.15);
   }
   playGuardBreak() {
-    const c = this.ensure();
-    if (!c) return;
+    const bus = getAudioBus();
+    if (!bus) return;
+    const { ctx: c, dest } = bus;
     const now = c.currentTime;
     const osc = c.createOscillator(), gain = c.createGain();
     osc.type = 'sawtooth';
     osc.frequency.setValueAtTime(420, now);
     osc.frequency.exponentialRampToValueAtTime(60, now + 0.28);
-    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.setValueAtTime(0.22, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-    osc.connect(gain).connect(c.destination);
+    osc.connect(gain).connect(dest);
     osc.start(now); osc.stop(now + 0.31);
   }
 }
@@ -541,64 +486,101 @@ const UAL_CLIP_MAP = {
   ual_dance: 'Dance_Loop',
 };
 
+function extractRestPoseMap(THREE, srcScene) {
+  srcScene.updateMatrixWorld(true);
+  const restMap = new Map();
+  srcScene.traverse((node) => {
+    if (!node.name || !node.parent) return;
+    if (restMap.has(node.name)) return;
+    const restInv = new THREE.Quaternion();
+    const parentRest = new THREE.Quaternion();
+    node.getWorldQuaternion(restInv).invert();
+    node.parent.getWorldQuaternion(parentRest);
+    const entry = { restInv, parentRest };
+    restMap.set(node.name, entry);
+    const clean = node.name.replace(':', '');
+    if (clean !== node.name && !restMap.has(clean)) {
+      restMap.set(clean, entry);
+    }
+  });
+  return restMap;
+}
+
+const CORE_FIGHT_FBX_KEYS = new Set([
+  'mma_stance', 'mma_jab', 'mma_cross', 'mma_jab_cross',
+  'mma_lead_hook', 'mma_rear_hook', 'mma_head_kick',
+  'tk_block_idle', 'tk_block_react', 'ic_impact1', 'mx_fwd', 'mx_bwd',
+]);
+
+async function loadFbxAsset(fbxLoader, THREE, key, file) {
+  try {
+    const group = await fbxLoader.loadAsync(`/motions/fight/${file}`);
+    const clip = group.animations?.[0];
+    if (clip) {
+      const posTrack = clip.tracks.find((t) => t.name.endsWith('.position'));
+      const y0 = (posTrack && posTrack.values.length >= 2) ? Math.abs(posTrack.values[1]) : 92.0;
+      const standHipsY = clamp(y0 * 1.05, 72.0, 108.0);
+      const restMap = extractRestPoseMap(THREE, group);
+      rawMocapStore.fbxAssets[key] = { restMap, clip, standHipsY };
+    }
+    disposeObject3D(group);
+  } catch (_) {}
+}
+
 function ensureFightMocapLoaded(THREE, gltfLoader, logStage) {
   if (rawMocapStore.loadingPromise) return rawMocapStore.loadingPromise;
   rawMocapStore.loadingPromise = (async () => {
-    try {
-      const ual = await gltfLoader.loadAsync('/motions/fight/UAL.gltf');
-      const ualScene = ual.scene;
-      const byName = {};
-      for (const c of (ual.animations || [])) byName[c.name] = c;
-      if (byName.A_TPose) {
-        const tmpMixer = new THREE.AnimationMixer(ualScene);
-        tmpMixer.clipAction(byName.A_TPose).play();
-        tmpMixer.update(0);
-      }
-      ualScene.updateMatrixWorld(true);
-      const hipsNode = ualScene.getObjectByName('DEF-hips');
-      if (hipsNode) {
-        const hp = new THREE.Vector3();
-        hipsNode.getWorldPosition(hp);
-        if (hp.y > 0.2) rawMocapStore.ualStandHipsY = hp.y;
-      }
-      rawMocapStore.ualScene = ualScene;
-      for (const [key, animName] of Object.entries(UAL_CLIP_MAP)) {
-        if (byName[animName]) rawMocapStore.ualClips[key] = byName[animName];
-      }
-    } catch (e) {
-      if (logStage) logStage('UAL load err: ' + e.message);
-    }
-
     const fbxLoader = new FBXLoader();
-    await Promise.all(Object.entries(FBX_MANIFEST).map(async ([key, file]) => {
+    const coreEntries = Object.entries(FBX_MANIFEST).filter(([k]) => CORE_FIGHT_FBX_KEYS.has(k));
+    const extraEntries = Object.entries(FBX_MANIFEST).filter(([k]) => !CORE_FIGHT_FBX_KEYS.has(k));
+
+    // Stage 1 (Fast ~0.3-0.5s): Load UAL + 12 core combat clips so fight starts immediately!
+    const ualTask = (async () => {
       try {
-        const group = await fbxLoader.loadAsync(`/motions/fight/${file}`);
-        group.updateMatrixWorld(true);
-        const clip = group.animations?.[0];
-        if (clip) {
-          const posTrack = clip.tracks.find((t) => t.name.endsWith('.position'));
-          const y0 = (posTrack && posTrack.values.length >= 2) ? Math.abs(posTrack.values[1]) : 92.0;
-          const standHipsY = clamp(y0 * 1.05, 72.0, 108.0);
-          rawMocapStore.fbxAssets[key] = { scene: group, clip, standHipsY };
+        const ual = await gltfLoader.loadAsync('/motions/fight/UAL.gltf');
+        const ualScene = ual.scene;
+        const byName = {};
+        for (const c of (ual.animations || [])) byName[c.name] = c;
+        if (byName.A_TPose) {
+          const tmpMixer = new THREE.AnimationMixer(ualScene);
+          tmpMixer.clipAction(byName.A_TPose).play();
+          tmpMixer.update(0);
         }
-      } catch (_) {}
-    }));
+        ualScene.updateMatrixWorld(true);
+        const hipsNode = ualScene.getObjectByName('DEF-hips');
+        if (hipsNode) {
+          const hp = new THREE.Vector3();
+          hipsNode.getWorldPosition(hp);
+          if (hp.y > 0.2) rawMocapStore.ualStandHipsY = hp.y;
+        }
+        rawMocapStore.ualRestMap = extractRestPoseMap(THREE, ualScene);
+        for (const [key, animName] of Object.entries(UAL_CLIP_MAP)) {
+          if (byName[animName]) rawMocapStore.ualClips[key] = byName[animName];
+        }
+        disposeObject3D(ualScene);
+      } catch (e) {
+        if (logStage) logStage('UAL load err: ' + e.message, true);
+      }
+    })();
+
+    await Promise.all([
+      ualTask,
+      ...coreEntries.map(([key, file]) => loadFbxAsset(fbxLoader, THREE, key, file)),
+    ]);
 
     rawMocapStore.loaded = true;
-    if (logStage) {
-      logStage(`Fight mocap v3 ready: UAL=${Object.keys(rawMocapStore.ualClips).length} FBX=${Object.keys(rawMocapStore.fbxAssets).length} KO=${KO_FINISHERS.length}`);
-    }
+
+    // Stage 2 (Background stream): Load remaining 37 specialty clips silently while fight runs!
+    Promise.all(extraEntries.map(([key, file]) => loadFbxAsset(fbxLoader, THREE, key, file)))
+      .catch(() => {});
   })();
   return rawMocapStore.loadingPromise;
 }
 
-function retargetSkeletonClip(THREE, clip, srcScene, rigMap, vrm, standHipsY, allowCollapseZ = false) {
-  if (!clip || !srcScene || !vrm?.humanoid) return null;
-  srcScene.updateMatrixWorld(true);
+function retargetSkeletonClip(THREE, clip, restMap, rigMap, vrm, standHipsY, allowCollapseZ = false) {
+  if (!clip || !restMap || !vrm?.humanoid) return null;
 
   const tracks = [];
-  const restInv = new THREE.Quaternion();
-  const parentRest = new THREE.Quaternion();
   const q = new THREE.Quaternion();
   const v = new THREE.Vector3();
   const v0 = new THREE.Vector3();
@@ -619,11 +601,9 @@ function retargetSkeletonClip(THREE, clip, srcScene, rigMap, vrm, standHipsY, al
     const vrmNode = vrm.humanoid.getNormalizedBoneNode(vrmBoneName);
     if (!vrmNode) continue;
 
-    const srcNode = srcScene.getObjectByName(rawNodeName) || srcScene.getObjectByName(cleanName);
-    if (!srcNode || !srcNode.parent) continue;
-
-    srcNode.getWorldQuaternion(restInv).invert();
-    srcNode.parent.getWorldQuaternion(parentRest);
+    const poseEntry = restMap.get(rawNodeName) || restMap.get(cleanName);
+    if (!poseEntry) continue;
+    const { restInv, parentRest } = poseEntry;
 
     if (track instanceof THREE.QuaternionKeyframeTrack && prop === 'quaternion') {
       const vals = new Float32Array(track.values.length);
@@ -680,54 +660,65 @@ export function createFightEngine(ctx) {
   const koChoreo = createKoChoreographer({ THREE, scene, setVrmBoneLerp });
   const rigCache = new WeakMap();
 
-  if (gltfLoader) {
-    ensureFightMocapLoaded(THREE, gltfLoader, logStage);
-  }
+  const _tmpProj = new THREE.Vector3();
+  const _tmpLimbPos = new THREE.Vector3();
+  const _tmpDefPos = new THREE.Vector3();
+  let flashTimeoutId = 0;
+  const activePopups = new Set();
 
   function flashScreen(alpha = 0.45, colorCss = '') {
     if (!hitFlashEl) return;
+    if (flashTimeoutId) { clearTimeout(flashTimeoutId); flashTimeoutId = 0; }
     if (colorCss) {
       hitFlashEl.style.background = colorCss;
     } else {
       hitFlashEl.style.background = 'radial-gradient(circle, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 70%)';
     }
     hitFlashEl.style.opacity = String(alpha);
-    setTimeout(() => { if (hitFlashEl) hitFlashEl.style.opacity = '0'; }, 65);
+    flashTimeoutId = setTimeout(() => {
+      flashTimeoutId = 0;
+      if (hitFlashEl) hitFlashEl.style.opacity = '0';
+    }, 65);
   }
 
   function spawnDamagePopup(worldX, worldY, text, kind = '') {
     if (!hudLayerEl) return;
-    const v = new THREE.Vector3(worldX, worldY, 0.2).project(camera);
-    const px = (v.x * 0.5 + 0.5) * window.innerWidth;
-    const py = (-v.y * 0.5 + 0.5) * window.innerHeight;
+    _tmpProj.set(worldX, worldY, 0.2).project(camera);
+    const px = (_tmpProj.x * 0.5 + 0.5) * window.innerWidth;
+    const py = (-_tmpProj.y * 0.5 + 0.5) * window.innerHeight;
     const el = document.createElement('div');
     el.className = 'dmg-pop' + (kind ? ' ' + kind : '');
-    el.textContent = text;
+    el.innerHTML = renderRichText(text, 14);
     el.style.left = `${px + (Math.random() - 0.5) * 18}px`;
     el.style.top = `${py}px`;
     hudLayerEl.appendChild(el);
-    setTimeout(() => el.remove(), 660);
+    const rec = { el, tid: 0 };
+    activePopups.add(rec);
+    rec.tid = setTimeout(() => {
+      activePopups.delete(rec);
+      el.remove();
+    }, 660);
   }
 
-  function getBoneWorldPos(vrm, boneName, fallbackX, fallbackY) {
-    const out = new THREE.Vector3(fallbackX, fallbackY, 0.12);
+  function getBoneWorldPos(vrm, boneName, fallbackX, fallbackY, outVec = _tmpLimbPos) {
+    outVec.set(fallbackX, fallbackY, 0.12);
     const nd = vrm?.humanoid?.getRawBoneNode(boneName) || vrm?.humanoid?.getNormalizedBoneNode(boneName);
-    if (nd) nd.getWorldPosition(out);
-    return out;
+    if (nd) nd.getWorldPosition(outVec);
+    return outVec;
   }
 
   function getOrBuildAction(rig, vrm, key) {
     if (rig.actions[key]) return rig.actions[key];
     let clip = null;
-    if (rawMocapStore.ualClips[key] && rawMocapStore.ualScene) {
+    if (rawMocapStore.ualClips[key] && rawMocapStore.ualRestMap) {
       clip = retargetSkeletonClip(
-        THREE, rawMocapStore.ualClips[key], rawMocapStore.ualScene,
+        THREE, rawMocapStore.ualClips[key], rawMocapStore.ualRestMap,
         UAL_VRM_MAP, vrm, rawMocapStore.ualStandHipsY, key === 'ual_ko'
       );
     } else if (rawMocapStore.fbxAssets[key]) {
-      const { scene: fbxScene, clip: fbxClip, standHipsY } = rawMocapStore.fbxAssets[key];
+      const { restMap, clip: fbxClip, standHipsY } = rawMocapStore.fbxAssets[key];
       clip = retargetSkeletonClip(
-        THREE, fbxClip, fbxScene, MIXAMO_VRM_MAP, vrm, standHipsY, key === 'ic_dies'
+        THREE, fbxClip, restMap, MIXAMO_VRM_MAP, vrm, standHipsY, key === 'ic_dies'
       );
     } else if (key.startsWith('vrma_') && vrmaRawCache) {
       const vrmaName = key.slice(5);
@@ -783,7 +774,10 @@ export function createFightEngine(ctx) {
 
     let act = getOrBuildAction(rig, vrm, key);
     if (!act) {
-      act = getOrBuildAction(rig, vrm, 'mma_stance') || getOrBuildAction(rig, vrm, 'mx_idle');
+      const fbKey = loop
+        ? 'mma_stance'
+        : (/react|hit|impact/.test(key) ? 'ic_impact1' : 'mma_jab_cross');
+      act = getOrBuildAction(rig, vrm, fbKey) || getOrBuildAction(rig, vrm, 'mma_stance') || getOrBuildAction(rig, vrm, 'mx_idle');
     }
     if (!act) return 0.8;
 
@@ -828,7 +822,7 @@ export function createFightEngine(ctx) {
 
   function updateFighterMixer(vrm, dt) {
     const rig = getFighterRig(vrm);
-    if (!rig) return;
+    if (!rig || rig.lockedKo) return;
     if (rig.activeBlends.length === 0) {
       playMocap(vrm, rig.stanceKey || 'mma_stance', { loop: true, fade: 0.05 });
     }
@@ -882,6 +876,9 @@ export function createFightEngine(ctx) {
       winner: 0,
       koStarted: false,
       koSlowTimer: 0,
+      koRealTimer: 0,
+      koFinishPosted: false,
+      readyPosted: false,
       stancesInit: [false, false],
       charIds: ['rias_gremory', 'succubus_akeno'],
       hp: [100, 100],
@@ -916,6 +913,7 @@ export function createFightEngine(ctx) {
       activeKoIdx: 0,
       instantKo: false,
       playerTimer: 0,
+      pendingCounter: null,
       parryWindow: 0,
       queuedCmd: '',
     };
@@ -924,7 +922,7 @@ export function createFightEngine(ctx) {
 
   function showCallout(text, color) {
     if (!hud.calloutEl) return;
-    hud.calloutEl.textContent = text;
+    hud.calloutEl.innerHTML = renderRichText(text, 15);
     hud.calloutEl.style.color = color || '#fbbf24';
     hud.calloutEl.classList.add('show');
     st.calloutTimer = 0.85;
@@ -1033,7 +1031,7 @@ export function createFightEngine(ctx) {
       if (hud.fightHudEl) hud.fightHudEl.classList.add('active');
       if (hud.p1NameEl) hud.p1NameEl.textContent = `${disp1} • ${p1.title}`;
       if (hud.p2NameEl) hud.p2NameEl.textContent = `${disp2} • ${p2.title}`;
-      if (fightHintEl) fightHintEl.textContent = '🎮 Klavye: [J] Yumruk • [K] Tekme • [L] Parry • [U] Ulti';
+      if (fightHintEl) fightHintEl.innerHTML = renderRichText(':gamepad: Klavye: [J] Yumruk • [K] Tekme • [L] Parry • [U] Ulti', 12);
       syncHudBars(1);
       showCallout(st.instantKo ? 'K.O. SHOWCASE!' : 'FIGHT!', '#fbbf24');
     },
@@ -1042,12 +1040,19 @@ export function createFightEngine(ctx) {
       if (!st.active || st.winner !== 0) return;
       st.playerTimer = 3.5;
       st.queuedCmd = cmd;
-      if (fightHintEl) fightHintEl.textContent = '🔥 OYUNCU KONTROLÜ AKTİF! [J] Yumruk [K] Tekme [L] Parry [U] Ulti';
+      if (fightHintEl) fightHintEl.innerHTML = renderRichText(':flame: OYUNCU KONTROLÜ AKTİF! [J] Yumruk [K] Tekme [L] Parry [U] Ulti', 12);
     },
 
     stop(currentVrm, opponentVrm) {
       if (!st.active) return;
       st.active = false;
+      if (flashTimeoutId) { clearTimeout(flashTimeoutId); flashTimeoutId = 0; }
+      if (hitFlashEl) hitFlashEl.style.opacity = '0';
+      for (const rec of activePopups) {
+        clearTimeout(rec.tid);
+        rec.el.remove();
+      }
+      activePopups.clear();
       vfx.stop([currentVrm, opponentVrm]);
       koChoreo.stop();
       for (const vrm of [currentVrm, opponentVrm]) {
@@ -1078,9 +1083,9 @@ export function createFightEngine(ctx) {
         camera.fov = 26;
         camera.updateProjectionMatrix();
       }
-      camera.position.set(0, 1.02, 4.02);
+      camera.position.set(0, 1.20, 4.78);
       camera.rotation.z = 0;
-      camera.lookAt(0, 0.90, 0);
+      camera.lookAt(0, 1.08, 0);
     },
 
     update(dt, t, currentVrm, opponentVrm) {
@@ -1096,14 +1101,22 @@ export function createFightEngine(ctx) {
         { vrm: opponentVrm, x: st.x[1], y: st.y[1], hp: st.hp[1], rage: st.rage[1] },
       ]);
 
-      if (!rawMocapStore.loaded) {
+      if (!rawMocapStore.loaded || !currentVrm || !opponentVrm) {
         camera.position.set(0, 1.02, 4.20);
         camera.lookAt(0, 0.85, 0);
         rootPivot.position.set(-0.62, 0, 0);
         opponentPivot.position.set(0.62, 0, 0);
         rootPivot.rotation.y = Math.PI * 0.46;
         opponentPivot.rotation.y = -Math.PI * 0.46;
-        return;
+        if (opponentVrm) opponentVrm.update(dt);
+        return dt;
+      }
+
+      if (!st.readyPosted) {
+        st.readyPosted = true;
+        if (window.chrome?.webview) {
+          window.chrome.webview.postMessage({ type: 'fightReady' });
+        }
       }
 
       for (let i = 0; i < 2; i++) {
@@ -1121,15 +1134,33 @@ export function createFightEngine(ctx) {
         camera.position.x = lerp(camera.position.x, jx, 0.6);
         camera.position.y = lerp(camera.position.y, 1.02 + jy, 0.6);
         if (opponentVrm) opponentVrm.update(0);
-        return;
+        return 0;
       }
 
       let timeScale = 1.0;
       if (st.koSlowTimer > 0) {
         st.koSlowTimer -= dt;
-        timeScale = 0.26;
+        timeScale = 0.52;
       }
       const sdt = dt * timeScale;
+      if (st.phase === 'parry_counter' && st.pendingCounter && st.winner === 0) {
+        st.pendingCounter.delay -= sdt;
+        if (st.pendingCounter.delay <= 0) {
+          const pc = st.pendingCounter;
+          st.pendingCounter = null;
+          if (vrms[pc.def]) beginAttack(pc.def, vrms[pc.def], pc.moveKey);
+          else { st.phase = 'footwork'; st.phaseTimer = 0; }
+        }
+      }
+      if (st.winner !== 0) {
+        st.koRealTimer += dt;
+        if (!st.koFinishPosted && st.koRealTimer >= 2.25) {
+          st.koFinishPosted = true;
+          if (window.chrome?.webview) {
+            window.chrome.webview.postMessage({ type: 'fightDone' });
+          }
+        }
+      }
 
       for (let i = 0; i < 2; i++) {
         if (vrms[i]) updateFighterMixer(vrms[i], sdt);
@@ -1143,7 +1174,7 @@ export function createFightEngine(ctx) {
       if (st.playerTimer > 0) {
         st.playerTimer = Math.max(0, st.playerTimer - dt);
         if (st.playerTimer === 0 && fightHintEl) {
-          fightHintEl.textContent = '🎮 Klavye: [J] Yumruk • [K] Tekme • [L] Parry • [U] Ulti';
+          fightHintEl.innerHTML = renderRichText(':gamepad: Klavye: [J] Yumruk • [K] Tekme • [L] Parry • [U] Ulti', 12);
         }
       }
 
@@ -1214,7 +1245,7 @@ export function createFightEngine(ctx) {
         } else if (st.phase === 'footwork' && st.phaseTimer >= 0.28) {
           const roll = Math.random();
           if (roll < 0.12 && vrms[0] && vrms[1]) {
-            // ⚔️ ANIME CLASH MECHANIC! Both fighters strike simultaneously!
+            // ANIME CLASH MECHANIC! Both fighters strike simultaneously!
             st.phase = 'clash';
             st.phaseTimer = 0;
             st.clashTriggered = false;
@@ -1222,16 +1253,16 @@ export function createFightEngine(ctx) {
             playMocap(vrms[1], 'mma_cross', { loop: false, timeScale: 1.5, fade: 0.08, forceRestart: true });
             vfx.spawnDashAfterimage(st.x[0], 0, 1, st.profiles[0].color);
             vfx.spawnDashAfterimage(st.x[1], 0, -1, st.profiles[1].color);
-          } else if (roll < 0.25 && vrms[st.turn]) {
-            st.phase = 'evade';
-            st.phaseTimer = 0;
-            const dir = st.turn === 0 ? 1 : -1;
-            st.vx[st.turn] = dir * 1.75;
-            vfx.spawnDashAfterimage(st.x[st.turn], 0, dir, 0x38bdf8);
-            playMocap(vrms[st.turn], 'ual_roll', { loop: false, timeScale: 1.45, fade: 0.10, forceRestart: true });
-            returnToStance(1 - st.turn, vrms[1 - st.turn]);
-            showCallout('FLASH STEP!', '#38bdf8');
-          } else {
+            } else if (roll < 0.20 && vrms[st.turn]) {
+              st.phase = 'evade';
+              st.phaseTimer = 0;
+              const dir = st.turn === 0 ? 1 : -1;
+              st.vx[st.turn] = dir * 0.85;
+              vfx.spawnDashAfterimage(st.x[st.turn], 0, dir, 0x38bdf8);
+              playMocap(vrms[st.turn], 'ual_roll', { loop: false, timeScale: 1.45, fade: 0.10, forceRestart: true });
+              returnToStance(1 - st.turn, vrms[1 - st.turn]);
+              showCallout('FLASH STEP!', '#38bdf8');
+            } else {
             if (vrms[1 - st.turn] && st.dizzyTimer[1 - st.turn] <= 0) {
               returnToStance(1 - st.turn, vrms[1 - st.turn]);
             }
@@ -1251,7 +1282,7 @@ export function createFightEngine(ctx) {
             st.superMeter[0] = clamp(st.superMeter[0] + 22, 0, 100);
             st.superMeter[1] = clamp(st.superMeter[1] + 22, 0, 100);
             vfx.spawnAnimeImpact(mid, 1.05, 0xfacc15, 0, 'ultimate');
-            spawnDamagePopup(mid, 1.25, '⚔️ CLASH!', 'crit');
+            spawnDamagePopup(mid, 1.25, ':sword: CLASH!', 'crit');
             showCallout('CLASH!', '#fde047');
           }
           if (st.phaseTimer >= 0.52) {
@@ -1287,18 +1318,13 @@ export function createFightEngine(ctx) {
             const blocked = !st.instantKo && !isUltimateHit && !isDizzy && !isAirborne && !parried && !justDefend && Math.random() < 0.18;
 
             const limbName = hit.limb || mv.limb || 'rightHand';
-            const limbPos = getBoneWorldPos(vrms[atk], limbName, (st.x[0] + st.x[1]) * 0.5, 1.0);
-            const defChest = getBoneWorldPos(vrms[def], hit.zone === 'head' ? 'head' : 'chest', st.x[def], hit.zone === 'legs' ? 0.45 : 1.0);
+            const limbPos = getBoneWorldPos(vrms[atk], limbName, (st.x[0] + st.x[1]) * 0.5, 1.0, _tmpLimbPos);
+            const defChest = getBoneWorldPos(vrms[def], hit.zone === 'head' ? 'head' : 'chest', st.x[def], hit.zone === 'legs' ? 0.45 : 1.0, _tmpDefPos);
             const impactX = lerp(limbPos.x, defChest.x, 0.65);
             const impactY = clamp(lerp(limbPos.y, defChest.y, 0.5), 0.35, 1.45);
 
-            if (mv.hits.length > 1 && st.hitIdx < mv.hits.length) {
-              const sep = Math.abs(st.x[def] - st.x[atk]);
-              if (sep > 0.65) st.x[def] -= dir * Math.min(0.18, sep - 0.58);
-            }
-
             if (parried) {
-              st.blockTimer[def] = 0.32;
+              st.blockTimer[def] = 0.16;
               st.vx[atk] = -dir * 2.1;
               st.superMeter[def] = clamp(st.superMeter[def] + 28, 0, 100);
               st.hitStop = 0.08;
@@ -1311,7 +1337,9 @@ export function createFightEngine(ctx) {
               showCallout('COUNTER PARRY!', '#38bdf8');
               st.comboCount = 0;
               st.chainLeft = 1;
-              beginAttack(def, vrms[def], 'mma_rear_hook');
+              st.phase = 'parry_counter';
+              st.phaseTimer = 0;
+              st.pendingCounter = { def, moveKey: 'mma_rear_hook', delay: 0.14 };
               break;
             } else if (justDefend) {
               st.blockTimer[def] = 0.25;
@@ -1363,11 +1391,11 @@ export function createFightEngine(ctx) {
               const isHeavy = hit.type === 'heavy' || isUltimateHit;
               const rageDmg = st.rage[atk] ? 1.22 : 1.0;
               const isCrit = isCounter || isUltimateHit || (isHeavy && Math.random() < 0.22);
-              const finalDmg = Math.max(3, Math.round(hit.dmg * scale * rageDmg * (isCrit ? 1.25 : 1.0)));
+              const finalDmg = Math.max(5, Math.round(hit.dmg * 1.58 * scale * rageDmg * (isCrit ? 1.25 : 1.0)));
 
               st.hp[def] = Math.max(0, st.hp[def] - finalDmg);
-              st.hurtTimer[def] = isHeavy ? 0.52 : 0.36;
-              st.vx[def] = dir * hit.kb;
+              st.hurtTimer[def] = isHeavy ? 0.46 : 0.32;
+              st.vx[def] = dir * Math.min(hit.kb * 0.55, 1.45);
               if (hit.launch > 0 || isAirborne) {
                 st.vy[def] = Math.max(st.vy[def], (hit.launch > 0 ? hit.launch : 0.22) * 4.9);
               }
@@ -1377,7 +1405,7 @@ export function createFightEngine(ctx) {
               // Check Rage Awakening (< 30% HP)!
               if (st.hp[def] > 0 && st.hp[def] <= 30 && !st.rage[def]) {
                 st.rage[def] = true;
-                showCallout('🔥 RAGE AWAKENED!', '#f43f5e');
+                showCallout(':flame: RAGE AWAKENED!', '#f43f5e');
               } else if (isCounter && st.hp[def] > 0) {
                 showCallout('COUNTER HIT!', '#fde047');
               }
@@ -1415,10 +1443,10 @@ export function createFightEngine(ctx) {
               st.phase = 'ko';
               st.phaseTimer = 0;
               st.koStarted = false;
-              st.koSlowTimer = 0.75;
-              st.hitStop = 0.16;
-              st.camShake = 0.26;
-              st.zoomPunch = 0.68;
+              st.koSlowTimer = 0.20;
+              st.hitStop = 0.09;
+              st.camShake = 0.20;
+              st.zoomPunch = 0.52;
               audio.playHit(true, true);
 
               const baseKoIdx = CHAR_KO_INDEX[st.charIds[atk]] ?? 0;
@@ -1429,7 +1457,7 @@ export function createFightEngine(ctx) {
               vfx.spawnBlood(impactX, impactY, dir, 2.2, vrms[def]);
               const koFin = vfx.triggerKoFinisher(koIdx, impactX, impactY);
               showCallout(koFin.title, koFin.col1);
-              spawnBurstParticles('🩸', 5);
+              spawnBurstParticles('drop', 5);
               break;
             }
           }
@@ -1477,77 +1505,76 @@ export function createFightEngine(ctx) {
         }
       }
 
-      // Physics, Wall-Bounce & Ukemi Air-Recovery!
+      // Smooth Physics (Zero Teleporting!)
       for (let i = 0; i < 2; i++) {
-        st.x[i] += st.vx[i] * sdt;
-        st.vx[i] *= Math.pow(0.015, sdt);
+        if (st.winner !== 0) {
+          st.vx[i] = 0;
+          st.vy[i] = 0;
+          continue;
+        }
+        st.x[i] = clamp(st.x[i] + st.vx[i] * sdt, -0.94, 0.94);
+        st.vx[i] *= Math.pow(0.025, sdt);
 
-        // 💥 WALL BOUNCE Mechanic at Arena Edges!
-        if (st.winner === 0 && st.hurtTimer[i] > 0 && !st.wallBounced[i] && Math.abs(st.x[i]) >= 0.98 && Math.abs(st.vx[i]) > 1.1) {
+        if (st.hurtTimer[i] > 0 && !st.wallBounced[i] && Math.abs(st.x[i]) >= 0.92 && Math.abs(st.vx[i]) > 0.85) {
           st.wallBounced[i] = true;
           const bounceDir = st.x[i] > 0 ? -1 : 1;
-          st.x[i] = clamp(st.x[i], -0.97, 0.97);
-          st.vx[i] = bounceDir * 2.0;
-          st.vy[i] = Math.max(st.vy[i], 2.5);
-          st.chainLeft = Math.max(st.chainLeft, 1);
+          st.vx[i] = bounceDir * 1.15;
+          st.vy[i] = Math.max(st.vy[i], 2.1);
           vfx.spawnAnimeImpact(st.x[i], 0.95, 0xfbbf24, bounceDir, 'heavy');
           spawnDamagePopup(st.x[i], 1.15, 'WALL BOUNCE!', 'crit');
-          showCallout('WALL BOUNCE!', '#fbbf24');
         }
 
         if (st.y[i] > 0 || st.vy[i] > 0) {
-          const wasHighAir = st.y[i] > 0.16;
+          const wasHighAir = st.y[i] > 0.18;
           st.y[i] += st.vy[i] * sdt;
-          st.vy[i] -= 12.5 * sdt;
+          st.vy[i] -= 13.0 * sdt;
           if (st.y[i] <= 0) {
             st.y[i] = 0;
             st.vy[i] = 0;
-            // 🌪️ UKEMI Ground Tech Roll when landing alive from a launch!
-            if (wasHighAir && st.winner === 0 && st.hp[i] > 0 && vrms[i]) {
+            if (wasHighAir && st.hp[i] > 0 && vrms[i]) {
               playMocap(vrms[i], 'ual_roll', { loop: false, timeScale: 1.5, fade: 0.08, forceRestart: true });
-              spawnDamagePopup(st.x[i], 0.55, 'UKEMI!', 'block');
             }
           }
         }
       }
 
       if (st.winner === 0) {
-        let tx0 = -0.58, tx1 = 0.58;
+        let tx0 = -0.52, tx1 = 0.52;
         if (st.phase === 'footwork') {
-          const step = st.footDir * 0.10;
-          tx0 = -0.58 + step;
-          tx1 = 0.58 - step;
+          const step = st.footDir * 0.07;
+          tx0 = -0.52 + step;
+          tx1 = 0.52 - step;
         } else if (st.phase === 'clash') {
-          tx0 = -0.22;
-          tx1 = 0.22;
+          tx0 = -0.26;
+          tx1 = 0.26;
         } else if (st.phase === 'attack') {
           const mv = MOCAP_MOVES[st.moveKey] || MOCAP_MOVES.mma_jab_cross;
           const u = clamp(st.phaseTimer / st.moveDur, 0, 1);
-          const lunge = u < 0.14 ? -0.05 : (u < 0.84 ? mv.range : 0);
-          if (st.turn === 0) tx0 = -0.60 + lunge;
-          else tx1 = 0.60 - lunge;
+          const lunge = Math.sin(clamp(u / 0.88, 0, 1) * Math.PI) * Math.min(mv.range || 0.32, 0.42);
+          if (st.turn === 0) tx0 = -0.52 + lunge;
+          else tx1 = 0.52 - lunge;
         }
-        st.x[0] = clamp(lerp(st.x[0], tx0, Math.min(1, sdt * 10)), -1.02, 0.34);
-        st.x[1] = clamp(lerp(st.x[1], tx1, Math.min(1, sdt * 10)), -0.34, 1.02);
-        if (st.x[1] - st.x[0] < 0.42) {
+        if (st.hurtTimer[0] <= 0) st.x[0] = clamp(lerp(st.x[0], tx0, Math.min(1, sdt * 4.5)), -0.94, 0.28);
+        if (st.hurtTimer[1] <= 0) st.x[1] = clamp(lerp(st.x[1], tx1, Math.min(1, sdt * 4.5)), -0.28, 0.94);
+        if (st.x[1] - st.x[0] < 0.40) {
           const mid = (st.x[0] + st.x[1]) * 0.5;
-          st.x[0] = mid - 0.21;
-          st.x[1] = mid + 0.21;
+          st.x[0] = lerp(st.x[0], mid - 0.20, Math.min(1, sdt * 8));
+          st.x[1] = lerp(st.x[1], mid + 0.20, Math.min(1, sdt * 8));
         }
 
         rootPivot.position.set(st.x[0], st.y[0], 0);
         opponentPivot.position.set(st.x[1], st.y[1], 0);
-        rootPivot.rotation.y = lerp(rootPivot.rotation.y, Math.PI * 0.46, Math.min(1, sdt * 12));
-        opponentPivot.rotation.y = lerp(opponentPivot.rotation.y, -Math.PI * 0.46, Math.min(1, sdt * 12));
+        rootPivot.rotation.y = lerp(rootPivot.rotation.y, Math.PI * 0.46, Math.min(1, sdt * 10));
+        opponentPivot.rotation.y = lerp(opponentPivot.rotation.y, -Math.PI * 0.46, Math.min(1, sdt * 10));
       } else {
         const winIdx = st.winner - 1;
         const loseIdx = 1 - winIdx;
-        const winTargetX = winIdx === 0 ? -0.48 : 0.48;
-        st.x[winIdx] = lerp(st.x[winIdx], winTargetX, Math.min(1, dt * 4));
+        const winTargetX = winIdx === 0 ? -0.46 : 0.46;
+        st.x[winIdx] = lerp(st.x[winIdx], winTargetX, Math.min(1, dt * 4.5));
         const winPivot = winIdx === 0 ? rootPivot : opponentPivot;
         const losePivot = loseIdx === 0 ? rootPivot : opponentPivot;
-        winPivot.position.set(st.x[winIdx], st.y[winIdx], 0);
-        koChoreo.update(sdt, vrms[loseIdx], losePivot, vrms[winIdx], winPivot);
+        winPivot.position.set(st.x[winIdx], 0, 0);
+        koChoreo.update(dt, vrms[loseIdx], losePivot, vrms[winIdx], winPivot);
         st.x[loseIdx] = losePivot.position.x;
       }
 
@@ -1596,6 +1623,7 @@ export function createFightEngine(ctx) {
       }
 
       if (opponentVrm) opponentVrm.update(sdt);
+      return sdt;
     },
   };
 }

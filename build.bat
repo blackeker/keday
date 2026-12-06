@@ -61,6 +61,9 @@ if %ERRORLEVEL% NEQ 0 ( echo [HATA] settings_window.cpp & pause & exit /b 1 )
 %GXX% -c src/stage_host.cpp       -o build/stage_host.o
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] stage_host.cpp & pause & exit /b 1 )
 
+%GXX% -c src/video_tracker.cpp    -o build/video_tracker.o
+if %ERRORLEVEL% NEQ 0 ( echo [HATA] video_tracker.cpp & pause & exit /b 1 )
+
 %GXX% -c src/main.cpp             -o build/main.o
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] main.cpp & pause & exit /b 1 )
 
@@ -76,6 +79,7 @@ echo [4/5] Baglaniyor (linking)...
     build/tray.o ^
     build/settings_window.o ^
     build/stage_host.o ^
+    build/video_tracker.o ^
     build/resources.o ^
     -lgdiplus -lgdi32 -luser32 -lshell32 -lshlwapi -ladvapi32 -lole32 -loleaut32 -luuid -ldwmapi -lcomctl32 -lcomdlg32 -lwinmm
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] Baglama basarisiz! & pause & exit /b 1 )

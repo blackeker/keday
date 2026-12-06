@@ -16,8 +16,6 @@
 #include <atomic>
 #include "settings.h"
 
-using namespace Gdiplus;
-
 // ── Constants & Menu IDs ─────────────────────────────────────
 #define BASE_CAT_SIZE         112
 #define ATLAS_CELL            144
@@ -32,6 +30,18 @@ using namespace Gdiplus;
 #define IDM_FEED              2005
 #define IDM_FIGHT             2006
 #define IDM_SLEEP_BED         2007
+#define IDM_OPEN_MARKET       2008
+#define IDM_OPEN_QUESTS       2009
+#define IDM_WAKE_BED          2010
+#define IDM_OPEN_FOCUS        2011
+#define IDM_OPEN_ATELIER      2012
+#define IDM_OPEN_EDITOR       2013
+#define IDM_POMO_TOGGLE       2014
+#define IDM_POMO_RESET        2015
+#define IDM_LANG_TR           2016
+#define IDM_LANG_EN           2017
+#define IDM_WEATHER_BASE      2020
+#define IDM_WEATHER_COUNT     8
 #define IDM_FOOD_BASE         2100
 #define IDM_FOOD_COUNT        24
 #define IDM_AFFECTION_BASE    2200
@@ -41,6 +51,7 @@ using namespace Gdiplus;
 #define WM_FEED_CUSTOM        (WM_USER + 20)
 #define WM_FIGHT_CUSTOM       (WM_USER + 21)
 #define WM_LIFE_ACTION        (WM_USER + 22)
+#define WM_RELOAD_DATA        (WM_USER + 23)
 #define IDM_THEME_NORMAL      3001
 #define IDM_THEME_SEPIA       3002
 #define IDM_THEME_NEON        3003
@@ -50,6 +61,7 @@ using namespace Gdiplus;
 #define IDM_TOY_MOUSE         3007
 #define IDM_TOY_WATER         3008
 #define IDM_RENAME            3009
+#define IDM_TOY_CLEAR         3010
 
 // ── Neko States ─────────────────────────────────────────────
 enum NekoState {
@@ -60,6 +72,8 @@ enum NekoState {
     STATE_SCRATCH_WALL_S,
     STATE_SCRATCH_WALL_E,
     STATE_SCRATCH_WALL_W,
+    STATE_CLIMB_MANTLE_E,
+    STATE_CLIMB_MANTLE_W,
     STATE_TIRED,
     STATE_SLEEPING,
     STATE_N,
@@ -99,7 +113,7 @@ extern Settings     g_settings;
 extern bool         g_bVisible;
 
 // Single-Atlas Sprite Cache (~7.9 MB raw for active character ONLY!)
-extern Bitmap*      g_pAtlasBmp;
+extern Gdiplus::Bitmap* g_pAtlasBmp;
 extern int          g_atlasCellW;
 extern int          g_atlasCellH;
 extern std::wstring g_lastLoadedChar;
@@ -121,6 +135,7 @@ extern double       g_velocityX;
 extern double       g_velocityY;
 extern double       g_animTimeSec;
 extern double       g_walkPhase;
+extern double       g_climbPhase;
 extern double       g_smoothVelX;
 extern double       g_smoothVelY;
 extern double       g_bounceEnergy;
@@ -139,6 +154,8 @@ extern std::atomic<bool> g_soundPlaying;
 extern bool         g_isFighting;
 extern int          g_fightTicks;
 extern std::wstring g_fightOpponent;
+extern std::wstring g_fightHeroOverride;
+extern bool         g_debugMode;
 extern int          g_currentFoodIdx;
 extern int          g_currentEatAnimIdx;
 extern int          g_forcedKoIdx;
@@ -147,10 +164,35 @@ extern int          g_currentAffectionIdx;
 extern int          g_currentSleepIdx;
 extern int          g_affectionTicks;
 extern int          g_sleepTicks;
+extern bool         g_isBedWaking;
+extern int          g_activeToyType;     // 0=none, 1=yarn, 2=laser, 3=mouse, 4=water
+extern int          g_activeToyTicks;
+extern int          g_pomodoroMode;      // 0=off, 1=work, 2=break
+extern bool         g_pomodoroPaused;
+extern int          g_pomodoroRemainSec;
 
+void ReloadDataCatalogs();
+void LoadLanguagePack(const std::wstring& langCode);
+std::wstring Tr(const wchar_t* key, const wchar_t* fallback);
+std::wstring TrFmt(const wchar_t* key, const wchar_t* fallback, const std::wstring& p1Key, const std::wstring& p1Val,
+                   const std::wstring& p2Key = L"", const std::wstring& p2Val = L"",
+                   const std::wstring& p3Key = L"", const std::wstring& p3Val = L"");
+
+int GetFoodCount();
 int GetFoodPrice(int foodIdx);
+std::wstring GetFoodName(int foodIdx);
+
+int GetMarketItemCount();
 int GetMarketItemPrice(int itemIdx);
 int GetMarketItemBit(int itemIdx);
+std::wstring GetMarketItemSlot(int itemIdx);
+int GetMarketItemVal(int itemIdx);
+
+int GetAffectionCount();
+std::wstring GetAffectionLabel(int idx);
+
+int GetSleepCount();
+std::wstring GetSleepLabel(int idx);
 
 // ── Character Categories & Species ───────────────────────────
 enum CharCategory {
@@ -184,11 +226,12 @@ bool IsHumanoidCharacter(const std::wstring& id);
 bool IsPureCatCharacter(const std::wstring& id);
 
 // ── Shared helper functions ───────────────────────────────────
-Bitmap*      LoadPngUnlocked(const std::wstring& path);
+Gdiplus::Bitmap* LoadPngUnlocked(const std::wstring& path);
 AtlasQuery   GetAtlasAnimation(NekoState state, bool isDragging, bool isFalling, bool isFastRun = false);
 void         LoadCharacterSprite(const std::wstring& characterName);
 void         FreeCharacterSprite();
 std::wstring GetExeDir();
+std::wstring JsonEscapeW(const std::wstring& s);
 void         ApplyWindowSettings();
 
 #endif // APP_H

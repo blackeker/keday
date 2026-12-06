@@ -14,5 +14,6 @@ bool IsSpanningWindowLedge(int x, int y, double velocityY, int catSize, int& out
 
 // System audio peak (for music-dance mode)
 float GetSystemAudioPeakVolume();
+void  ReleaseThreadAudioMeter();
 
 #endif // NEKO_H

@@ -1,0 +1,32 @@
+{
+  "_info": "Keday Sevgi ve Yatakta Uyku Sahneleri — Yeni sahne eklemek icin mevcut motionPreset (0..11) veya posePreset (0..7) degerlerinden birini referans vererek kendi ozel isim/ikon/baloncuk metninizi ekleyebilirsiniz.",
+  "affectionAnimations": [
+    { "idx": 0,  "id": "headpat_melt",          "motionPreset": 0,  "icon": "hand_pat",    "label": "01 • Baş Okşama Keyfi",              "bubble": "Mmm~ Başımın okşanmasına bayılıyorum~ :heart:" },
+    { "idx": 1,  "id": "flying_kiss",           "motionPreset": 1,  "icon": "kiss",        "label": "02 • Ekrana Uçan Öpücük & Göz Kırpma", "bubble": "Chu~! Bu öpücük tam kalbine gelsin! :kiss:" },
+    { "idx": 2,  "id": "idol_neon_heart",       "motionPreset": 2,  "icon": "heart_spark", "label": "03 • İdol Zıplaması & Neon Kalp",     "bubble": "Kalbim seninle pır pır atıyor~! :heart_spark: :sparkle:" },
+    { "idx": 3,  "id": "shy_blush_twist",       "motionPreset": 3,  "icon": "blush",       "label": "04 • Utangaç Parmak Ucu & Kızarma",   "bubble": "Ş-şey... Öyle tatlı bakınca utanıyorum... :blush:" },
+    { "idx": 4,  "id": "closeup_warm_hug",      "motionPreset": 4,  "icon": "hug",         "label": "05 • Ekrana Yaklaşıp Sıcacık Sarılma", "bubble": "Gel buraya, sana sımsıkı sarılacağım~! :hug:" },
+    { "idx": 5,  "id": "ballet_twirl_peace",    "motionPreset": 5,  "icon": "sparkle",     "label": "06 • Bale Dönüşü & Zafer Pozu",       "bubble": "Ta-daa~! Senin için özel dönüşüm! :sparkle:" },
+    { "idx": 6,  "id": "cushion_cheek_melt",    "motionPreset": 6,  "icon": "cushion",     "label": "07 • Kalp Minderde Yanak Tutup Erime", "bubble": "Çok tatlısın, mutluluktan eriyorum~! :cushion:" },
+    { "idx": 7,  "id": "neko_paw_dance",        "motionPreset": 7,  "icon": "paw",         "label": "08 • Kedi Patisi (Nyaa~) Dansı",      "bubble": "Nyaa~ Nyaa~! Beni hep şımart olur mu? :paw:" },
+    { "idx": 8,  "id": "royal_curtsy",          "motionPreset": 8,  "icon": "dress",       "label": "09 • Zarif Kraliyet Reveransı",       "bubble": "Gününüz harika geçsin, efendim~ :sparkle: :heart_spark:" },
+    { "idx": 9,  "id": "pompom_cheer",          "motionPreset": 9,  "icon": "pompom",      "label": "10 • Ponponlu Amigo Tezahüratı",      "bubble": "Ganbatte~! Sana sonuna kadar inanıyorum! :pompom:" },
+    { "idx": 10, "id": "overhead_ribbon_heart", "motionPreset": 10, "icon": "heart",       "label": "11 • Baş Üstü Işıklı Dev Kalp",       "bubble": "Sana kocamaaan bir sevgi gönderiyorum! :heart:" },
+    { "idx": 11, "id": "gift_rose_bouquet",     "motionPreset": 11, "icon": "rose",        "label": "12 • Sürpriz Gül Buketi Uzatma",      "bubble": "Bu çiçekleri senin için topladım, kabul et~ :rose:" }
+  ],
+  "bedSleepAnimations": [
+    { "idx": 0, "id": "side_curl",       "posePreset": 0, "icon": "moon",    "label": "01 • Yastığa Sarılıp Yan Kıvrılma",          "bubble": "İyi geceler... Uyandırana kadar mışıl mışıl~ :moon:" },
+    { "idx": 1, "id": "back_peaceful",   "posePreset": 1, "icon": "zzz",     "label": "02 • Sırtüstü Prenses Uykusu",               "bubble": "Yastık bulut gibi yumuşacık... Zzz... :zzz:" },
+    { "idx": 2, "id": "hug_bolster",     "posePreset": 2, "icon": "pillow",  "label": "03 • Dakimakura Yastığa Bacak Atıp Sarılma", "bubble": "Sarılma yastığım sıcacık~ :pillow: :zzz:" },
+    { "idx": 3, "id": "toss_and_turn",   "posePreset": 3, "icon": "cycle",   "label": "04 • Uykusunda Sağa-Sola Dönme",             "bubble": "Mmh... Beş dakika daha... :zzz:" },
+    { "idx": 4, "id": "tucked_deep",     "posePreset": 4, "icon": "blanket", "label": "05 • Yorganın Altından Gözetleme",           "bubble": "Yorganın altı çok güvenli ve sıcak~ :blanket:" },
+    { "idx": 5, "id": "dream_kick",      "posePreset": 5, "icon": "cake",    "label": "06 • Yüzüstü Uzanıp Ayak Sallama",           "bubble": "Hihi~ Rüyamda çilekli pasta yiyorum~! :cake:" },
+    { "idx": 6, "id": "sit_nod_off",     "posePreset": 6, "icon": "moon",    "label": "07 • Yatak Kenarında Uyuklayıp İrkilme",     "bubble": "Huaaah~ Gözlerim kapanıyor... :moon:" },
+    { "idx": 7, "id": "morning_stretch", "posePreset": 7, "icon": "sunrise", "label": "08 • Yatakta Oturup Esneyerek Gerinme",      "bubble": "Mmmh~ Yatağın keyfi bambaşka! :sunrise:" }
+  ],
+  "moodSleepBubbles": {
+    "happy": "Harika bir gün oldu~ Keyifle dinleniyorum! :heart_spark: :moon:",
+    "tired": "Biraz yoruldum... Yorganın altında ısınacağım~ :moon:",
+    "normal": "İyi geceler... Uyandırana kadar mışıl mışıl~ :zzz:"
+  }
+}

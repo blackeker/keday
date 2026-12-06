@@ -46,7 +46,21 @@ void LoadSettings(Settings& settings) {
     settings.unlockedItemsMask = GetPrivateProfileIntW(L"Settings", L"unlockedItemsMask", 0, path.c_str());
     settings.activeAura = GetPrivateProfileIntW(L"Settings", L"activeAura", 0, path.c_str());
     settings.activeGear = GetPrivateProfileIntW(L"Settings", L"activeGear", 0, path.c_str());
+    settings.royalBedEnabled = GetPrivateProfileIntW(L"Settings", L"royalBedEnabled", 1, path.c_str()) != 0;
     settings.lastQuestDay = GetPrivateProfileIntW(L"Settings", L"lastQuestDay", 0, path.c_str());
+
+    GetPrivateProfileStringW(L"Settings", L"language", L"tr", buf, 64, path.c_str());
+    settings.language = buf;
+    if (settings.language.empty()) settings.language = L"tr";
+    settings.weatherMode = GetPrivateProfileIntW(L"Settings", L"weatherMode", 0, path.c_str());
+    settings.timeLighting = GetPrivateProfileIntW(L"Settings", L"timeLighting", 1, path.c_str()) != 0;
+    settings.customAccMask = GetPrivateProfileIntW(L"Settings", L"customAccMask", 0, path.c_str());
+    GetPrivateProfileStringW(L"Settings", L"customTintHex", L"", buf, 32, path.c_str());
+    settings.customTintHex = buf;
+    settings.cameraPreset = GetPrivateProfileIntW(L"Settings", L"cameraPreset", 0, path.c_str());
+    settings.pomodoroWorkMin = GetPrivateProfileIntW(L"Settings", L"pomodoroWorkMin", 25, path.c_str());
+    settings.pomodoroBreakMin = GetPrivateProfileIntW(L"Settings", L"pomodoroBreakMin", 5, path.c_str());
+    settings.pomodoroSessions = GetPrivateProfileIntW(L"Settings", L"pomodoroSessions", 0, path.c_str());
 
     if (settings.version < 3) {
         if (settings.coins <= 0) settings.coins = 250;
@@ -65,6 +79,15 @@ void LoadSettings(Settings& settings) {
     if (settings.volume > 100) settings.volume = 100;
     if (settings.accessory < 0) settings.accessory = 0;
     if (settings.accessory > 5) settings.accessory = 5;
+    if (settings.coins < 0) settings.coins = 0;
+    if (settings.activeAura < 0 || settings.activeAura > 5) settings.activeAura = 0;
+    if (settings.activeGear < 0 || settings.activeGear > 2) settings.activeGear = 0;
+    if (settings.weatherMode < 0 || settings.weatherMode > 7) settings.weatherMode = 0;
+    if (settings.customAccMask < 0) settings.customAccMask = 0;
+    if (settings.cameraPreset < 0 || settings.cameraPreset > 3) settings.cameraPreset = 0;
+    if (settings.pomodoroWorkMin < 1 || settings.pomodoroWorkMin > 120) settings.pomodoroWorkMin = 25;
+    if (settings.pomodoroBreakMin < 1 || settings.pomodoroBreakMin > 60) settings.pomodoroBreakMin = 5;
+    if (settings.pomodoroSessions < 0) settings.pomodoroSessions = 0;
 }
 
 void SaveSettings(const Settings& settings) {
@@ -89,7 +112,17 @@ void SaveSettings(const Settings& settings) {
     WritePrivateProfileStringW(L"Settings", L"unlockedItemsMask", std::to_wstring(settings.unlockedItemsMask).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"activeAura", std::to_wstring(settings.activeAura).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"activeGear", std::to_wstring(settings.activeGear).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"royalBedEnabled", std::to_wstring(settings.royalBedEnabled ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"lastQuestDay", std::to_wstring(settings.lastQuestDay).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"language", settings.language.c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"weatherMode", std::to_wstring(settings.weatherMode).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"timeLighting", std::to_wstring(settings.timeLighting ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"customAccMask", std::to_wstring(settings.customAccMask).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"customTintHex", settings.customTintHex.c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"cameraPreset", std::to_wstring(settings.cameraPreset).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"pomodoroWorkMin", std::to_wstring(settings.pomodoroWorkMin).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"pomodoroBreakMin", std::to_wstring(settings.pomodoroBreakMin).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"pomodoroSessions", std::to_wstring(settings.pomodoroSessions).c_str(), path.c_str());
 }
 
 void SetAutoStart(bool enable) {

@@ -13,7 +13,9 @@
 #include <dwmapi.h>
 #include <shellapi.h>
 #include <thread>
+#include <mutex>
 #include <atomic>
+#include <cstdint>
 #include <vector>
 #include <string>
 #include <cmath>
@@ -26,11 +28,23 @@
 #define DWMWA_CLOAKED 14
 #endif
 
-static CRITICAL_SECTION       s_cs;
-static bool                   s_csInit = false;
+struct PetOverlayState {
+    HWND mainWnd = NULL;
+    int  catSize = BASE_CAT_SIZE;
+    RECT wndRect = { 0, 0, 0, 0 };
+};
+
+static std::mutex             s_snapMtx;
 static VideoTrackSnapshot     s_snap;
+static std::mutex             s_overlayMtx;
+static PetOverlayState        s_overlay;
 static std::atomic<bool>      s_stopWorker{false};
 static std::thread            s_workerThread;
+
+static PetOverlayState ReadOverlayState() {
+    std::lock_guard<std::mutex> lk(s_overlayMtx);
+    return s_overlay;
+}
 
 static std::wstring ToLowerStr(std::wstring s) {
     if (!s.empty()) CharLowerBuffW(&s[0], (DWORD)s.size());
@@ -55,8 +69,8 @@ static std::wstring GetExeLower(HWND hwnd) {
     return out;
 }
 
-static bool IsIgnoredShellOrCloaked(HWND hwnd) {
-    if (!hwnd || hwnd == g_hMainWnd || !IsWindowVisible(hwnd) || IsIconic(hwnd)) return true;
+static bool IsIgnoredShellOrCloaked(HWND hwnd, HWND mainWnd) {
+    if (!hwnd || hwnd == mainWnd || !IsWindowVisible(hwnd) || IsIconic(hwnd)) return true;
     DWORD cloaked = 0;
     if (SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) && cloaked != 0)
         return true;
@@ -65,7 +79,7 @@ static bool IsIgnoredShellOrCloaked(HWND hwnd) {
     std::wstring cls(clsBuf);
     return (cls == L"Progman" || cls == L"WorkerW" || cls == L"Shell_TrayWnd" ||
             cls == L"Shell_SecondaryTrayWnd" || cls == L"KedaySettingsWndClass" ||
-            cls == L"KedayMainWindowClass");
+            cls == L"KedayModernSettingsClass" || cls == L"KedayMainWindowClass");
 }
 
 enum VideoWndKind {
@@ -74,8 +88,8 @@ enum VideoWndKind {
     VWND_BROWSER        // Video lives inside a specific DOM <div> / <video> sub-rect!
 };
 
-static VideoWndKind ClassifyVideoWindow(HWND hwnd, bool audioActive, bool isForeground) {
-    if (IsIgnoredShellOrCloaked(hwnd)) return VWND_NONE;
+static VideoWndKind ClassifyVideoWindow(HWND hwnd, HWND mainWnd, bool audioActive, bool isForeground) {
+    if (IsIgnoredShellOrCloaked(hwnd, mainWnd)) return VWND_NONE;
 
     RECT rc = {};
     if (!GetWindowRect(hwnd, &rc)) return VWND_NONE;
@@ -136,7 +150,7 @@ static VideoWndKind ClassifyVideoWindow(HWND hwnd, bool audioActive, bool isFore
 
 // Find Chromium's exact webpage viewport child HWND (excludes tabs, address bar, Vivaldi sidebars!)
 static RECT GetWebViewportScreenRect(HWND hBrowserWnd) {
-    struct ChildSearch { HWND best; int bestArea; } cs = { NULL, 0 };
+    struct ChildSearch { HWND best; int64_t bestArea; } cs = { NULL, 0 };
     EnumChildWindows(hBrowserWnd, [](HWND hChild, LPARAM lp) -> BOOL {
         if (!IsWindowVisible(hChild)) return TRUE;
         wchar_t cls[128] = {};
@@ -144,7 +158,9 @@ static RECT GetWebViewportScreenRect(HWND hBrowserWnd) {
         if (wcscmp(cls, L"Chrome_RenderWidgetHostHWND") == 0) {
             RECT r = {};
             if (GetWindowRect(hChild, &r)) {
-                int area = (r.right - r.left) * (r.bottom - r.top);
+                int64_t w = static_cast<int64_t>(r.right) - static_cast<int64_t>(r.left);
+                int64_t h = static_cast<int64_t>(r.bottom) - static_cast<int64_t>(r.top);
+                int64_t area = (w > 0 && h > 0) ? (w * h) : 0;
                 auto* s = reinterpret_cast<ChildSearch*>(lp);
                 if (area > s->bestArea) {
                     s->bestArea = area;
@@ -174,7 +190,7 @@ static std::wstring BstrToLower(BSTR b) {
 }
 
 // Engine A: Query Windows UIAutomation at sample points inside the webpage to find exact <video>/#movie_player <div>!
-static bool FindDomVideoRectUIA(IUIAutomation* pUia, IUIAutomationTreeWalker* pWalker, const RECT& rcWeb, RECT& outRect) {
+static bool FindDomVideoRectUIA(IUIAutomation* pUia, IUIAutomationTreeWalker* pWalker, const RECT& rcWeb, const RECT& rcKeday, RECT& outRect) {
     if (!pUia || !pWalker) return false;
     int webW = rcWeb.right - rcWeb.left;
     int webH = rcWeb.bottom - rcWeb.top;
@@ -189,17 +205,17 @@ static bool FindDomVideoRectUIA(IUIAutomation* pUia, IUIAutomationTreeWalker* pW
     int bestScore = 0;
     RECT bestRect = { 0, 0, 0, 0 };
 
-    // Avoid probing points currently covered by Keday's own window!
-    RECT rcKeday = {};
-    if (g_hMainWnd && IsWindowVisible(g_hMainWnd)) GetWindowRect(g_hMainWnd, &rcKeday);
-
     for (int i = 0; i < 6; ++i) {
         POINT pt = {
             rcWeb.left + (LONG)(webW * sampleUV[i][0]),
             rcWeb.top  + (LONG)(webH * sampleUV[i][1])
         };
         if (PtInRect(&rcKeday, pt)) {
-            pt.x = std::min(rcWeb.right - 20L, pt.x + 160L);
+            LONG rightShift = rcKeday.right + 16L;
+            LONG leftShift  = rcKeday.left - 16L;
+            if (rightShift < rcWeb.right - 20L) pt.x = rightShift;
+            else if (leftShift > rcWeb.left + 20L) pt.x = leftShift;
+            else continue;
         }
 
         IUIAutomationElement* cur = nullptr;
@@ -297,10 +313,17 @@ class MotionDeltaTracker {
     RECT                 m_lastWeb  = { 0, 0, 0, 0 };
 
 public:
+    MotionDeltaTracker(const MotionDeltaTracker&) = delete;
+    MotionDeltaTracker& operator=(const MotionDeltaTracker&) = delete;
+    MotionDeltaTracker(MotionDeltaTracker&&) = delete;
+    MotionDeltaTracker& operator=(MotionDeltaTracker&&) = delete;
+
     MotionDeltaTracker() : m_prev(GW * GH, 0), m_heat(GW * GH, 0.0f) {
         HDC scr = GetDC(NULL);
-        m_memDC = CreateCompatibleDC(scr);
-        ReleaseDC(NULL, scr);
+        if (scr) {
+            m_memDC = CreateCompatibleDC(scr);
+            ReleaseDC(NULL, scr);
+        }
 
         BITMAPINFO bmi = {};
         bmi.bmiHeader.biSize        = sizeof(BITMAPINFOHEADER);
@@ -321,8 +344,12 @@ public:
     ~MotionDeltaTracker() {
         if (m_memDC) {
             if (m_old) SelectObject(m_memDC, m_old);
-            if (m_dib) DeleteObject(m_dib);
             DeleteDC(m_memDC);
+            m_memDC = NULL;
+        }
+        if (m_dib) {
+            DeleteObject(m_dib);
+            m_dib = NULL;
         }
     }
 
@@ -331,7 +358,7 @@ public:
         m_lastHwnd = NULL;
     }
 
-    bool Sample(HWND hwnd, const RECT& rcWeb, RECT& outVideoRect) {
+    bool Sample(HWND hwnd, const RECT& rcWeb, const RECT& kMask, RECT& outVideoRect) {
         if (!m_memDC || !m_px) return false;
         int webW = rcWeb.right - rcWeb.left;
         int webH = rcWeb.bottom - rcWeb.top;
@@ -344,6 +371,7 @@ public:
                              std::abs(rcWeb.bottom - m_lastWeb.bottom) < 8);
 
         HDC scr = GetDC(NULL);
+        if (!scr) return false;
         BOOL ok = StretchBlt(m_memDC, 0, 0, GW, GH, scr, rcWeb.left, rcWeb.top, webW, webH, SRCCOPY);
         ReleaseDC(NULL, scr);
         if (!ok) return false;
@@ -355,15 +383,6 @@ public:
             m_lastWeb  = rcWeb;
             return false;
         }
-
-        // Mask out Keday's own character rectangle so Keday's 3D motion is never mistaken for video!
-        int catSz = BASE_CAT_SIZE * g_settings.size / 100;
-        RECT kMask = {
-            (LONG)g_nekoX - 35,
-            (LONG)g_nekoY - 65,
-            (LONG)g_nekoX + catSz + 35,
-            (LONG)g_nekoY + catSz + 20
-        };
 
         for (int gy = 0; gy < GH; ++gy) {
             int sy = rcWeb.top + (gy * webH) / GH;
@@ -430,7 +449,7 @@ public:
     }
 };
 
-static bool CheckPerimeterRoom(const RECT& vr) {
+static bool CheckPerimeterRoom(const RECT& vr, int catSz) {
     POINT center = { (vr.left + vr.right) / 2, (vr.top + vr.bottom) / 2 };
     HMONITOR hMon = MonitorFromPoint(center, MONITOR_DEFAULTTONEAREST);
     MONITORINFO mi = {};
@@ -438,7 +457,6 @@ static bool CheckPerimeterRoom(const RECT& vr) {
     RECT rw = { 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
     if (GetMonitorInfoW(hMon, &mi)) rw = mi.rcWork;
 
-    int catSz = BASE_CAT_SIZE * g_settings.size / 100;
     bool roomTop    = (vr.top - rw.top) >= (catSz - 24);
     bool roomBottom = (rw.bottom - vr.bottom) >= (catSz + 24);
     bool roomLeft   = (vr.left - rw.left) >= (catSz + 8);
@@ -461,6 +479,7 @@ static void VideoTrackerThreadMain() {
 
     while (!s_stopWorker.load(std::memory_order_relaxed)) {
         ULONGLONG now = GetTickCount64();
+        PetOverlayState ov = ReadOverlayState();
 
         if (!g_soundPlaying.load(std::memory_order_relaxed)) {
             float peak = GetSystemAudioPeakVolume();
@@ -477,8 +496,10 @@ static void VideoTrackerThreadMain() {
         HWND fg = GetForegroundWindow();
         HWND targetWnd = NULL;
         VideoWndKind targetKind = VWND_NONE;
+        bool targetIsForeground = false;
 
-        if (fg && !IsIgnoredShellOrCloaked(fg)) {
+        if (fg && !IsIgnoredShellOrCloaked(fg, ov.mainWnd)) {
+            targetKind = ClassifyVideoWindow(fg, ov.mainWnd, audioActive, true);
             RECT rcFg = {};
             if (FAILED(DwmGetWindowAttribute(fg, DWMWA_EXTENDED_FRAME_BOUNDS, &rcFg, sizeof(rcFg)))) {
                 GetWindowRect(fg, &rcFg);
@@ -497,21 +518,24 @@ static void VideoTrackerThreadMain() {
                                    mi.rcWork.bottom != mi.rcMonitor.bottom);
                 if (coversMonitor) {
                     LONG st = GetWindowLongW(fg, GWL_STYLE);
-                    if (hasTaskbar || !(st & WS_CAPTION) || ClassifyVideoWindow(fg, audioActive, true) != VWND_NONE) {
+                    if (hasTaskbar || !(st & WS_CAPTION) || targetKind != VWND_NONE) {
                         isFs = true;
                     }
                 }
             }
-            targetKind = ClassifyVideoWindow(fg, audioActive, true);
-            if (targetKind != VWND_NONE) targetWnd = fg;
+            if (targetKind != VWND_NONE) {
+                targetWnd = fg;
+                targetIsForeground = true;
+            }
         }
 
         if (!targetWnd && !isFs) {
-            struct EnumData { HWND fg; bool audio; HWND wnd; VideoWndKind kind; } ed = { fg, audioActive, NULL, VWND_NONE };
+            // Only look for visible floating PiP / dedicated media players when foreground isn't a browser video
+            struct EnumData { HWND mainWnd; HWND fg; bool audio; HWND wnd; VideoWndKind kind; } ed = { ov.mainWnd, fg, audioActive, NULL, VWND_NONE };
             EnumWindows([](HWND h, LPARAM lp) -> BOOL {
                 auto* d = reinterpret_cast<EnumData*>(lp);
-                VideoWndKind k = ClassifyVideoWindow(h, d->audio, h == d->fg);
-                if (k != VWND_NONE) {
+                VideoWndKind k = ClassifyVideoWindow(h, d->mainWnd, d->audio, h == d->fg);
+                if (k == VWND_PIP_OR_PLAYER) {
                     d->wnd = h;
                     d->kind = k;
                     return FALSE;
@@ -540,18 +564,19 @@ static void VideoTrackerThreadMain() {
                     gotRect  = (rawVideo.right - rawVideo.left > 120 && rawVideo.bottom - rawVideo.top > 80);
                 }
                 motionTracker.Reset();
-            } else if (targetKind == VWND_BROWSER) {
+            } else if (targetKind == VWND_BROWSER && targetIsForeground) {
                 RECT rcWeb = GetWebViewportScreenRect(targetWnd);
                 // 1. Try pixel-exact UIAutomation <video> / #movie_player <div> bounds!
-                if (FindDomVideoRectUIA(pUia, pWalker, rcWeb, rawVideo)) {
+                if (FindDomVideoRectUIA(pUia, pWalker, rcWeb, ov.wndRect, rawVideo)) {
                     gotRect = true;
-                }
-                // 2. Fallback to 160x90 real-time moving video pixel bounds!
-                RECT motionRect = {};
-                bool gotMotion = motionTracker.Sample(targetWnd, rcWeb, motionRect);
-                if (!gotRect && gotMotion) {
-                    rawVideo = motionRect;
-                    gotRect  = true;
+                    motionTracker.Reset();
+                } else {
+                    // 2. Fallback to 160x90 real-time moving video pixel bounds ONLY if UIA didn't find it!
+                    RECT motionRect = {};
+                    if (motionTracker.Sample(targetWnd, rcWeb, ov.wndRect, motionRect)) {
+                        rawVideo = motionRect;
+                        gotRect  = true;
+                    }
                 }
             }
 
@@ -571,7 +596,7 @@ static void VideoTrackerThreadMain() {
                 }
                 nextSnap.hasVideo     = true;
                 nextSnap.videoRect    = smoothedRect;
-                nextSnap.hasPerimeter = CheckPerimeterRoom(smoothedRect);
+                nextSnap.hasPerimeter = CheckPerimeterRoom(smoothedRect, ov.catSize);
             } else {
                 hasSmoothed = false;
             }
@@ -580,10 +605,9 @@ static void VideoTrackerThreadMain() {
             motionTracker.Reset();
         }
 
-        if (s_csInit) {
-            EnterCriticalSection(&s_cs);
+        {
+            std::lock_guard<std::mutex> lk(s_snapMtx);
             s_snap = nextSnap;
-            LeaveCriticalSection(&s_cs);
         }
 
         for (int w = 0; w < 6 && !s_stopWorker.load(std::memory_order_relaxed); ++w) {
@@ -591,35 +615,31 @@ static void VideoTrackerThreadMain() {
         }
     }
 
+    ReleaseThreadAudioMeter();
     if (pWalker) pWalker->Release();
     if (pUia) pUia->Release();
     if (SUCCEEDED(hrCo)) CoUninitialize();
 }
 
+void UpdateVideoTrackerOverlay(HWND mainWnd, int catSize, const RECT& windowRect) {
+    std::lock_guard<std::mutex> lk(s_overlayMtx);
+    s_overlay.mainWnd = mainWnd;
+    s_overlay.catSize = std::max(32, catSize);
+    s_overlay.wndRect = windowRect;
+}
+
 void InitVideoTracker() {
-    if (!s_csInit) {
-        InitializeCriticalSection(&s_cs);
-        s_csInit = true;
-    }
-    s_stopWorker.store(false);
+    if (s_workerThread.joinable()) return;
+    s_stopWorker.store(false, std::memory_order_release);
     s_workerThread = std::thread(VideoTrackerThreadMain);
 }
 
 void ShutdownVideoTracker() {
-    s_stopWorker.store(true);
+    s_stopWorker.store(true, std::memory_order_release);
     if (s_workerThread.joinable()) s_workerThread.join();
-    if (s_csInit) {
-        DeleteCriticalSection(&s_cs);
-        s_csInit = false;
-    }
 }
 
 VideoTrackSnapshot GetVideoTrackSnapshot() {
-    VideoTrackSnapshot copy;
-    if (s_csInit) {
-        EnterCriticalSection(&s_cs);
-        copy = s_snap;
-        LeaveCriticalSection(&s_cs);
-    }
-    return copy;
+    std::lock_guard<std::mutex> lk(s_snapMtx);
+    return s_snap;
 }
