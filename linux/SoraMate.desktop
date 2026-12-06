@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SoraMate
+Comment=Interactive 3D Desktop Anime Companion Studio
+Exec=SoraMate
+Icon=soramate
+Terminal=false
+Categories=Utility;Amusement;
+StartupNotify=false

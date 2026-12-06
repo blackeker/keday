@@ -6,6 +6,8 @@ Thumbs.db
 .vscode/
 .idea/
 build/
+build_linux/
+dist_linux/
 *.o
 *.log
 *.tmp
