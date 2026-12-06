@@ -172,7 +172,10 @@ async function ensureSharedMotionsLoaded() {
       }
     } catch (e) {}
 
-    const vrmaNames = ['PeaceSign', 'RunwayModel', 'SurpriseWave', 'FingerGun', 'Showcase', 'Warmup', 'Ceaser'];
+    const vrmaNames = [
+      'PeaceSign', 'RunwayModel', 'SurpriseWave', 'FingerGun', 'Showcase', 'Warmup', 'Ceaser',
+      'Blush', 'Clapping', 'Goodbye', 'Jump', 'LookAround', 'Relax', 'Sleepy', 'Surprised', 'Thinking',
+    ];
     await Promise.all(vrmaNames.map(async (name) => {
       try {
         const g = await gltfLoader.loadAsync(`/motions/${name}.vrma`);
@@ -677,6 +680,20 @@ let smoothCurNY = 0;
 let turnLeadHead = 0;
 let accelPitchSmooth = 0;
 let loadSeq = 0;
+let isLoadingChar = false;
+let queuedCharId = '';
+let lazyRetargetRaf = 0;
+
+// ── URL Parameters & Interactive 3D Preview State ───────────────
+const urlParams = new URLSearchParams(location.search);
+const urlChar = urlParams.get('char');
+const isPreviewMode = urlParams.get('preview') === '1';
+let previewYaw = 0;
+let previewZoomZ = 3.85;
+let previewTargetZoomZ = 3.85;
+let previewDragging = false;
+let previewLastX = 0;
+let previewLockedIdle = 'auto';
 
 // ── Engine / C++ Synced State ───────────────────────────────────
 const state = {
@@ -721,6 +738,7 @@ const state = {
   musicMode: false,
   audioPeak: 0,
   batterySaverActive: false,
+  ecchiMode: false,
 };
 let lastAppliedOpacity = -1;
 let lastAppliedDarkMode = null;
@@ -794,14 +812,21 @@ window.addEventListener('error', (e) => logStage('WIN_ERR: ' + e.message, true))
 window.addEventListener('unhandledrejection', (e) => logStage('REJ: ' + e.reason, true));
 
 async function loadCharacter(charId) {
-  if (charId === currentCharId) return;
-  currentCharId = charId;
+  if (!charId) return;
+  if (charId === currentCharId && !isLoadingChar) return;
+  if (isLoadingChar) {
+    // Single-flight queue: never run concurrent 16 MB GLTF parses on main thread!
+    queuedCharId = charId;
+    return;
+  }
+
+  isLoadingChar = true;
+  queuedCharId = '';
   const seq = ++loadSeq;
-
-  await ensureSharedMotionsLoaded();
-  if (seq !== loadSeq) return;
-
-  disposeCurrentModel();
+  if (lazyRetargetRaf) {
+    cancelAnimationFrame(lazyRetargetRaf);
+    lazyRetargetRaf = 0;
+  }
 
   let url = '';
   let spec = CHARACTER_SPECS[charId];
@@ -816,17 +841,29 @@ async function loadCharacter(charId) {
   }
 
   try {
+    await ensureSharedMotionsLoaded();
+    if (seq !== loadSeq || (queuedCharId && queuedCharId !== charId)) return;
+
+    // Keep previous character smoothly visible while loading next binary from disk
     const gltf = await gltfLoader.loadAsync(url);
-    if (seq !== loadSeq) {
+    // Yield 1 animation frame before swapping so UI stays responsive at 60 FPS
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    if (seq !== loadSeq || (queuedCharId && queuedCharId !== charId)) {
       if (gltf.userData?.vrm) VRMUtils.deepDispose(gltf.userData.vrm.scene);
       else if (gltf.scene) disposeObject3D(gltf.scene);
       return;
     }
 
+    if (typeof customClipPlayer !== 'undefined' && customClipPlayer?.stop) {
+      try { customClipPlayer.stop(); } catch (_) {}
+    }
+    disposeCurrentModel();
+    currentCharId = charId;
+
     const vrm = gltf.userData?.vrm || null;
     if (vrm) {
-      VRMUtils.removeUnnecessaryVertices(vrm.scene);
-      VRMUtils.removeUnnecessaryJoints(vrm.scene);
+      // Skip removeUnnecessaryVertices/Joints which stall the CPU for 500-1500ms on switch!
       VRMUtils.rotateVRM0(vrm);
       vrm.scene.traverse((obj) => { obj.frustumCulled = false; });
 
@@ -858,8 +895,10 @@ async function loadCharacter(charId) {
       }
 
       modelForwardYaw = 0;
-      currentYaw = 0;
-      rootPivot.rotation.y = 0;
+      if (!isPreviewMode) {
+        currentYaw = 0;
+        rootPivot.rotation.y = 0;
+      }
 
       styleVrmMaterials(vrm, spec);
       const gear = attachNekoGear(vrm, spec);
@@ -874,31 +913,70 @@ async function loadCharacter(charId) {
       currentModel = vrm.scene;
       rootPivot.add(vrm.scene);
 
-      // Build AnimationMixer & bind clips
+      // Build AnimationMixer & bind ONLY critical clips (idle + walk) synchronously (<15ms)!
       currentMixer = new THREE.AnimationMixer(vrm.scene);
       const addClip = (key, clip) => {
-        if (!clip) return;
+        if (!clip || !currentMixer || vrm !== currentVrm) return;
         const act = currentMixer.clipAction(clip);
         currentActions[key] = act;
       };
 
-      if (mixamoRawClips.idle)       addClip('idle',       retargetMixamoClip(mixamoRawClips.idle, vrm, mixamoScene));
-      if (mixamoRawClips.walk)       addClip('walk',       retargetMixamoClip(mixamoRawClips.walk, vrm, mixamoScene));
-      if (mixamoRawClips.run)        addClip('run',        retargetMixamoClip(mixamoRawClips.run, vrm, mixamoScene));
-      if (mixamoRawClips.agree)      addClip('agree',      retargetMixamoClip(mixamoRawClips.agree, vrm, mixamoScene));
-      if (mixamoRawClips.headshake)  addClip('headshake',  retargetMixamoClip(mixamoRawClips.headshake, vrm, mixamoScene));
-      if (mixamoRawClips.sad_pose)   addClip('sad_pose',   retargetMixamoClip(mixamoRawClips.sad_pose, vrm, mixamoScene));
-      if (mixamoRawClips.sneak_pose) addClip('sneak_pose', retargetMixamoClip(mixamoRawClips.sneak_pose, vrm, mixamoScene));
-      if (mixamoRawClips.dance)      addClip('dance',      retargetMixamoClip(mixamoRawClips.dance, vrm, mixamoRawClips.danceScene || mixamoScene));
+      if (mixamoRawClips.idle) addClip('idle', retargetMixamoClip(mixamoRawClips.idle, vrm, mixamoScene));
+      if (mixamoRawClips.walk) addClip('walk', retargetMixamoClip(mixamoRawClips.walk, vrm, mixamoScene));
+
+      if (!isPreviewMode || previewLockedIdle === 'auto') {
+        idleVarietyClip = 'idle';
+        idleEmoteHoldTimer = 0;
+      }
+      playClip('idle', 0);
+
+      // Lazily retarget all remaining 20+ Mixamo & VRMA clips (1 clip per animation frame, zero UI freeze!)
+      const retargetTasks = [];
+      if (mixamoRawClips.run)        retargetTasks.push(() => addClip('run',        retargetMixamoClip(mixamoRawClips.run, vrm, mixamoScene)));
+      if (mixamoRawClips.agree)      retargetTasks.push(() => addClip('agree',      retargetMixamoClip(mixamoRawClips.agree, vrm, mixamoScene)));
+      if (mixamoRawClips.headshake)  retargetTasks.push(() => addClip('headshake',  retargetMixamoClip(mixamoRawClips.headshake, vrm, mixamoScene)));
+      if (mixamoRawClips.sad_pose)   retargetTasks.push(() => addClip('sad_pose',   retargetMixamoClip(mixamoRawClips.sad_pose, vrm, mixamoScene)));
+      if (mixamoRawClips.sneak_pose) retargetTasks.push(() => addClip('sneak_pose', retargetMixamoClip(mixamoRawClips.sneak_pose, vrm, mixamoScene)));
+      if (mixamoRawClips.dance)      retargetTasks.push(() => addClip('dance',      retargetMixamoClip(mixamoRawClips.dance, vrm, mixamoRawClips.danceScene || mixamoScene)));
 
       for (const [k, anim] of Object.entries(vrmaRawCache)) {
-        try {
-          const clip = normalizeVrmaHips(createVRMAnimationClip(anim, vrm), vrm);
-          addClip(k.toLowerCase(), clip);
-        } catch (e) {}
+        const lowerK = k.toLowerCase();
+        retargetTasks.push(() => {
+          try {
+            const clip = normalizeVrmaHips(createVRMAnimationClip(anim, vrm), vrm);
+            addClip(lowerK, clip);
+            if (isPreviewMode && previewLockedIdle === lowerK && currentActions[lowerK]) {
+              playClip(lowerK, 0.35, 0.96);
+            }
+          } catch (e) {}
+        });
       }
 
-      playClip('idle', 0);
+      let taskIdx = 0;
+      const pumpRetarget = () => {
+        if (seq !== loadSeq || vrm !== currentVrm) {
+          lazyRetargetRaf = 0;
+          return;
+        }
+        if (taskIdx < retargetTasks.length) {
+          retargetTasks[taskIdx++]();
+          lazyRetargetRaf = requestAnimationFrame(pumpRetarget);
+        } else {
+          lazyRetargetRaf = 0;
+          if (!isPreviewMode && hasCompletedFirstLoad && state.nekoState === 'idle' && !fightEngine.active) {
+            const entranceClips = state.ecchiMode
+              ? ['blush', 'runwaymodel', 'showcase', 'peacesign', 'fingergun']
+              : ['showcase', 'peacesign', 'surprisewave', 'fingergun'];
+            const availEnt = entranceClips.filter((k) => currentActions[k]);
+            if (availEnt.length > 0) {
+              idleVarietyClip = availEnt[Math.floor(Math.random() * availEnt.length)];
+              idleEmoteHoldTimer = 3.2;
+              playClip(idleVarietyClip, 0.25, 1.0);
+            }
+          }
+        }
+      };
+      lazyRetargetRaf = requestAnimationFrame(pumpRetarget);
     } else {
       // Rigged 3D Animal GLB
       const obj = gltf.scene;
@@ -922,8 +1000,10 @@ async function loadCharacter(charId) {
       obj.position.y -= box2.min.y;
 
       modelForwardYaw = 0;
-      currentYaw = 0;
-      rootPivot.rotation.y = 0;
+      if (!isPreviewMode) {
+        currentYaw = 0;
+        rootPivot.rotation.y = 0;
+      }
 
       currentModel = obj;
       rootPivot.add(obj);
@@ -945,18 +1025,23 @@ async function loadCharacter(charId) {
       }
     }
     applyVisualTheme();
-    if (hasCompletedFirstLoad) {
+    if (!isPreviewMode && hasCompletedFirstLoad) {
       lifeEngine.triggerCharacterTransform();
-      const entranceClips = ['showcase', 'peacesign', 'surprisewave', 'fingergun'];
-      const availEnt = entranceClips.filter((k) => currentActions[k]);
-      if (availEnt.length > 0) {
-        playClip(availEnt[Math.floor(Math.random() * availEnt.length)], 0.18, 1.1);
-      }
     }
     hasCompletedFirstLoad = true;
+    if (isPreviewMode && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'previewLoaded', charId }, '*');
+    }
   } catch (err) {
     if (seq === loadSeq) currentCharId = '';
     logStage('Model load failed: ' + (err?.stack || err), true);
+  } finally {
+    isLoadingChar = false;
+    if (queuedCharId && queuedCharId !== currentCharId) {
+      const nextChar = queuedCharId;
+      queuedCharId = '';
+      setTimeout(() => loadCharacter(nextChar), 0);
+    }
   }
 }
 
@@ -1011,6 +1096,11 @@ function applyVisualTheme() {
     const tintCol = new THREE.Color(state.customTintHex);
     rimLight.color.lerp(tintCol, 0.78);
     fillLight.color.lerp(tintCol, 0.42);
+  }
+  if (state.ecchiMode) {
+    // Tasteful anime rom-com warm rose-pink rim & blush fill aura
+    rimLight.color.lerp(new THREE.Color(0xff77b7), 0.58);
+    fillLight.color.lerp(new THREE.Color(0xffc2dd), 0.48);
   }
   canvas.style.opacity = String(state.opacity);
 }
@@ -1163,9 +1253,11 @@ function rebuildAtelierAccessories() {
 }
 
 // ── Map C++ NekoState to 3D Animation & Yaw ─────────────────────
-let idleVarietyTimer = 24.0;
+let idleVarietyTimer = 14.0;
 let idleEmoteHoldTimer = 0.0;
 let idleVarietyClip  = 'idle';
+let lastProceduralIdle = 'shy';
+const PROCEDURAL_IDLES = new Set(['shy', 'hair_flip_wink', 'heart_hands', 'hip_sway_hum', 'flirty_tease']);
 
 function updateAnimationFromState() {
   if (!currentModel) return;
@@ -1467,16 +1559,59 @@ function applyProceduralPoses(vrm, dt, t) {
     climbGripGroup.visible = false;
   }
 
-  // 3. Gentle Idle Shy Pose
-  const isExtra = (state.nekoState === 'idle' && idleVarietyClip === 'shy');
-  extraPoseBlend = THREE.MathUtils.lerp(extraPoseBlend, isExtra ? 1.0 : 0.0, Math.min(1, dt * 3.5));
+  // 3. Rich Procedural Idle Choreographies (Shy, Hair-Flip Wink, Heart Hands, Hip-Sway Hum, Flirty Tease)
+  const isExtra = (state.nekoState === 'idle' && PROCEDURAL_IDLES.has(idleVarietyClip));
+  if (isExtra) lastProceduralIdle = idleVarietyClip;
+  extraPoseBlend = THREE.MathUtils.lerp(extraPoseBlend, isExtra ? 1.0 : 0.0, 1 - Math.exp(-5.0 * dt));
   if (extraPoseBlend > 0.01) {
-    const tilt = Math.sin(t * 1.4) * 0.06;
-    setVrmBoneLerp(vrm, 'head', 0.10, tilt, 0.10, extraPoseBlend);
-    setVrmBoneLerp(vrm, 'leftUpperArm',  -0.35, -0.25, -1.05, extraPoseBlend);
-    setVrmBoneLerp(vrm, 'rightUpperArm', -0.35,  0.25,  1.05, extraPoseBlend);
-    setVrmBoneLerp(vrm, 'leftLowerArm',  -0.85, -0.20,  0.0,  extraPoseBlend);
-    setVrmBoneLerp(vrm, 'rightLowerArm', -0.85,  0.20,  0.0,  extraPoseBlend);
+    const poseName = isExtra ? idleVarietyClip : lastProceduralIdle;
+    if (poseName === 'shy') {
+      const tilt = Math.sin(t * 1.4) * 0.06;
+      setVrmBoneLerp(vrm, 'head', 0.12, tilt, 0.11, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'spine', 0.05, Math.sin(t * 1.1) * 0.05, 0, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'leftUpperArm',  -0.35, -0.25, -1.05, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'rightUpperArm', -0.35,  0.25,  1.05, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'leftLowerArm',  -0.85, -0.20,  0.0,  extraPoseBlend);
+      setVrmBoneLerp(vrm, 'rightLowerArm', -0.85,  0.20,  0.0,  extraPoseBlend);
+    } else if (poseName === 'hair_flip_wink') {
+      const sweep = Math.sin(t * 2.2) * 0.04;
+      setVrmBoneLerp(vrm, 'hips',  0.0,  0.08, -0.06, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'spine', -0.04, -0.06, 0.06, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'head',  -0.06, -0.14, 0.16 + sweep * 0.6, extraPoseBlend);
+      // Right hand gracefully sweeps hair beside cheek, left hand rests on hip
+      solveArmIK(vrm, false, 0.16 + sweep * 0.4, 0.24 + sweep * 0.5, 0.10, -0.85, -0.20, -0.25, extraPoseBlend);
+      solveArmIK(vrm, true, -0.19, -0.18, 0.02, 0.90, -0.15, -0.30, extraPoseBlend);
+    } else if (poseName === 'heart_hands') {
+      const pulse = Math.sin(t * 3.4) * 0.014;
+      setVrmBoneLerp(vrm, 'spine', 0.04, 0, Math.sin(t * 1.7) * 0.04, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'head',  0.05, Math.sin(t * 1.7) * 0.07, -0.10, extraPoseBlend);
+      // Both hands form a cute anime heart right in front of the upper chest
+      solveArmIK(vrm, true,  -0.055, 0.04 + pulse, 0.24,  0.65, -0.55, 0.15, extraPoseBlend);
+      solveArmIK(vrm, false,  0.055, 0.04 + pulse, 0.24, -0.65, -0.55, 0.15, extraPoseBlend);
+    } else if (poseName === 'hip_sway_hum') {
+      const sway = Math.sin(t * 3.2);
+      const bob = Math.abs(Math.cos(t * 3.2)) * 0.025;
+      if (hips) hips.position.x = THREE.MathUtils.lerp(hips.position.x, sway * 0.045, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'hips',  0.0,  sway * 0.10, sway * 0.08, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'spine', 0.02, -sway * 0.08, -sway * 0.06, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'chest', -bob, -sway * 0.05, 0, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'head',  -0.04 + bob * 1.2, sway * 0.12, -sway * 0.10, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'leftUpperArm',  -0.18 + sway * 0.14, 0, -1.02 - sway * 0.08, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'rightUpperArm', -0.18 - sway * 0.14, 0,  1.02 - sway * 0.08, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'leftLowerArm',  -0.65, -0.15, 0, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'rightLowerArm', -0.65,  0.15, 0, extraPoseBlend);
+    } else if (poseName === 'flirty_tease') {
+      // Tasteful PG-13 anime rom-com pose: gentle hip-pop, cheek finger tap, playful lean & wink
+      const sway = Math.sin(t * 2.1);
+      if (hips) hips.position.x = THREE.MathUtils.lerp(hips.position.x, 0.04 + sway * 0.018, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'hips',  0.04,  0.14, -0.11, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'spine', 0.08, -0.10,  0.09, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'chest', 0.05, -0.05,  0.04, extraPoseBlend);
+      setVrmBoneLerp(vrm, 'head',  0.06,  0.12 + sway * 0.05, -0.15, extraPoseBlend);
+      // Right hand softly touches cheek/chin, left hand rests stylishly on hip
+      solveArmIK(vrm, false, 0.09, 0.19 + Math.sin(t * 2.8) * 0.012, 0.17, -0.55, -0.60, 0.15, extraPoseBlend);
+      solveArmIK(vrm, true, -0.18, -0.17, 0.03, 0.88, -0.20, -0.28, extraPoseBlend);
+    }
   }
 
   // 4. Natural Seated Pose (Tired, Coding with lively typing hands, Box)
@@ -1592,15 +1727,25 @@ function updateVrmMicroLife(dt, t) {
     const isHappy = HAPPY_STATES.has(state.nekoState);
     const isSurprised = state.isDragging || state.isFalling;
     const isSleepy = SLEEPY_STATES.has(state.nekoState);
+    const isIdleState = (state.nekoState === 'idle' && !state.isDragging && !state.isFalling);
+    const idleWink = isIdleState && (idleVarietyClip === 'hair_flip_wink' || idleVarietyClip === 'flirty_tease');
+    const idleHappy = isIdleState && (
+      idleVarietyClip === 'blush' || idleVarietyClip === 'shy' || idleVarietyClip === 'heart_hands' ||
+      idleVarietyClip === 'peacesign' || idleVarietyClip === 'clapping' || idleVarietyClip === 'hip_sway_hum' ||
+      idleVarietyClip === 'surprisewave' || idleVarietyClip === 'fingergun' || idleVarietyClip === 'runwaymodel'
+    );
+    const idleRelax = isIdleState && (idleVarietyClip === 'sleepy' || idleVarietyClip === 'relax');
+    const idleSurprised = isIdleState && idleVarietyClip === 'surprised';
 
     try {
-      em.setValue('blink', isSleepy ? 0.88 : blinkVal);
+      em.setValue('blink', (isSleepy || idleRelax) ? 0.82 : (idleWink ? 0 : blinkVal));
       if (!OVERRIDE_EXPR_STATES.has(state.nekoState)) {
-        em.setValue('blinkLeft', 0);
-        em.setValue('blinkRight', 0);
-        em.setValue('happy', isHappy ? 0.85 : 0.0);
-        em.setValue('surprised', isSurprised ? 0.8 : 0.0);
-        em.setValue('relaxed', isSleepy ? 0.7 : 0.0);
+        em.setValue('blinkLeft', idleWink ? 0.0 : 0);
+        em.setValue('blinkRight', idleWink ? 0.92 : 0);
+        const happyVal = isHappy ? 0.85 : (idleWink ? 0.68 : (idleHappy ? 0.78 : (state.ecchiMode ? 0.28 : 0.0)));
+        em.setValue('happy', happyVal);
+        em.setValue('surprised', (isSurprised || idleSurprised) ? 0.76 : 0.0);
+        em.setValue('relaxed', (isSleepy || idleRelax) ? 0.72 : (state.ecchiMode && idleVarietyClip === 'blush' ? 0.35 : 0.0));
         // Real-Time Multi-Vowel Speech Lip-Sync whenever speech bubble is visible!
         if (bubbleEl && bubbleEl.classList.contains('visible')) {
           const syl = Math.max(0, Math.sin(t * 14.5));
@@ -1840,8 +1985,6 @@ async function setupFightOpponent(oppId) {
         return;
       }
       if (!vrm) { opponentCharId = ''; return; }
-      VRMUtils.removeUnnecessaryVertices(vrm.scene);
-      VRMUtils.removeUnnecessaryJoints(vrm.scene);
       VRMUtils.rotateVRM0(vrm);
       vrm.scene.traverse((o) => { o.frustumCulled = false; });
       vrm.scene.position.set(0, 0, 0);
@@ -1949,7 +2092,7 @@ const fightEngine = createFightEngine({
 });
 
 // ── WebView2 Message Bridge ─────────────────────────────────────
-if (window.chrome?.webview) {
+if (window.chrome?.webview && !isPreviewMode) {
   window.chrome.webview.addEventListener('message', (ev) => {
     const msg = ev.data;
     if (!msg) return;
@@ -1992,16 +2135,18 @@ if (window.chrome?.webview) {
       state.musicMode       = !!msg.musicMode;
       state.audioPeak       = (typeof msg.audioPeak === 'number') ? Math.max(0, Math.min(1, msg.audioPeak / 100)) : 0;
       state.batterySaverActive = !!msg.batterySaverActive;
+      const prevEcchiMode   = state.ecchiMode;
       const prevWeatherMode = state.weatherMode;
       const prevTimeLight   = state.timeLighting;
       const prevTintHex     = state.customTintHex;
+      if (typeof msg.ecchiMode === 'boolean') state.ecchiMode = msg.ecchiMode;
       if (typeof msg.weatherMode === 'number') state.weatherMode = msg.weatherMode;
       if (typeof msg.timeLighting === 'boolean') state.timeLighting = msg.timeLighting;
       if (typeof msg.customAccMask === 'number') state.customAccMask = msg.customAccMask;
       if (typeof msg.customTintHex === 'string') state.customTintHex = msg.customTintHex;
       if (typeof msg.cameraPreset === 'number') state.cameraPreset = msg.cameraPreset;
       if (typeof msg.bondLevel === 'number') state.bondLevel = msg.bondLevel;
-      if (prevWeatherMode !== state.weatherMode || prevTimeLight !== state.timeLighting || prevTintHex !== state.customTintHex) {
+      if (prevWeatherMode !== state.weatherMode || prevTimeLight !== state.timeLighting || prevTintHex !== state.customTintHex || prevEcchiMode !== state.ecchiMode) {
         applyVisualTheme();
       }
       if (state.customAccMask !== lastAppliedAccMask || currentCharId !== lastAppliedAccChar) {
@@ -2081,37 +2226,108 @@ if (wakePillEl) {
   });
 }
 
-// Forward pointer interactions to Win32 host (+ interactive yarn ball toss!)
-canvas.addEventListener('pointerdown', (e) => {
-  if (e.button === 0 && state.activeToy === 1) {
-    const nx = ((e.clientX / Math.max(1, state.winW)) * 2 - 1);
-    toysEngine.kickYarn(nx);
-  }
-  if (e.button === 0 && window.chrome?.webview) {
-    window.chrome.webview.postMessage({
-      type: 'pointerdown',
-      screenX: e.screenX,
-      screenY: e.screenY,
-      clientX: e.clientX,
-      clientY: e.clientY,
-    });
-  }
-});
-canvas.addEventListener('dblclick', () => {
-  if (window.chrome?.webview) {
-    window.chrome.webview.postMessage({ type: 'dblclick' });
-  }
-});
-canvas.addEventListener('contextmenu', (e) => {
-  e.preventDefault();
-  if (window.chrome?.webview) {
-    window.chrome.webview.postMessage({
-      type: 'contextmenu',
-      screenX: e.screenX,
-      screenY: e.screenY,
-    });
-  }
-});
+// Forward pointer interactions to Win32 host (+ interactive yarn ball toss & 3D Preview orbit!)
+if (isPreviewMode) {
+  canvas.style.cursor = 'grab';
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    previewDragging = true;
+    previewLastX = e.clientX;
+    canvas.style.cursor = 'grabbing';
+    canvas.setPointerCapture?.(e.pointerId);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!previewDragging) return;
+    const dx = e.clientX - previewLastX;
+    previewLastX = e.clientX;
+    previewYaw += dx * 0.012;
+  });
+  window.addEventListener('pointerup', () => {
+    previewDragging = false;
+    canvas.style.cursor = 'grab';
+  });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    previewTargetZoomZ = THREE.MathUtils.clamp(previewTargetZoomZ + e.deltaY * 0.0025, 2.05, 5.25);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', () => {
+    previewYaw = 0;
+    previewTargetZoomZ = 3.85;
+  });
+  window.addEventListener('message', (ev) => {
+    const m = ev.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'previewChar' && m.charId) {
+      loadCharacter(m.charId);
+    } else if (m.type === 'previewIdle') {
+      const clip = m.clip || 'auto';
+      previewLockedIdle = clip;
+      if (clip === 'auto') {
+        idleVarietyClip = 'idle';
+        idleVarietyTimer = 4.0;
+        idleEmoteHoldTimer = 0;
+        playClip('idle', 0.35, 1.0);
+      } else {
+        idleVarietyClip = clip;
+        idleEmoteHoldTimer = 99999;
+        if (currentActions[clip]) {
+          playClip(clip, 0.35, 0.96);
+        } else {
+          playClip('idle', 0.30, 1.0);
+        }
+      }
+    } else if (m.type === 'previewEcchi') {
+      state.ecchiMode = !!m.enabled;
+      applyVisualTheme();
+      if (state.ecchiMode) {
+        previewLockedIdle = 'flirty_tease';
+        idleVarietyClip = 'flirty_tease';
+        idleEmoteHoldTimer = 99999;
+        playClip('idle', 0.30, 1.0);
+        spawnBurstParticles('heart_spark', 5);
+      } else if (previewLockedIdle === 'flirty_tease') {
+        previewLockedIdle = 'auto';
+        idleVarietyClip = 'idle';
+        idleEmoteHoldTimer = 0;
+        playClip('idle', 0.35, 1.0);
+      }
+    } else if (m.type === 'previewResetCam') {
+      previewYaw = 0;
+      previewTargetZoomZ = 3.85;
+    }
+  });
+} else {
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 0 && state.activeToy === 1) {
+      const nx = ((e.clientX / Math.max(1, state.winW)) * 2 - 1);
+      toysEngine.kickYarn(nx);
+    }
+    if (e.button === 0 && window.chrome?.webview) {
+      window.chrome.webview.postMessage({
+        type: 'pointerdown',
+        screenX: e.screenX,
+        screenY: e.screenY,
+        clientX: e.clientX,
+        clientY: e.clientY,
+      });
+    }
+  });
+  canvas.addEventListener('dblclick', () => {
+    if (window.chrome?.webview) {
+      window.chrome.webview.postMessage({ type: 'dblclick' });
+    }
+  });
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (window.chrome?.webview) {
+      window.chrome.webview.postMessage({
+        type: 'contextmenu',
+        screenX: e.screenX,
+        screenY: e.screenY,
+      });
+    }
+  });
+}
 
 window.addEventListener('keydown', (e) => {
   if (!fightEngine.active) return;
@@ -2137,6 +2353,7 @@ let loggedFirstFrame = false;
 
 function getMinFrameMs() {
   if (document.hidden || webglContextLost) return Infinity;
+  if (isPreviewMode) return 15.5;
   if (state.batterySaverActive && !fightEngine.active && !state.isDragging) return 32.0; // Smart Laptop Battery Saver 30 FPS!
   const activeMotion =
     fightEngine.active ||
@@ -2171,7 +2388,12 @@ function renderStep(now) {
 
     // Shortest-angle yaw interpolation + anticipatory head-lead + dynamic turn-banking lean!
     let turnBank = 0;
-    if (!fightEngine.active && state.nekoState !== 'sleep' && state.nekoState !== 'affection') {
+    if (isPreviewMode) {
+      targetYaw = modelForwardYaw + previewYaw;
+      currentYaw = THREE.MathUtils.lerp(currentYaw, targetYaw, 1 - Math.exp(-12.0 * dt));
+      rootPivot.rotation.y = currentYaw;
+      turnLeadHead = 0;
+    } else if (!fightEngine.active && state.nekoState !== 'sleep' && state.nekoState !== 'affection') {
       let diff = ((targetYaw - currentYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
       if (diff < -Math.PI) diff += Math.PI * 2;
       currentYaw += diff * (1 - Math.exp(-9.5 * dt));
@@ -2240,8 +2462,16 @@ function renderStep(now) {
         rootPivot.position.y = THREE.MathUtils.lerp(rootPivot.position.y, 0, 1 - Math.exp(-10 * dt));
       }
 
-      // Live Camera Framing Preset (when not in bed sleep or thumbnail mode)
-      if (state.nekoState !== 'sleep' && !state.isBedWaking && urlParams.get('thumb') !== '1') {
+      // Live Camera Framing Preset (or smooth 3D Preview Studio Framing)
+      if (isPreviewMode) {
+        const camA = 1 - Math.exp(-8.5 * dt);
+        previewZoomZ = THREE.MathUtils.lerp(previewZoomZ, previewTargetZoomZ, camA);
+        const zoomFrac = THREE.MathUtils.clamp((previewZoomZ - 2.05) / (5.25 - 2.05), 0, 1);
+        const camY = THREE.MathUtils.lerp(1.36, 1.08, zoomFrac);
+        const lookY = THREE.MathUtils.lerp(1.30, 0.94, zoomFrac);
+        camera.position.set(0, camY, previewZoomZ);
+        camera.lookAt(0, lookY, 0);
+      } else if (state.nekoState !== 'sleep' && !state.isBedWaking && urlParams.get('thumb') !== '1') {
         const CAM_PRESETS = [
           [0, 1.20, 4.78, 1.08],    // 0: Full Body (Default)
           [0, 1.38, 2.95, 1.30],    // 1: Close-Up Portrait
@@ -2268,26 +2498,37 @@ function renderStep(now) {
       }
     }
     weatherEngine.update(dt, t, { weatherMode: state.weatherMode, isFighting: fightEngine.active });
-    // Calm, natural idle: 90% serene breathing 'idle', with a gentle wave/peace emote every 24-38s
+    // Rich 20-Animation Idle Variety System (16 VRMA Mocap + 4 Procedural Anime Choreographies + Base Idle)
     if (!fightEngine.active && state.nekoState === 'idle' && !state.isDragging && !state.isFalling && currentModel) {
-      if (idleVarietyClip !== 'idle') {
-        idleEmoteHoldTimer -= dt;
-        if (idleEmoteHoldTimer <= 0) {
-          idleVarietyClip = 'idle';
-          playClip('idle', 0.65, 1.0);
-        }
-      } else {
-        idleVarietyTimer -= dt;
-        if (idleVarietyTimer <= 0) {
-          idleVarietyTimer = 24.0 + Math.random() * 14.0;
-          const calmPool = ['peacesign', 'surprisewave', 'shy'].filter(
-            (k) => currentActions[k] || k === 'shy'
-          );
-          if (calmPool.length > 0) {
-            idleVarietyClip = calmPool[Math.floor(Math.random() * calmPool.length)];
-            idleEmoteHoldTimer = 3.8;
-            if (currentActions[idleVarietyClip]) {
-              playClip(idleVarietyClip, 0.55, 0.92);
+      const previewLocked = isPreviewMode && previewLockedIdle !== 'auto';
+      if (!previewLocked) {
+        if (idleVarietyClip !== 'idle') {
+          idleEmoteHoldTimer -= dt;
+          if (idleEmoteHoldTimer <= 0) {
+            idleVarietyClip = 'idle';
+            playClip('idle', 0.65, 1.0);
+          }
+        } else {
+          idleVarietyTimer -= dt;
+          if (idleVarietyTimer <= 0) {
+            idleVarietyTimer = state.ecchiMode
+              ? (7.5 + Math.random() * 5.0)
+              : (11.0 + Math.random() * 7.5);
+            const rawPool = state.ecchiMode
+              ? ['blush', 'flirty_tease', 'hair_flip_wink', 'heart_hands', 'runwaymodel', 'showcase', 'peacesign', 'fingergun', 'shy', 'hip_sway_hum', 'surprisewave', 'clapping']
+              : ['peacesign', 'surprisewave', 'runwaymodel', 'fingergun', 'showcase', 'warmup', 'blush', 'clapping', 'goodbye', 'jump', 'lookaround', 'relax', 'sleepy', 'surprised', 'thinking', 'shy', 'hair_flip_wink', 'heart_hands', 'hip_sway_hum'];
+            const availPool = rawPool.filter((k) => currentActions[k] || PROCEDURAL_IDLES.has(k));
+            if (availPool.length > 0) {
+              idleVarietyClip = availPool[Math.floor(Math.random() * availPool.length)];
+              idleEmoteHoldTimer = 4.4 + Math.random() * 1.4;
+              if (currentActions[idleVarietyClip]) {
+                playClip(idleVarietyClip, 0.55, 0.94);
+              } else {
+                playClip('idle', 0.45, 0.96);
+              }
+              if (state.ecchiMode && (idleVarietyClip === 'blush' || idleVarietyClip === 'flirty_tease' || idleVarietyClip === 'heart_hands' || idleVarietyClip === 'hair_flip_wink')) {
+                spawnBurstParticles(Math.random() < 0.5 ? 'blush' : 'heart_spark', 3);
+              }
             }
           }
         }
@@ -2305,14 +2546,14 @@ function renderStep(now) {
     renderer.render(scene, camera);
     if (currentVrm && !loggedFirstFrame) {
       loggedFirstFrame = true;
-      if (window.chrome?.webview) {
+      if (window.chrome?.webview && !isPreviewMode) {
         window.chrome.webview.postMessage({
           type: 'log',
           msg: `first_frame char=${currentCharId} win=${state.winW}x${state.winH} op=${canvas.style.opacity} hidden=${document.hidden}`,
         });
       }
     }
-    checkCursorHit();
+    if (!isPreviewMode) checkCursorHit();
   } catch (err) {
     if (!loggedRenderErr) {
       loggedRenderErr = true;
@@ -2322,8 +2563,6 @@ function renderStep(now) {
 }
 
 // Initial boot
-const urlParams = new URLSearchParams(location.search);
-const urlChar = urlParams.get('char');
 if (urlParams.get('thumb') === '1') {
   camera.fov = 20;
   camera.position.set(0, 1.24, 1.85);
@@ -2332,7 +2571,19 @@ if (urlParams.get('thumb') === '1') {
   groundShadow.visible = false;
   state.showShadow = false;
 }
-if (window.chrome?.webview) {
+if (isPreviewMode) {
+  camera.fov = 26;
+  camera.position.set(0, 1.15, previewZoomZ);
+  camera.lookAt(0, 1.02, 0);
+  camera.updateProjectionMatrix();
+  if (bubbleEl) bubbleEl.style.display = 'none';
+  if (pomoPillEl) pomoPillEl.style.display = 'none';
+  if (wakePillEl) wakePillEl.style.display = 'none';
+  loadCharacter(urlChar || 'rias_gremory');
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'previewReady' }, '*');
+  }
+} else if (window.chrome?.webview) {
   window.chrome.webview.postMessage({ type: 'ready' });
 } else {
   loadCharacter(urlChar || 'rias_gremory');

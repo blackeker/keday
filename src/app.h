@@ -39,6 +39,7 @@
 #define IDM_LANG_EN           2017
 #define IDM_CENTER_STAGE      2018
 #define IDM_PHOTO_SNAP        2019
+#define IDM_TOGGLE_ECCHI      2029
 #define IDM_WEATHER_BASE      2020
 #define IDM_WEATHER_COUNT     8
 #define IDM_FOOD_BASE         2100
@@ -193,7 +194,8 @@ enum CharCategory {
     CAT_POPULAR_ANIME,
     CAT_NEKO_GIRLS,
     CAT_SCHOOL_CASUAL,
-    CAT_PETS_ANIMALS
+    CAT_PETS_ANIMALS,
+    CAT_GLAMOUR_ECCHI
 };
 
 enum CharSpecies {

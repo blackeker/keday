@@ -50,6 +50,7 @@ struct Settings {
     bool batterySaver = true;
     bool autoNightSleep = false;
     bool globalHotkeys = true;
+    bool ecchiMode = false;
 };
 
 std::wstring GetAppDataDir();

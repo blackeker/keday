@@ -45,6 +45,7 @@ static std::vector<std::wstring> s_generalPetQuotes;
 static std::vector<std::wstring> s_lowBatteryQuotes;
 static std::vector<std::wstring> s_highRamQuotes;
 static std::vector<std::wstring> s_highBondQuotes;
+static std::vector<std::wstring> s_ecchiQuotes;
 static std::unordered_map<std::wstring, std::vector<std::wstring>> s_charQuotes;
 static int                       s_lastAutoNightSleepDay = 0;
 static std::wstring              s_bubbleText     = L"";
@@ -205,6 +206,7 @@ static bool LoadQuotesFromPath(const std::wstring& jsonPath) {
                         else if (currentTopKey == "low_battery" || currentTopKey == "low_battery_quotes") s_lowBatteryQuotes.push_back(w);
                         else if (currentTopKey == "high_ram" || currentTopKey == "high_ram_quotes") s_highRamQuotes.push_back(w);
                         else if (currentTopKey == "bond_high") s_highBondQuotes.push_back(w);
+                        else if (currentTopKey == "ecchi_quotes") s_ecchiQuotes.push_back(w);
                     }
                 }
             }
@@ -231,6 +233,7 @@ void ReloadQuotesForLanguage(const std::wstring& langCode) {
     s_lowBatteryQuotes.clear();
     s_highRamQuotes.clear();
     s_highBondQuotes.clear();
+    s_ecchiQuotes.clear();
     s_charQuotes.clear();
 
     std::wstring safe;
@@ -529,7 +532,13 @@ void OnMouseClick(int /*clickX*/, int /*clickY*/) {
     // Bond Lv.5+ / Lv.10+ special warm dialogue chance!
     int bondLv = GetCharacterBondLevel(g_settings.character);
     int highBondChance = (bondLv >= 10) ? 40 : ((bondLv >= 5) ? 25 : 0);
-    if (highBondChance > 0 && !s_highBondQuotes.empty() &&
+    // Ecchi / Flirty Anime Mode dialogue priority (tasteful blushing rom-com lines!)
+    if (g_settings.ecchiMode && isHuman && !s_ecchiQuotes.empty() &&
+        std::uniform_int_distribution<int>(0, 99)(GetFeatureRNG()) < 55) {
+        s_bubbleText = s_ecchiQuotes[std::uniform_int_distribution<int>(0, (int)s_ecchiQuotes.size() - 1)(GetFeatureRNG())];
+        StagePostBurst(L"blush", 3);
+        StagePostBurst(L"heart_spark", 3);
+    } else if (highBondChance > 0 && !s_highBondQuotes.empty() &&
         std::uniform_int_distribution<int>(0, 99)(GetFeatureRNG()) < highBondChance) {
         s_bubbleText = s_highBondQuotes[std::uniform_int_distribution<int>(0, (int)s_highBondQuotes.size() - 1)(GetFeatureRNG())];
     } else {
@@ -666,12 +675,17 @@ void UpdateFeatures(double /*catX*/, double /*catY*/, int /*catSize*/) {
         // Lively random quote/event (60% chance when no bubble active, fully localized!)
         if (s_bubbleLife == 0 && std::uniform_int_distribution<int>(0, 99)(GetFeatureRNG()) < 60) {
             if (IsHumanoidCharacter(g_settings.character)) {
-                auto itChar = s_charQuotes.find(g_settings.character);
-                if (itChar != s_charQuotes.end() && !itChar->second.empty()) {
-                    const auto& pool = itChar->second;
-                    s_bubbleText = pool[std::uniform_int_distribution<int>(0, (int)pool.size() - 1)(GetFeatureRNG())];
-                } else if (!s_generalAnimeQuotes.empty()) {
-                    s_bubbleText = s_generalAnimeQuotes[std::uniform_int_distribution<int>(0, (int)s_generalAnimeQuotes.size() - 1)(GetFeatureRNG())];
+                if (g_settings.ecchiMode && !s_ecchiQuotes.empty() &&
+                    std::uniform_int_distribution<int>(0, 99)(GetFeatureRNG()) < 45) {
+                    s_bubbleText = s_ecchiQuotes[std::uniform_int_distribution<int>(0, (int)s_ecchiQuotes.size() - 1)(GetFeatureRNG())];
+                } else {
+                    auto itChar = s_charQuotes.find(g_settings.character);
+                    if (itChar != s_charQuotes.end() && !itChar->second.empty()) {
+                        const auto& pool = itChar->second;
+                        s_bubbleText = pool[std::uniform_int_distribution<int>(0, (int)pool.size() - 1)(GetFeatureRNG())];
+                    } else if (!s_generalAnimeQuotes.empty()) {
+                        s_bubbleText = s_generalAnimeQuotes[std::uniform_int_distribution<int>(0, (int)s_generalAnimeQuotes.size() - 1)(GetFeatureRNG())];
+                    }
                 }
                 s_bubbleLife = 14;
             } else {

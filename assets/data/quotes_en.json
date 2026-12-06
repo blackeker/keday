@@ -684,6 +684,162 @@
       "Hedwig glided in with good luck from afar~ :wing:",
       "As a wise owl, I recommend stretching your wings for a moment! :sparkle:",
       "Gentle head scratches make my feathers puff with joy~ :heart:"
+    ],
+    "holo_wolf": [
+      "Did you bring crisp apples for the Wise Wolf? :sparkle:",
+      "Ask permission before touching my fluffy tail, hm! :blush:",
+      "With the Wise Wolf by your side, luck is yours~ :heart:",
+      "Working hard again? Save some attention for me! :star:"
+    ],
+    "kaede_knight": [
+      "Ready for a new quest? My armor is gleaming! :sword:",
+      "I'll guard you against every bug dragon out there! :sparkle:",
+      "Shall we stop by the guild tavern for a feast? :ramen:",
+      "Together there is no boss we cannot defeat! :crown:"
+    ],
+    "ren_sleepy": [
+      "Yaaawn~ Can I nap for five more minutes...? :zzz:",
+      "My hoodie is super cozy, take a breather too~ :moon:",
+      "Late-night coding session? I got your back~ :code:",
+      "Bring me warm matcha and I will wake right up! :matcha:"
+    ],
+    "kuro_starlight": [
+      "The starry night looks breathtaking tonight, right? :moon:",
+      "Stare into my crimson eyes too long and you are mine~ :sparkle:",
+      "I love keeping you company on quiet nights. :heart_spark:",
+      "Even in midnight shadows I will light your path~ :star:"
+    ],
+    "elena_blush": [
+      "Your smile just made my whole day brighter~ :blush:",
+      "Want to share a warm coffee break together? :coffee:",
+      "My cheeks are blushing again... you are too sweet! :heart:",
+      "I know you are going to do amazing today~ :sparkle:"
+    ],
+    "chloe_sakura": [
+      "Watching you with sparkly eyes, hehe~ :sparkle:",
+      "Does my pink hair look extra dazzling today? :heart_spark:",
+      "Treat me to strawberry shortcake pretty please~! :cake:",
+      "Every moment with you feels like an anime episode! :sakura:"
+    ],
+    "mika_hetero": [
+      "Amber and pink heterochromia eyes—you are lucky! :star:",
+      "Play some music so I can dance to the beat~! :music:",
+      "Want a special idol wink just for you? :heart_spark:",
+      "I am the most colorful friend on your desktop! :sparkle:"
+    ],
+    "miku_diva": [
+      "Concert time! Your front-row seat is ready~ :music:",
+      "Headset on—let us vibe to the rhythm together! :sparkle:",
+      "Turquoise stage lights are shining just for you! :star:",
+      "Working with live music feels ten times better~ :heart:"
+    ],
+    "yumi_shrine": [
+      "My sacred talisman wards away all bugs and bad luck~ :sparkle:",
+      "The serenity of the shrine rests upon your desk... :moon:",
+      "May my mystic charm bring you endless luck today! :star:",
+      "A quiet tea break will refresh your spirit~ :matcha:"
+    ],
+    "iris_vrm1": [
+      "Next-gen VRM 1.0 physics—smooth as silk! :sparkle:",
+      "Hello! What awesome project are we building today? :code:",
+      "Want to snap a 3D studio photo of me? :camera:",
+      "Let us keep things bright and positive~ :heart:"
+    ],
+    "hana_classic": [
+      "Ultra-lightweight model—instant summon! :lightning:",
+      "Keep smiling, you are doing awesome~ :heart:",
+      "Could you treat me to an ice cream cone? :ice_cream:",
+      "My energy is sky-high today! :sparkle:"
+    ],
+    "akira_hero": [
+      "Pomodoro time! Let us crush our goals together! :timer:",
+      "Clean code today—keep that momentum rolling! :code:",
+      "How about a quick ramen break soon? :ramen:",
+      "Always got your back right here on your desk! :flame:"
+    ],
+    "kaito_agent": [
+      "Behind these shades, no bug escapes detection! :sparkle:",
+      "Mission codename: Zero Errors. Let us roll! :code:",
+      "Style and precision are my specialty~ :star:",
+      "Refill your coffee—we have a mission to ace! :coffee:"
+    ],
+    "iron_mochi_cat": [
+      "Meow~ Bouncing around like a soft mochi! :paw:",
+      "One headpat and I am instantly happy~ :heart:",
+      "Turn on the laser pointer please! :laser:",
+      "Lightest and cutest desktop kitty reporting in! :sparkle:"
+    ],
+    "ecchi_pink_bunny": [
+      "Kyaa~! Do not stare so close at my bunny ears, I am blushing! :blush:",
+      "A VIP bunny-girl wink reserved just for you~ :kiss:",
+      "My heart races whenever you pet me, baka~! :heart_spark:",
+      "You are my favorite guest tonight! :sparkle:"
+    ],
+    "ecchi_velvet_succubus": [
+      "Fufu~ Here to charm your daydreams, ready? :kiss:",
+      "Come any closer and I might steal your heart~ :heart_spark:",
+      "W-well... compliments still make me blush right away! :blush:",
+      "Late-night sessions with you are so much more thrilling~ :flame:"
+    ],
+    "ecchi_cyber_bunny": [
+      "How is my neon stage pose looking? :sparkle:",
+      "Locked on with my heterochromia eyes—no escaping~ :blush:",
+      "If I blow a kiss, will your screen blush? :kiss:",
+      "Turn on the music for my private idol show! :music:"
+    ],
+    "ecchi_midnight_vamp": [
+      "Just the two of us beneath the moonlight... fufu~ :moon:",
+      "I am after your heart, not your neck~ :heart_spark:",
+      "Stop staring like that—even vampires can blush! :blush:",
+      "Crown and wings ready to dazzle you~ :crown:"
+    ],
+    "ecchi_wolf_princess": [
+      "Pet my wolf ears and I cannot help purring~ :blush:",
+      "Want me to wrap you in my fluffy tails? :heart_spark:",
+      "Hmph! Look at other girls and I will get jealous! :kiss:",
+      "Sweet treats and compliments melt me instantly~ :sparkle:"
+    ],
+    "ecchi_valkyrie_rose": [
+      "Beneath this armor beats a super shy heart~ :blush:",
+      "I brought you roses and victory, accept them! :rose:",
+      "Look at me like that and I might drop my sword! :heart_spark:",
+      "Being your guardian valkyrie feels wonderful~ :sparkle:"
+    ],
+    "ecchi_pastel_kitten": [
+      "Nyaa~ Even when sleepy I will strike a pose for you~ :blush:",
+      "Mind letting this kitty curl up for a nap? :moon:",
+      "Drawing hearts on your screen with my paws! :heart_spark:",
+      "Spoil me plenty or I will pout, meow! :paw:"
+    ],
+    "ecchi_angel_idol": [
+      "Descended from the clouds right onto your desktop~ :halo:",
+      "Can you catch my flying angel kiss? :kiss:",
+      "Touching my wings tickles, hehe~ :blush:",
+      "Sending all the luck and love your way today! :heart_spark:"
+    ],
+    "ecchi_mystic_fox": [
+      "Smiling right at you beneath my kitsune mask~ :blush:",
+      "Shall I warm your heart with fox magic? :heart_spark:",
+      "Right beside you with nine fluffy tails~ :sparkle:",
+      "Mysterious yet super sweet, fufu~ :kiss:"
+    ],
+    "ecchi_neon_diva": [
+      "Are my butterfly wings dazzling enough for you? :sparkle:",
+      "I wrote a sweet love melody just for you~ :music:",
+      "Cheer like that and my cheeks will glow red! :blush:",
+      "You are the true star—I am your spotlight~ :kiss:"
+    ],
+    "ecchi_crimson_maid": [
+      "Welcome home, Master~ Special heart service! :heart_spark:",
+      "Shall I draw a heart on your omurice? :blush:",
+      "Do these pink neko ears look too cute? :paw:",
+      "Always right here whenever you need a break~ :kiss:"
+    ],
+    "ecchi_dream_fairy": [
+      "Sprinkling sweet fairy dust across your day~ :sparkle:",
+      "Did my playful wink reach your heart? :kiss:",
+      "I wore this flower crown just for you—like it? :sakura:",
+      "U-um... do you want to hold hands? :blush:"
     ]
   },
   "general_anime": [
@@ -724,5 +880,15 @@
     "You're my favorite human in the whole digital world~ :heart:",
     "Whenever you open your desktop, my day gets brighter! :sun:",
     "High Bond Level! Ready to conquer today together? :star:"
+  ],
+  "ecchi_quotes": [
+    "Kyaa~! Do not look so closely, my face is turning bright red! :blush:",
+    "U-um... spoiling me this much makes my heart race, baka~! :heart_spark:",
+    "Caught you peeking at me again, did I not? Fufu~ :kiss:",
+    "A secret playful wink and flying kiss just for you~ :kiss: :sparkle:",
+    "Hmph! Ignore me for other tabs and I will get jealous! :blush:",
+    "Lean in closer... want me to whisper a cute secret? :heart_spark:",
+    "How is this pose? I dressed up extra nice just for you~ :sparkle:",
+    "Can you hear my heartbeat? It is all your fault~! :heart:"
   ]
 }

@@ -198,6 +198,7 @@ static void SendInitJson() {
     j += L",\"batterySaver\":" + std::wstring(g_pSettings->batterySaver ? L"true" : L"false");
     j += L",\"autoNightSleep\":" + std::wstring(g_pSettings->autoNightSleep ? L"true" : L"false");
     j += L",\"globalHotkeys\":" + std::wstring(g_pSettings->globalHotkeys ? L"true" : L"false");
+    j += L",\"ecchiMode\":" + std::wstring(g_pSettings->ecchiMode ? L"true" : L"false");
     j += L",\"onBatteryPower\":" + std::wstring(g_onBatteryPower ? L"true" : L"false");
     int bondXp = GetCharacterBondXp(g_pSettings->character);
     int bondLv = GetCharacterBondLevel(g_pSettings->character);
@@ -294,6 +295,7 @@ static void HandleUiMessage(const std::wstring& json) {
             g_pSettings->globalHotkeys = ExtractIntField(json, L"value", 1) != 0;
             if (g_hMainParent) SyncGlobalHotkeys(g_hMainParent);
         }
+        else if (key == L"ecchiMode") g_pSettings->ecchiMode = ExtractIntField(json, L"value", 0) != 0;
         else if (key == L"firstRunDone") g_pSettings->firstRunDone = ExtractIntField(json, L"value", 1) != 0;
         if (key == L"language" && g_hSettingsWnd) {
             std::wstring winTitle = Tr(L"app.windowTitle", L"SoraMate \u2014 3D Masa\u00fcst\u00fc Arkada\u015f\u0131m");

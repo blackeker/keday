@@ -360,5 +360,20 @@
   "onboard.optStartup": "Launch Automatically with Windows",
   "onboard.optHotkeys": "Global Hotkeys (Ctrl+Alt+H / P / T)",
   "onboard.startBtn": "Launch SoraMate",
-  "onboard.skipBtn": "Skip with Defaults"
+  "onboard.skipBtn": "Skip with Defaults",
+  "chars.cat4": "Glamour & Ecchi",
+  "ecchi.title": "Ecchi / Flirty Anime Mode",
+  "ecchi.desc": "Enables anime rom-com blush reactions, rose-pink aura glow, teasing dialogues & flirty idle poses",
+  "ecchi.trayLabel": "Ecchi / Flirty Mode",
+  "ecchi.toastOn": "Ecchi / Flirty Anime Mode ENABLED! :blush: :heart_spark:",
+  "ecchi.toastOff": "Ecchi / Flirty Mode turned off.",
+  "ecchi.topBtn": "Ecchi Mode",
+  "preview.btn": "3D Preview",
+  "preview.title": "Live 3D Character Preview",
+  "preview.dragHint": "Drag: Rotate 360° • Scroll: Zoom",
+  "preview.summonBtn": "Summon Companion",
+  "preview.idleSelect": "Test Idle Animation",
+  "preview.ecchiPose": "Flirty Pose",
+  "preview.close": "Close",
+  "idle.countBadge": "20 Idle Animations Active"
 }

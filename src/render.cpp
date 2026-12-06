@@ -255,6 +255,7 @@ void UpdateNekoWindow(bool forceRedraw) {
         json += L",\"musicMode\":" + std::wstring(g_settings.musicMode ? L"true" : L"false");
         json += L",\"audioPeak\":" + std::to_wstring(std::clamp((int)std::lround(g_audioPeak * 100.0f), 0, 100));
         json += L",\"batterySaverActive\":" + std::wstring((g_settings.batterySaver && g_onBatteryPower) ? L"true" : L"false");
+        json += L",\"ecchiMode\":" + std::wstring(g_settings.ecchiMode ? L"true" : L"false");
         json += L"}";
 
         if (forceRedraw || json != s_lastSentJson) {

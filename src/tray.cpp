@@ -463,6 +463,8 @@ void ShowPopupMenuCommon(HWND hWnd, bool fullTrayMenu) {
     }
     AddSubmenu(hMenu, BuildWeatherMenu(), ICO_WEATHER, Tr(L"focus.weatherMode", L"Hava Atmosferi"));
     AddSubmenu(hMenu, BuildThemeMenu(),   ICO_THEME,   Tr(L"tray.theme", L"Renk Temas\u0131"));
+    AddAction(hMenu, IDM_TOGGLE_ECCHI, ICO_HEART, Tr(L"ecchi.trayLabel", L"Ecchi / Fl\u00f6rt\u00f6z Mod"),
+              g_settings.ecchiMode ? L"ON" : L"OFF", g_settings.ecchiMode);
     AddAction(hMenu, IDM_PHOTO_SNAP, ICO_CAMERA, Tr(L"tray.photoSnap", L"3D Foto\u011fraf \u00c7ek (PNG)"), L"PNG");
     AddSep(hMenu);
 

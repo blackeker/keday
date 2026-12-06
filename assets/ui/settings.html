@@ -272,6 +272,76 @@
   .char-card:hover img { transform: scale(1.06); }
   .char-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .char-desc { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .char-preview-btn {
+    margin-top: 7px; width: 100%; padding: 4px 7px; border-radius: 8px;
+    border: 1px solid var(--border); background: rgba(124, 92, 255, 0.12); color: var(--text);
+    font-size: 10.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: all 0.15s ease;
+  }
+  .char-preview-btn:hover { background: linear-gradient(135deg, rgba(255, 77, 141, 0.32), rgba(124, 92, 255, 0.36)); border-color: var(--accent); color: #fff; }
+  .top-pill.ecchi-on {
+    background: linear-gradient(135deg, rgba(255, 77, 141, 0.34), rgba(236, 72, 153, 0.38)) !important;
+    border-color: #ff6aa4 !important; color: #fff !important;
+    box-shadow: 0 0 14px rgba(255, 77, 141, 0.35);
+  }
+  /* Live 3D Character Preview Modal */
+  #previewOverlay {
+    position: fixed; inset: 0; z-index: 950; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(8, 10, 20, 0.72); backdrop-filter: blur(12px);
+  }
+  #previewOverlay.open { display: flex; }
+  .preview-modal {
+    width: min(860px, 95vw); height: min(560px, 88vh);
+    background: var(--bg); border: 1px solid var(--border-strong); border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55); overflow: hidden;
+    display: flex; flex-direction: row;
+  }
+  .preview-stage-col {
+    position: relative; flex: 1.3; min-width: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(255, 77, 141, 0.16), rgba(124, 92, 255, 0.12) 45%, rgba(10, 12, 24, 0.94) 100%);
+    border-right: 1px solid var(--border);
+  }
+  .preview-stage-col.ecchi-glow {
+    background: radial-gradient(circle at 50% 42%, rgba(255, 77, 141, 0.34), rgba(236, 72, 153, 0.18) 48%, rgba(16, 10, 26, 0.94) 100%);
+  }
+  #previewFrame { width: 100%; height: 100%; border: none; background: transparent; display: block; }
+  .preview-hint-bar {
+    position: absolute; bottom: 12px; left: 12px; right: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    pointer-events: none;
+  }
+  .preview-hint-pill {
+    pointer-events: auto; font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.88);
+    background: rgba(12, 15, 28, 0.72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 5px 11px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .preview-info-col {
+    width: 290px; flex-shrink: 0; padding: 18px 18px 16px;
+    display: flex; flex-direction: column; gap: 12px; background: var(--sidebar);
+  }
+  .preview-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .preview-title-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--accent); }
+  .preview-char-name { margin: 3px 0 2px; font-size: 18px; font-weight: 900; line-height: 1.2; }
+  .preview-char-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .preview-close-btn {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border-strong);
+    background: var(--card); color: var(--text); font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  .preview-close-btn:hover { border-color: var(--accent); color: #fff; }
+  .preview-ctrl-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .preview-ctrl-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .preview-idle-badge {
+    font-size: 11px; font-weight: 700; color: #34d399;
+    background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 9px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .preview-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 
   .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 11px; }
   .store-card {
@@ -498,7 +568,7 @@
     <nav class="side-nav">
       <div class="nav-group-lbl" data-i18n="nav.groupCompanion">ARKADAŞIM</div>
       <button class="nav-btn active" data-tab="chars">
-        <span class="nav-left"><span data-ico="sparkle" data-size="15"></span><span data-i18n="nav.chars">Karakterler</span></span><span class="nav-count" id="charCountBadge">114</span>
+        <span class="nav-left"><span data-ico="sparkle" data-size="15"></span><span data-i18n="nav.chars">Karakterler</span></span><span class="nav-count" id="charCountBadge">140</span>
       </button>
       <button class="nav-btn market-highlight" data-tab="market">
         <span class="nav-left"><span data-ico="shop" data-size="15"></span><span data-i18n="nav.market">Mağaza (Market)</span></span><span class="nav-count" id="marketCountBadge">32</span>
@@ -538,6 +608,7 @@
       <button class="top-pill" id="topQuickSleep"><span data-ico="moon" data-size="13"></span><span data-i18n="topbar.quickSleep">Uyut</span></button>
       <button class="top-pill" id="topQuickDuel"><span data-ico="sword" data-size="13"></span><span data-i18n="topbar.quickDuel">Düello</span></button>
       <button class="top-pill" id="topPhotoSnap"><span data-ico="camera" data-size="13"></span><span data-i18n="cmd.photoSnap">3D Foto</span></button>
+      <button class="top-pill" id="topEcchiPill" data-i18n-title="ecchi.desc"><span data-ico="blush" data-size="13"></span><span data-i18n="ecchi.topBtn">Ecchi Mod</span></button>
     </div>
     <div class="topbar-group">
       <button class="top-pill" id="topWeatherPill"><span data-ico="cloud_sun" data-size="13"></span><span id="topWeatherLbl">--°C</span></button>
@@ -569,6 +640,7 @@
         <button class="cat-pill" data-cat="1">Neko & Büyücü</button>
         <button class="cat-pill" data-cat="2">Anime & Akademi</button>
         <button class="cat-pill" data-cat="3">3D Evcil Dostlar</button>
+        <button class="cat-pill" data-cat="4">Glamour & Ecchi</button>
       </div>
       <div id="charGrid" class="char-grid"></div>
     </div>
@@ -878,7 +950,9 @@
           <label class="toggle-item"><span data-i18n="visual.autoLaunch"></span><input type="checkbox" id="tg-autoLaunch"></label>
           <label class="toggle-item"><span data-i18n="visual.musicMode"></span><input type="checkbox" id="tg-musicMode"></label>
           <label class="toggle-item"><span data-i18n="visual.minimizeToTray"></span><input type="checkbox" id="tg-minimizeToTray"></label>
+          <label class="toggle-item" data-i18n-title="ecchi.desc"><span data-i18n="ecchi.title"></span><input type="checkbox" id="tg-ecchiMode"></label>
         </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:8px;" data-i18n="ecchi.desc"></div>
       </div>
       <div class="section-card">
         <h3><span data-ico="lightning" data-size="15"></span><span data-i18n="sys.smartSection"></span></h3>
@@ -922,6 +996,41 @@
   </footer>
 </div>
 <div id="toast"></div>
+
+<div id="previewOverlay">
+  <div class="preview-modal">
+    <div class="preview-stage-col" id="previewStageCol">
+      <iframe id="previewFrame" src="about:blank" title="3D Character Preview"></iframe>
+      <div class="preview-hint-bar">
+        <span class="preview-hint-pill"><span data-ico="sparkle" data-size="13"></span><span data-i18n="preview.dragHint"></span></span>
+        <button class="preview-hint-pill" id="previewResetCamBtn" style="cursor:pointer;"><span data-ico="reset" data-size="12"></span><span>Reset</span></button>
+      </div>
+    </div>
+    <div class="preview-info-col">
+      <div class="preview-head">
+        <div>
+          <div class="preview-title-tag" data-i18n="preview.title"></div>
+          <h3 class="preview-char-name" id="previewCharName">Character</h3>
+          <div class="preview-char-desc" id="previewCharDesc"></div>
+        </div>
+        <button class="preview-close-btn" id="previewCloseBtn" aria-label="Close">×</button>
+      </div>
+      <div class="preview-idle-badge">
+        <span data-ico="sparkle" data-size="13"></span>
+        <span data-i18n="idle.countBadge"></span>
+      </div>
+      <div class="preview-ctrl-box">
+        <label class="preview-ctrl-lbl" for="previewIdleSel" data-i18n="preview.idleSelect"></label>
+        <select id="previewIdleSel" class="anim-select" style="width:100%;min-width:0;"></select>
+        <button class="act-btn" id="previewEcchiBtn" style="width:100%;"><span data-ico="blush" data-size="14"></span><span data-i18n="preview.ecchiPose"></span></button>
+      </div>
+      <div class="preview-footer">
+        <button class="primary-btn" id="previewSummonBtn" style="width:100%;padding:10px 14px;font-size:13px;"><span data-ico="sparkle" data-size="15"></span><span data-i18n="preview.summonBtn"></span></button>
+        <button class="btn-cancel" id="previewCancelBtn" style="width:100%;" data-i18n="preview.close"></button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div id="onboardOverlay">
   <div class="onboard-card">
@@ -995,6 +1104,10 @@ let customAccMask = 0;
 let customTintHex = '';
 let cameraPreset = 0;
 let activeToy = 0;
+let ecchiMode = false;
+let previewCharId = '';
+let previewFrameBooted = false;
+let previewEcchiOn = false;
 let pomodoroMode = 0;
 let pomodoroPaused = false;
 let pomodoroRemainSec = 1500;
@@ -1070,6 +1183,7 @@ function syncDynamicCountsAndLabels() {
     '1': { icon: 'ribbon', key: 'chars.cat1' },
     '2': { icon: 'star', key: 'chars.cat2' },
     '3': { icon: 'cat', key: 'chars.cat3' },
+    '4': { icon: 'heart_spark', key: 'chars.cat4' },
   };
   document.querySelectorAll('#charCatPills .cat-pill').forEach(pill => {
     const c = pill.dataset.cat;
@@ -1755,8 +1869,122 @@ bindControl('sl-opacity', 'opacity', false, '%');
 bindControl('sl-volume', 'volume', false, '%');
 bindControl('sl-pomodoroWorkMin', 'pomodoroWorkMin', false, '');
 bindControl('sl-pomodoroBreakMin', 'pomodoroBreakMin', false, '');
-['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep']
+['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep','ecchiMode']
   .forEach(k => bindControl('tg-' + k, k, true));
+
+function syncEcchiUi() {
+  const pill = document.getElementById('topEcchiPill');
+  if (pill) pill.classList.toggle('ecchi-on', !!ecchiMode);
+  const tg = document.getElementById('tg-ecchiMode');
+  if (tg) tg.checked = !!ecchiMode;
+}
+document.getElementById('tg-ecchiMode')?.addEventListener('change', (e) => {
+  ecchiMode = !!e.target.checked;
+  syncEcchiUi();
+  showToast(ecchiMode ? t('ecchi.toastOn') : t('ecchi.toastOff'), ecchiMode ? 'blush' : 'sparkle');
+});
+document.getElementById('topEcchiPill').onclick = () => {
+  ecchiMode = !ecchiMode;
+  syncEcchiUi();
+  post({ type: 'set', key: 'ecchiMode', value: ecchiMode });
+  showToast(ecchiMode ? t('ecchi.toastOn') : t('ecchi.toastOff'), ecchiMode ? 'blush' : 'sparkle');
+};
+
+// ── Live Interactive 3D Character Previewer ──
+const PREVIEW_IDLE_OPTIONS = [
+  { val: 'auto',           label: 'Auto (20 Idle Pool)' },
+  { val: 'idle',           label: '01. Serene Breathing (Idle)' },
+  { val: 'flirty_tease',   label: '02. Flirty Tease (Ecchi)' },
+  { val: 'hair_flip_wink', label: '03. Hair Flip & Wink' },
+  { val: 'heart_hands',    label: '04. Heart Hands Pose' },
+  { val: 'hip_sway_hum',   label: '05. Hip Sway Hum' },
+  { val: 'shy',            label: '06. Cute Shy Pose' },
+  { val: 'blush',          label: '07. Blush Mocap (VRMA)' },
+  { val: 'peacesign',      label: '08. Peace Sign (VRMA)' },
+  { val: 'runwaymodel',    label: '09. Runway Model (VRMA)' },
+  { val: 'showcase',       label: '10. Idol Showcase (VRMA)' },
+  { val: 'fingergun',      label: '11. Finger Gun (VRMA)' },
+  { val: 'surprisewave',   label: '12. Cheerful Wave (VRMA)' },
+  { val: 'clapping',       label: '13. Happy Clapping (VRMA)' },
+  { val: 'goodbye',        label: '14. Sweet Goodbye (VRMA)' },
+  { val: 'jump',           label: '15. Excited Jump (VRMA)' },
+  { val: 'lookaround',     label: '16. Curious Look Around (VRMA)' },
+  { val: 'relax',          label: '17. Cozy Relax Stretch (VRMA)' },
+  { val: 'sleepy',         label: '18. Sleepy Yawn (VRMA)' },
+  { val: 'surprised',      label: '19. Cute Surprised (VRMA)' },
+  { val: 'thinking',       label: '20. Deep Thinking (VRMA)' },
+];
+const previewIdleSel = document.getElementById('previewIdleSel');
+if (previewIdleSel) {
+  for (const o of PREVIEW_IDLE_OPTIONS) {
+    const opt = document.createElement('option');
+    opt.value = o.val;
+    opt.textContent = o.label;
+    previewIdleSel.appendChild(opt);
+  }
+}
+function sendToPreview(msg) {
+  const fr = document.getElementById('previewFrame');
+  if (fr?.contentWindow && previewFrameBooted) {
+    fr.contentWindow.postMessage(msg, '*');
+  }
+}
+function openCharacterPreview(charInfo) {
+  if (!charInfo) return;
+  previewCharId = charInfo.id;
+  document.getElementById('previewCharName').textContent = charInfo.name;
+  document.getElementById('previewCharDesc').textContent = charInfo.desc;
+  previewEcchiOn = (charInfo.cat === 4) || !!ecchiMode;
+  document.getElementById('previewStageCol').classList.toggle('ecchi-glow', previewEcchiOn);
+  document.getElementById('previewEcchiBtn').classList.toggle('active', previewEcchiOn);
+  if (previewIdleSel) previewIdleSel.value = previewEcchiOn ? 'flirty_tease' : 'auto';
+  document.getElementById('previewOverlay').classList.add('open');
+
+  const fr = document.getElementById('previewFrame');
+  if (!previewFrameBooted) {
+    fr.src = `/stage/stage.html?preview=1&char=${encodeURIComponent(charInfo.id)}`;
+  } else {
+    sendToPreview({ type: 'previewChar', charId: charInfo.id });
+    sendToPreview({ type: 'previewResetCam' });
+    sendToPreview({ type: 'previewEcchi', enabled: previewEcchiOn });
+    if (!previewEcchiOn) sendToPreview({ type: 'previewIdle', clip: 'auto' });
+  }
+}
+function closeCharacterPreview() {
+  document.getElementById('previewOverlay').classList.remove('open');
+}
+window.addEventListener('message', (ev) => {
+  if (ev.data?.type === 'previewReady') {
+    previewFrameBooted = true;
+    sendToPreview({ type: 'previewEcchi', enabled: previewEcchiOn });
+  }
+});
+previewIdleSel?.addEventListener('change', () => {
+  sendToPreview({ type: 'previewIdle', clip: previewIdleSel.value });
+});
+document.getElementById('previewEcchiBtn').onclick = () => {
+  previewEcchiOn = !previewEcchiOn;
+  document.getElementById('previewStageCol').classList.toggle('ecchi-glow', previewEcchiOn);
+  document.getElementById('previewEcchiBtn').classList.toggle('active', previewEcchiOn);
+  if (previewIdleSel) previewIdleSel.value = previewEcchiOn ? 'flirty_tease' : 'auto';
+  sendToPreview({ type: 'previewEcchi', enabled: previewEcchiOn });
+};
+document.getElementById('previewResetCamBtn').onclick = () => sendToPreview({ type: 'previewResetCam' });
+document.getElementById('previewCloseBtn').onclick = closeCharacterPreview;
+document.getElementById('previewCancelBtn').onclick = closeCharacterPreview;
+document.getElementById('previewOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'previewOverlay') closeCharacterPreview();
+});
+document.getElementById('previewSummonBtn').onclick = () => {
+  if (!previewCharId) return;
+  const info = CHARACTER_LIST.find(x => x.id === previewCharId);
+  activeChar = previewCharId;
+  syncHeroCard();
+  post({ type: 'set', key: 'character', value: previewCharId });
+  renderGrid();
+  closeCharacterPreview();
+  showToast(t('chars.summoned', { name: info?.name || previewCharId }), 'sparkle');
+};
 
 document.getElementById('topPhotoSnap').onclick = () => post({ type: 'capturePhoto' });
 document.getElementById('sysPhotoSnapBtn').onclick = () => post({ type: 'capturePhoto' });
@@ -1831,7 +2059,14 @@ function renderGrid() {
     if (c.accent) card.style.setProperty('--card-accent', c.accent);
     const ringStyle = c.accent ? ` style="box-shadow:0 0 0 2px ${escapeHtml(c.accent)}55;"` : '';
     const newBadge = c.isNew ? `<span class="char-new-badge">${escapeHtml(t('chars.newBadge'))}</span>` : '';
-    card.innerHTML = `${newBadge}<img src="${getCharThumbUrl(c)}" loading="lazy" alt="${escapeHtml(c.name)}"${ringStyle} onerror="this.src='/icon.png'"><div class="char-name">${escapeHtml(c.name)}</div><div class="char-desc">${escapeHtml(c.desc)}</div>`;
+    card.innerHTML = `${newBadge}<img src="${getCharThumbUrl(c)}" loading="lazy" alt="${escapeHtml(c.name)}"${ringStyle} onerror="this.src='/icon.png'"><div class="char-name">${escapeHtml(c.name)}</div><div class="char-desc">${escapeHtml(c.desc)}</div><button type="button" class="char-preview-btn">${renderIcon('sparkle', { size: 11 })}<span>${escapeHtml(t('preview.btn'))}</span></button>`;
+    const prevBtn = card.querySelector('.char-preview-btn');
+    if (prevBtn) {
+      prevBtn.onclick = (e) => {
+        e.stopPropagation();
+        openCharacterPreview(c);
+      };
+    }
     card.onclick = () => {
       activeChar = c.id;
       syncHeroCard();
@@ -1865,6 +2100,10 @@ document.getElementById('topLangPill').onclick = async () => {
   showToast(t('visual.langChanged', { lang: next.toUpperCase() }), 'globe');
 };
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('previewOverlay')?.classList.contains('open')) {
+    closeCharacterPreview();
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     switchTab('chars');
@@ -1972,9 +2211,13 @@ if (window.chrome?.webview) {
         if (lbl) lbl.textContent = m[k] + (k === 'speed' || k.startsWith('pomodoro') ? '' : '%');
       }
     }
-    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep']) {
+    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep','ecchiMode']) {
       const el = document.getElementById('tg-' + k);
       if (el && typeof m[k] === 'boolean') el.checked = m[k];
+    }
+    if (typeof m.ecchiMode === 'boolean') {
+      ecchiMode = m.ecchiMode;
+      syncEcchiUi();
     }
     cachedQuests = m.quests || [];
     cachedAchievements = m.achievements || [];

@@ -2,7 +2,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !define APP_NAME "SoraMate"
-!define APP_VERSION "4.0.0"
+!define APP_VERSION "4.1.0"
 !define APP_PUBLISHER "SoraMate Studio"
 !define APP_EXE "SoraMate.exe"
 
@@ -47,8 +47,8 @@ SetCompressor /SOLID lzma
 LangString WELCOME_TITLE ${LANG_TURKISH} "SoraMate v${APP_VERSION} Kurulumuna Hoş Geldiniz"
 LangString WELCOME_TITLE ${LANG_ENGLISH} "Welcome to SoraMate v${APP_VERSION} Setup"
 
-LangString WELCOME_TEXT ${LANG_TURKISH} "Bu sihirbaz, 3D etkileşimli masaüstü arkadaşınız SoraMate'i bilgisayarınıza kuracaktır.$\r$\n$\r$\n• 114 adet 3D VRM karakter, Görünüm Atölyesi ve 80 K.O. Arena$\r$\n• Pomodoro Odaklanma, Konuma Göre Canlı Hava ve 3D Oyuncaklar$\r$\n• Mevcut Keday verileriniz ilk açılışta otomatik ve kayıpsız aktarılır.$\r$\n$\r$\nDevam etmek için İleri'ye tıklayın."
-LangString WELCOME_TEXT ${LANG_ENGLISH} "This wizard will install SoraMate, your interactive 3D desktop companion.$\r$\n$\r$\n• 114 3D VRM companions, Live Style Atelier & 80 K.O. Arena$\r$\n• Pomodoro Focus Studio, Live Location Weather & 3D Toys$\r$\n• Any existing Keday progress is migrated automatically on first launch.$\r$\n$\r$\nClick Next to continue."
+LangString WELCOME_TEXT ${LANG_TURKISH} "Bu sihirbaz, 3D etkileşimli masaüstü arkadaşınız SoraMate'i bilgisayarınıza kuracaktır.$\r$\n$\r$\n• 140 adet 3D VRM karakter, Canlı 3D Önizleme ve 20 Idle Animasyonu$\r$\n• Ecchi / Flörtöz Anime Modu, Pomodoro, Canlı Hava ve 80 K.O. Arena$\r$\n• Mevcut verileriniz ilk açılışta otomatik ve kayıpsız aktarılır.$\r$\n$\r$\nDevam etmek için İleri'ye tıklayın."
+LangString WELCOME_TEXT ${LANG_ENGLISH} "This wizard will install SoraMate, your interactive 3D desktop companion.$\r$\n$\r$\n• 140 3D VRM companions, Live 3D Preview & 20 Idle Animations$\r$\n• Ecchi / Flirty Anime Mode, Pomodoro, Live Weather & 80 K.O. Arena$\r$\n• Any existing progress is migrated automatically on first launch.$\r$\n$\r$\nClick Next to continue."
 
 LangString FINISH_TITLE ${LANG_TURKISH} "SoraMate Kurulumu Tamamlandı"
 LangString FINISH_TITLE ${LANG_ENGLISH} "SoraMate Setup Complete"

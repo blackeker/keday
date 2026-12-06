@@ -1,4 +1,4 @@
-// Auto-generated 114-character 3D registry
+// Auto-generated 140-character 3D registry (SoraMate v4.1)
 export const CHARACTER_SPECS = {
   "rias_gremory": {
     "file": "goth_victoria.vrm",
@@ -880,6 +880,163 @@ export const CHARACTER_SPECS = {
     "type": "glb",
     "scaleH": 0.91,
     "tint": 15857145
+  },
+  "holo_wolf": {
+    "file": "vrm_miyabi.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "tail": "amber"
+  },
+  "kaede_knight": {
+    "file": "vrm_kaede.vrm",
+    "type": "vrm",
+    "scaleH": 1.5
+  },
+  "ren_sleepy": {
+    "file": "vrm_ren.vrm",
+    "type": "vrm",
+    "scaleH": 1.46
+  },
+  "kuro_starlight": {
+    "file": "vrm_kuro.vrm",
+    "type": "vrm",
+    "scaleH": 1.5
+  },
+  "elena_blush": {
+    "file": "vrm_elena.vrm",
+    "type": "vrm",
+    "scaleH": 1.49
+  },
+  "chloe_sakura": {
+    "file": "vrm_chloe.vrm",
+    "type": "vrm",
+    "scaleH": 1.49
+  },
+  "mika_hetero": {
+    "file": "vrm_mika.vrm",
+    "type": "vrm",
+    "scaleH": 1.48
+  },
+  "miku_diva": {
+    "file": "vrm_luna.vrm",
+    "type": "vrm",
+    "scaleH": 1.5
+  },
+  "yumi_shrine": {
+    "file": "vrm_yumi.vrm",
+    "type": "vrm",
+    "scaleH": 1.5
+  },
+  "iris_vrm1": {
+    "file": "vrm_iris.vrm",
+    "type": "vrm",
+    "scaleH": 1.49
+  },
+  "hana_classic": {
+    "file": "vrm_hana.vrm",
+    "type": "vrm",
+    "scaleH": 1.48
+  },
+  "akira_hero": {
+    "file": "vrm_akira.vrm",
+    "type": "vrm",
+    "scaleH": 1.54
+  },
+  "kaito_agent": {
+    "file": "vrm_reina.vrm",
+    "type": "vrm",
+    "scaleH": 1.54
+  },
+  "iron_mochi_cat": {
+    "file": "vrm_aria.vrm",
+    "type": "vrm",
+    "scaleH": 1.15
+  },
+  "ecchi_pink_bunny": {
+    "file": "vrm_chloe.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "bunny": true
+  },
+  "ecchi_velvet_succubus": {
+    "file": "vrm_elena.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "horns": true,
+    "wings": "demon",
+    "tail": "devil"
+  },
+  "ecchi_cyber_bunny": {
+    "file": "vrm_mika.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "bunny": true,
+    "wings": "cyber"
+  },
+  "ecchi_midnight_vamp": {
+    "file": "vrm_kuro.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "wings": "demon",
+    "crystalCrown": true
+  },
+  "ecchi_wolf_princess": {
+    "file": "vrm_miyabi.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "crystalCrown": true,
+    "multiTail": "amber"
+  },
+  "ecchi_valkyrie_rose": {
+    "file": "vrm_kaede.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "wings": "angel",
+    "flowerCrown": true
+  },
+  "ecchi_pastel_kitten": {
+    "file": "vrm_ren.vrm",
+    "type": "vrm",
+    "scaleH": 1.47,
+    "ears": "white",
+    "tail": "white"
+  },
+  "ecchi_angel_idol": {
+    "file": "vrm_iris.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "wings": "angel",
+    "halo": true
+  },
+  "ecchi_mystic_fox": {
+    "file": "vrm_yumi.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "ears": "white",
+    "multiTail": "white",
+    "kitsuneMask": true
+  },
+  "ecchi_neon_diva": {
+    "file": "vrm_luna.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "wings": "butterfly",
+    "crystalCrown": true
+  },
+  "ecchi_crimson_maid": {
+    "file": "vrm_elena.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "ears": "pink",
+    "hat": "maid",
+    "tail": "pink"
+  },
+  "ecchi_dream_fairy": {
+    "file": "vrm_chloe.vrm",
+    "type": "vrm",
+    "scaleH": 1.49,
+    "wings": "butterfly",
+    "flowerCrown": true
   }
 };
 
@@ -1638,6 +1795,240 @@ export const CHARACTER_LIST = [
     "cat": 3,
     "thumb": "owl_sage",
     "accent": "#bae6fd",
+    "isNew": true
+  },
+  {
+    "id": "holo_wolf",
+    "name": "Holo",
+    "desc": "Bilge Kurt Tanrıçası • VRM",
+    "cat": 0,
+    "thumb": "holo_wolf",
+    "accent": "#f59e0b",
+    "isNew": true
+  },
+  {
+    "id": "kaede_knight",
+    "name": "Kaede Aurelia",
+    "desc": "Altın Örgülü Macera Şövalyesi",
+    "cat": 0,
+    "thumb": "kaede_knight",
+    "accent": "#fbbf24",
+    "isNew": true
+  },
+  {
+    "id": "ren_sleepy",
+    "name": "Ren Midori",
+    "desc": "Neon Yeşil Kapüşonlu Uykucu",
+    "cat": 2,
+    "thumb": "ren_sleepy",
+    "accent": "#4ade80",
+    "isNew": true
+  },
+  {
+    "id": "kuro_starlight",
+    "name": "Kuroha Noctis",
+    "desc": "Yıldızlı Gece • Kızıl Gözlü Gotik",
+    "cat": 0,
+    "thumb": "kuro_starlight",
+    "accent": "#e11d48",
+    "isNew": true
+  },
+  {
+    "id": "elena_blush",
+    "name": "Elena Rouge",
+    "desc": "Kızıl Bob Saçlı Zarif Romantik",
+    "cat": 2,
+    "thumb": "elena_blush",
+    "accent": "#f43f5e",
+    "isNew": true
+  },
+  {
+    "id": "chloe_sakura",
+    "name": "Chloe Yato",
+    "desc": "Pembe Saç • Zümrüt Gözlü Yıldız",
+    "cat": 0,
+    "thumb": "chloe_sakura",
+    "accent": "#f472b6",
+    "isNew": true
+  },
+  {
+    "id": "mika_hetero",
+    "name": "Mika Aoi",
+    "desc": "Çift Renk Gözlü • Mavi Saçlı İdol",
+    "cat": 2,
+    "thumb": "mika_hetero",
+    "accent": "#38bdf8",
+    "isNew": true
+  },
+  {
+    "id": "miku_diva",
+    "name": "Miku Concert VRM",
+    "desc": "Özel Sahne Modeli • Sanal Diva",
+    "cat": 2,
+    "thumb": "miku_diva",
+    "accent": "#14b8a6",
+    "isNew": true
+  },
+  {
+    "id": "yumi_shrine",
+    "name": "Yumi Miko",
+    "desc": "Tılsımlı Beyaz Saçlı Tapınak Rahibesi",
+    "cat": 1,
+    "thumb": "yumi_shrine",
+    "accent": "#c084fc",
+    "isNew": true
+  },
+  {
+    "id": "iris_vrm1",
+    "name": "Iris Pixiv",
+    "desc": "Yeni Nesil VRM 1.0 Stüdyo Modeli",
+    "cat": 2,
+    "thumb": "iris_vrm1",
+    "accent": "#818cf8",
+    "isNew": true
+  },
+  {
+    "id": "hana_classic",
+    "name": "Hana Classic",
+    "desc": "Hafif & Süper Hızlı 3D Anime Dostu",
+    "cat": 2,
+    "thumb": "hana_classic",
+    "accent": "#fb7185",
+    "isNew": true
+  },
+  {
+    "id": "akira_hero",
+    "name": "Akira Senpai",
+    "desc": "Anime Başrol • Odaklanma Partneri",
+    "cat": 2,
+    "thumb": "akira_hero",
+    "accent": "#3b82f6",
+    "isNew": true
+  },
+  {
+    "id": "kaito_agent",
+    "name": "Kaito Agent",
+    "desc": "Gözlüklü Şık Dedektif & Ajan",
+    "cat": 2,
+    "thumb": "kaito_agent",
+    "accent": "#0ea5e9",
+    "isNew": true
+  },
+  {
+    "id": "iron_mochi_cat",
+    "name": "Mochi Blob",
+    "desc": "Minimalist Sevimli Masaüstü Kedisi",
+    "cat": 3,
+    "thumb": "iron_mochi_cat",
+    "accent": "#94a3b8",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_pink_bunny",
+    "name": "Peach Bunny",
+    "desc": "Pembe Kulaklı • Rom-Com Tavşan Kız",
+    "cat": 4,
+    "thumb": "ecchi_pink_bunny",
+    "accent": "#ff4d8d",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_velvet_succubus",
+    "name": "Scarlet Succubus",
+    "desc": "Kızıl Kadife • Romantik İblis Düşesi",
+    "cat": 4,
+    "thumb": "ecchi_velvet_succubus",
+    "accent": "#e11d48",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_cyber_bunny",
+    "name": "Neon Bunny Mika",
+    "desc": "Siber Kulaklıklı • Neon Tavşan İdol",
+    "cat": 4,
+    "thumb": "ecchi_cyber_bunny",
+    "accent": "#22d3ee",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_midnight_vamp",
+    "name": "Lilith Midnight",
+    "desc": "Geceyarısı Vampir • Kızıl Ay Cazibesi",
+    "cat": 4,
+    "thumb": "ecchi_midnight_vamp",
+    "accent": "#9f1239",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_wolf_princess",
+    "name": "Amber Wolf Idol",
+    "desc": "Altın Taçlı • Şımarık Kurt Prensesi",
+    "cat": 4,
+    "thumb": "ecchi_wolf_princess",
+    "accent": "#f97316",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_valkyrie_rose",
+    "name": "Rose Valkyrie",
+    "desc": "Melek Kanatlı • Çiçek Taçlı Şövalye",
+    "cat": 4,
+    "thumb": "ecchi_valkyrie_rose",
+    "accent": "#fb7185",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_pastel_kitten",
+    "name": "Mint Neko-Chan",
+    "desc": "Şımarık Pijamalı • Kedi Kulaklı Arkadaş",
+    "cat": 4,
+    "thumb": "ecchi_pastel_kitten",
+    "accent": "#34d399",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_angel_idol",
+    "name": "Seraphina Angel",
+    "desc": "Hale & Melek Kanatlı • Parlayan İdol",
+    "cat": 4,
+    "thumb": "ecchi_angel_idol",
+    "accent": "#fde047",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_mystic_fox",
+    "name": "Kitsune Yumi",
+    "desc": "Dokuz Kuyruklu • Büyülü Tapınak Tilkisi",
+    "cat": 4,
+    "thumb": "ecchi_mystic_fox",
+    "accent": "#a855f7",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_neon_diva",
+    "name": "Starlight Diva",
+    "desc": "Kelebek Kanatlı • Sahne Yıldızı",
+    "cat": 4,
+    "thumb": "ecchi_neon_diva",
+    "accent": "#ec4899",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_crimson_maid",
+    "name": "Velvet Rose Maid",
+    "desc": "Kedi Kulaklı • Romantik Malikâne Hizmetçisi",
+    "cat": 4,
+    "thumb": "ecchi_crimson_maid",
+    "accent": "#f43f5e",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_dream_fairy",
+    "name": "Sakura Dream Fairy",
+    "desc": "Kelebek Kanat • Çiçek Taçlı Rüya Perisi",
+    "cat": 4,
+    "thumb": "ecchi_dream_fairy",
+    "accent": "#f472b6",
     "isNew": true
   }
 ];

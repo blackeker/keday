@@ -360,5 +360,20 @@
   "onboard.optStartup": "Windows Başlangıcında Otomatik Başlat",
   "onboard.optHotkeys": "Global Kısayollar (Ctrl+Alt+H / P / T)",
   "onboard.startBtn": "SoraMate'i Başlat",
-  "onboard.skipBtn": "Varsayılanla Geç"
+  "onboard.skipBtn": "Varsayılanla Geç",
+  "chars.cat4": "Glamour & Ecchi",
+  "ecchi.title": "Ecchi / Flörtöz Anime Modu",
+  "ecchi.desc": "Utangaç kızarma, flörtöz rom-com tepkileri, pembe ışık atmosferi ve şımarık bekleme pozları açılır",
+  "ecchi.trayLabel": "Ecchi / Flörtöz Mod",
+  "ecchi.toastOn": "Ecchi / Flörtöz Anime Modu AÇILDI! :blush: :heart_spark:",
+  "ecchi.toastOff": "Ecchi / Flörtöz Mod kapatıldı.",
+  "ecchi.topBtn": "Ecchi Mod",
+  "preview.btn": "3D Önizle",
+  "preview.title": "Canlı 3D Karakter Önizleme",
+  "preview.dragHint": "Sürükle: 360° Döndür • Tekerlek: Yakınlaş",
+  "preview.summonBtn": "Bu Karakteri Çağır",
+  "preview.idleSelect": "Bekleme (Idle) Animasyonu Test Et",
+  "preview.ecchiPose": "Flörtöz Poz",
+  "preview.close": "Kapat",
+  "idle.countBadge": "20 Idle Animasyonu Aktif"
 }

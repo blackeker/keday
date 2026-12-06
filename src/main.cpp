@@ -477,6 +477,20 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             StagePostCommand(L"capturePhoto");
             break;
 
+        case IDM_TOGGLE_ECCHI:
+            g_settings.ecchiMode = !g_settings.ecchiMode;
+            SaveSettings(g_settings);
+            if (g_settings.ecchiMode) {
+                SetCustomBubble(Tr(L"ecchi.toastOn", L"Ecchi / Fl\u00f6rt\u00f6z Anime Modu A\u00c7ILDI! :blush: :heart_spark:"), 38);
+                StagePostBurst(L"blush", 5);
+                StagePostBurst(L"heart_spark", 6);
+            } else {
+                SetCustomBubble(Tr(L"ecchi.toastOff", L"Ecchi / Fl\u00f6rt\u00f6z Mod kapat\u0131ld\u0131."), 26);
+            }
+            NotifySettingsWindowRefresh();
+            UpdateNekoWindow(true);
+            break;
+
         case IDM_TOGGLE_VISIBLE:
             g_bVisible = !g_bVisible;
             if (g_bVisible) { ShowWindow(hWnd, SW_SHOWNOACTIVATE); UpdateNekoWindow(true); }

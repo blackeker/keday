@@ -112,6 +112,7 @@ void LoadSettings(Settings& settings) {
     settings.batterySaver = GetPrivateProfileIntW(L"Settings", L"batterySaver", 1, path.c_str()) != 0;
     settings.autoNightSleep = GetPrivateProfileIntW(L"Settings", L"autoNightSleep", 0, path.c_str()) != 0;
     settings.globalHotkeys = GetPrivateProfileIntW(L"Settings", L"globalHotkeys", 1, path.c_str()) != 0;
+    settings.ecchiMode = GetPrivateProfileIntW(L"Settings", L"ecchiMode", 0, path.c_str()) != 0;
 
     if (settings.version < 4) {
         if (settings.coins <= 0) settings.coins = 250;
@@ -187,6 +188,7 @@ void SaveSettings(const Settings& settings) {
     WritePrivateProfileStringW(L"Settings", L"batterySaver", std::to_wstring(settings.batterySaver ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"autoNightSleep", std::to_wstring(settings.autoNightSleep ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"globalHotkeys", std::to_wstring(settings.globalHotkeys ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"ecchiMode", std::to_wstring(settings.ecchiMode ? 1 : 0).c_str(), path.c_str());
 }
 
 void SetAutoStart(bool enable) {
