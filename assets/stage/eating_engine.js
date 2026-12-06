@@ -520,11 +520,13 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
         foodAnchor.visible = false;
         morselAnchor.visible = false;
         currentFoodId = '';
+        lastBiteCycleNum = -1;
         clearFoodMeshes();
         if (currentVrm?.expressionManager) {
           try {
             currentVrm.expressionManager.setValue('aa', 0);
             currentVrm.expressionManager.setValue('oh', 0);
+            currentVrm.expressionManager.setValue('blink', 0);
             currentVrm.expressionManager.setValue('blinkLeft', 0);
           } catch (_) {}
         }
