@@ -35,9 +35,10 @@ export function buildFoodMesh(THREE, foodId) {
       egg.scale.set(1, 0.55, 1.25); egg.position.set(0.032, 0.042, 0.015);
       const naruto = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 14), mat(0xfda4af));
       naruto.position.set(-0.03, 0.042, -0.015);
-      const stick1 = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.0025, 0.19, 6), mat(0x78350f));
-      stick1.rotation.z = 1.32; stick1.position.set(0.02, 0.062, 0);
-      g.add(bowl, broth, egg, naruto, stick1);
+      const nori = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.044, 0.004), mat(0x14532d, 0.8));
+      nori.position.set(0.0, 0.056, -0.072);
+      nori.rotation.x = -0.22;
+      g.add(bowl, broth, egg, naruto, nori);
       break;
     }
     case 'sushi': {
@@ -265,7 +266,7 @@ export function buildFoodMesh(THREE, foodId) {
       break;
     }
   }
-  g.scale.setScalar(1.95);
+  g.scale.setScalar(1.18);
   g.traverse((o) => {
     if (o.isMesh) {
       o.frustumCulled = false;
@@ -277,6 +278,9 @@ export function buildFoodMesh(THREE, foodId) {
 
 export function buildUtensilMorselMesh(THREE, food) {
   const g = new THREE.Group();
+  const biteGroup = new THREE.Group();
+  biteGroup.name = 'morselBite';
+  g.add(biteGroup);
   const mat = (hex, rough = 0.35, metal = 0.1) => new THREE.MeshStandardMaterial({
     color: hex,
     emissive: hex,
@@ -287,43 +291,44 @@ export function buildUtensilMorselMesh(THREE, food) {
 
   if (food.group === 'bowl') {
     // Pair of wooden chopsticks + lifted food morsel!
-    for (const off of [-0.008, 0.008]) {
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.0022, 0.18, 6), mat(0x92400e, 0.55));
+    for (const off of [-0.006, 0.006]) {
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0018, 0.16, 6), mat(0x92400e, 0.55));
       st.rotation.z = Math.PI * 0.46;
-      st.position.set(0.06, off * 0.6, off);
+      st.position.set(0.055, off * 0.5, off);
       g.add(st);
     }
     if (food.id === 'ramen') {
       // Lifted golden noodle strands!
       for (let i = -2; i <= 2; i++) {
-        const nd = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.065, 6), mat(0xfef08a, 0.35));
-        nd.position.set(-0.015, -0.028, i * 0.006);
-        g.add(nd);
+        const nd = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.055, 6), mat(0xfef08a, 0.35));
+        nd.position.set(-0.015, -0.024, i * 0.005);
+        biteGroup.add(nd);
       }
     } else if (food.id === 'sushi') {
-      const rice = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.022, 0.026), mat(0xf8fafc));
-      const fish = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.010, 0.030), mat(0xfb7185));
-      fish.position.y = 0.015;
+      const rice = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.020, 0.024), mat(0xf8fafc));
+      const fish = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.009, 0.026), mat(0xfb7185));
+      fish.position.y = 0.014;
       rice.position.x = -0.015; fish.position.x = -0.015;
-      g.add(rice, fish);
+      biteGroup.add(rice, fish);
     } else {
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), mat(food.id === 'takoyaki' ? 0xd97706 : 0xfb7185));
-      ball.position.set(-0.015, -0.005, 0);
-      g.add(ball);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 10), mat(food.id === 'takoyaki' ? 0xd97706 : 0xfb7185));
+      ball.position.set(-0.015, -0.004, 0);
+      biteGroup.add(ball);
     }
   } else {
     // Gleaming silver fork/spoon + sweet dessert/curry bite!
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.006, 0.012), mat(0xe2e8f0, 0.2, 0.75));
-    handle.position.set(0.055, 0, 0);
-    const scoop = new THREE.Mesh(new THREE.SphereGeometry(0.020, 10, 8), mat(0xe2e8f0, 0.2, 0.75));
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.005, 0.010), mat(0xe2e8f0, 0.2, 0.75));
+    handle.position.set(0.05, 0, 0);
+    const scoop = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), mat(0xe2e8f0, 0.2, 0.75));
     scoop.scale.set(1.3, 0.32, 0.95);
-    scoop.position.set(-0.018, -0.004, 0);
+    scoop.position.set(-0.016, -0.003, 0);
     const biteCol = food.id === 'curry' ? 0xb45309 : (food.id === 'baklava' ? 0x84cc16 : (food.id === 'pudding' ? 0xfacc15 : 0xfda4af));
-    const bite = new THREE.Mesh(new THREE.SphereGeometry(0.020, 10, 10), mat(biteCol, 0.35));
-    bite.position.set(-0.018, 0.012, 0);
-    g.add(handle, scoop, bite);
+    const bite = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 10), mat(biteCol, 0.35));
+    bite.position.set(-0.016, 0.010, 0);
+    g.add(handle, scoop);
+    biteGroup.add(bite);
   }
-  g.scale.setScalar(1.65);
+  g.scale.setScalar(1.12);
   g.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.renderOrder = 9; } });
   return g;
 }
@@ -356,6 +361,17 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
   const _chestDishPos = new THREE.Vector3();
   const _morselStartPos = new THREE.Vector3();
   const _lowPos = new THREE.Vector3();
+  const _leftHandPos = new THREE.Vector3();
+  const _rightHandPos = new THREE.Vector3();
+  const _midHandPos = new THREE.Vector3();
+  const EAT_FINGERS = [
+    'leftIndexProximal', 'leftIndexIntermediate', 'leftMiddleProximal', 'leftMiddleIntermediate',
+    'leftRingProximal', 'leftRingIntermediate', 'leftLittleProximal', 'leftLittleIntermediate',
+    'rightIndexProximal', 'rightIndexIntermediate', 'rightMiddleProximal', 'rightMiddleIntermediate',
+    'rightRingProximal', 'rightRingIntermediate', 'rightLittleProximal', 'rightLittleIntermediate',
+  ];
+  const smooth01 = (v) => { const c = clamp(v, 0, 1); return c * c * (3 - 2 * c); };
+  let lastBiteCycleNum = -1;
 
   const foodAnchor = new THREE.Group();
   foodAnchor.visible = false;
@@ -541,10 +557,42 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
 
     if (!currentVrm?.humanoid) return false;
 
-    const cycle = Math.sin(t * anim.tempo);
-    const lift = clamp((cycle + 0.35) / 1.35, 0, 1); // 0 = away, 1 = at mouth!
-    const chew = Math.abs(Math.sin(t * (anim.tempo * 2.1)));
-    const sway = Math.sin(t * 2.8) * anim.sway;
+    // 4-Phase Natural Eating Choreography (0..0.24 Scoop -> 0.24..0.48 Lift/Blow -> 0.48..0.64 Bite -> 0.64..1.00 Happy Chew!)
+    const cycleDur = clamp(14.5 / Math.max(2.5, anim.tempo || 5.4), 1.65, 3.2);
+    const cycleNum = Math.floor(eatElapsed / cycleDur);
+    const p = (eatElapsed % cycleDur) / cycleDur;
+
+    let lift = 0;
+    let isBlowPhase = false;
+    let isBitePhase = false;
+    let isChewPhase = false;
+    if (p < 0.24) {
+      // Phase 1: Dip/Scoop into dish or lower treat
+      lift = 0.25 * (1.0 - smooth01(p / 0.24));
+    } else if (p < 0.48) {
+      // Phase 2: Smooth curved lift up toward mouth (+ blow steam pause if hot!)
+      const u = (p - 0.24) / 0.24;
+      lift = smooth01(u);
+      isBlowPhase = food.hot && u > 0.42 && u < 0.88;
+    } else if (p < 0.64) {
+      // Phase 3: Hold at mouth & take bite!
+      lift = 1.0;
+      isBitePhase = true;
+    } else {
+      // Phase 4: Relax hand down & chew happily!
+      const u = (p - 0.64) / 0.36;
+      lift = lerp(1.0, 0.25, smooth01(u * 1.45));
+      isChewPhase = true;
+    }
+
+    const chew = isChewPhase ? Math.abs(Math.sin(eatElapsed * 13.5)) : 0;
+    const sway = Math.sin(t * (isChewPhase ? 4.2 : 2.4)) * anim.sway * (isChewPhase ? 1.25 : 0.75);
+
+    // Naturally curl fingers around bowl, chopsticks, fork, or cup
+    for (let i = 0; i < EAT_FINGERS.length; i++) {
+      const s = i < 8 ? -1 : 1;
+      setVrmBoneLerp(currentVrm, EAT_FINGERS[i], 0, 0, s * 0.72, blend);
+    }
 
     // 1. Lower Body Posture ('stand' | 'sit' | 'seiza' | 'hop')
     const hips = currentVrm.humanoid.getNormalizedBoneNode('hips');
@@ -581,18 +629,18 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
       setVrmBoneLerp(currentVrm, 'rightLowerLeg',  0.12, 0, 0, blend);
     }
 
-    // 2. Torso & Head Flair Choreography
-    let headPitch = 0.06 + lift * 0.14;
-    let headYaw = sway * 0.6;
-    let headRoll = sway;
+    // 2. Torso & Head Flair Choreography (Watches scoop, leans to bite, bobs happily while chewing!)
+    let headPitch = isBitePhase ? 0.16 : (p < 0.24 ? 0.24 : (isChewPhase ? (0.04 + Math.sin(eatElapsed * 11.0) * 0.05) : lerp(0.20, 0.10, lift)));
+    let headYaw = sway * 0.65;
+    let headRoll = sway * (isChewPhase ? 1.25 : 0.8);
     if (anim.flair === 'nod') headPitch = 0.08 + Math.sin(t * 8.0) * 0.16;
     else if (anim.flair === 'look_around') headYaw = Math.sin(t * 3.2) * 0.42;
     else if (anim.flair === 'sniff' && eatElapsed < 1.0) headPitch = 0.28 + Math.sin(t * 14) * 0.06;
     else if (anim.flair === 'brainfreeze' && eatElapsed > 1.8) { headPitch = -0.18; headRoll = Math.sin(t * 16) * 0.14; }
     else if (anim.mode === 'twohand_pan') headYaw = Math.sin(t * 5.5) * 0.24;
 
-    setVrmBoneLerp(currentVrm, 'spine', 0.08 + lift * 0.05, 0, sway * 0.45, blend);
-    setVrmBoneLerp(currentVrm, 'chest', 0.05, 0, sway * 0.35, blend);
+    setVrmBoneLerp(currentVrm, 'spine', 0.06 + (isBitePhase ? 0.06 : 0) + (p < 0.24 ? 0.04 : 0), 0, sway * 0.45, blend);
+    setVrmBoneLerp(currentVrm, 'chest', 0.04 + (isChewPhase ? Math.sin(eatElapsed * 9.0) * 0.02 : 0), 0, sway * 0.35, blend);
     setVrmBoneLerp(currentVrm, 'head', headPitch, headYaw, headRoll, blend);
 
     // 3. Exact 2-Bone IK Hand-to-Mouth Choreography (Elbows Down, Zero Arm Crossing!)
@@ -648,52 +696,75 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
     try { currentVrm.humanoid.update(); } catch (_) {}
     currentVrm.scene.updateMatrixWorld(true);
 
-    // 4. Position 3D Food & Animated Utensil Morsel Clearly Outside Sleeves!
+    // 4. Anchor 3D Food & Utensil Directly to Actual VRM Hand Bones (Zero Floating Props!)
     const headNode = currentVrm.humanoid.getRawBoneNode('head') || currentVrm.humanoid.getNormalizedBoneNode('head');
+    const lHandNode = currentVrm.humanoid.getRawBoneNode('leftHand') || currentVrm.humanoid.getNormalizedBoneNode('leftHand');
+    const rHandNode = currentVrm.humanoid.getRawBoneNode('rightHand') || currentVrm.humanoid.getNormalizedBoneNode('rightHand');
     _headPos.set(0, 1.25, 0);
     if (headNode) headNode.getWorldPosition(_headPos);
+    _leftHandPos.set(_headPos.x + 0.08, _headPos.y - 0.22, _headPos.z + 0.20);
+    _rightHandPos.set(_headPos.x - 0.08, _headPos.y - 0.18, _headPos.z + 0.20);
+    if (lHandNode) lHandNode.getWorldPosition(_leftHandPos);
+    if (rHandNode) rHandNode.getWorldPosition(_rightHandPos);
 
     _mouthPos.set(
-      _headPos.x + (anim.mode === 'twohand_pan' ? Math.sin(t * 5.5) * 0.05 : 0),
-      _headPos.y - 0.045,
-      _headPos.z + 0.22
+      _headPos.x + (anim.mode === 'twohand_pan' ? Math.sin(t * 5.5) * 0.04 : 0),
+      _headPos.y - 0.055,
+      _headPos.z + 0.16
     );
-    _chestDishPos.set(_headPos.x + 0.05, _headPos.y - 0.24, _headPos.z + 0.28);
+    _chestDishPos.set(_leftHandPos.x - 0.02, _leftHandPos.y + 0.045, _leftHandPos.z + 0.035);
 
     if (useUtensil) {
-      // Bowl / Plate stays clearly visible at chest height while Fork / Chopsticks carry bite to mouth!
+      // Bowl / Plate sits directly in her left palm; chopsticks/fork move smoothly from bowl to lips!
       foodAnchor.position.copy(_chestDishPos);
-      foodAnchor.rotation.set(0.22, rootPivot.rotation.y + sway * 0.4, 0);
-      _morselStartPos.set(_chestDishPos.x - 0.02, _chestDishPos.y + 0.05, _chestDishPos.z + 0.01);
+      foodAnchor.rotation.set(0.18, rootPivot.rotation.y + sway * 0.35, 0);
+      _morselStartPos.set(_chestDishPos.x - 0.01, _chestDishPos.y + 0.042, _chestDishPos.z + 0.015);
+      // Curved natural lift arc with subtle outward arc so utensil never clips chin
+      const arcZ = Math.sin(lift * Math.PI) * 0.045;
       morselAnchor.position.lerpVectors(_morselStartPos, _mouthPos, lift);
-      morselAnchor.rotation.set(0.10, rootPivot.rotation.y - 0.25, lerp(-0.25, 0.08, lift));
+      morselAnchor.position.z += arcZ;
+      morselAnchor.rotation.set(lerp(0.28, -0.05, lift), rootPivot.rotation.y - 0.22, lerp(-0.32, 0.06, lift));
       morselAnchor.scale.setScalar(blend);
+      const biteObj = currentMorselMesh?.getObjectByName('morselBite');
+      if (biteObj) {
+        const hasBite = (p < 0.56);
+        const biteVis = hasBite ? (p < 0.14 ? smooth01(p / 0.14) : 1.0) : Math.max(0, 1.0 - (p - 0.56) / 0.08);
+        biteObj.visible = biteVis > 0.02;
+        biteObj.scale.setScalar(Math.max(0.01, biteVis));
+      }
     } else if (isOfferPhase) {
-      foodAnchor.position.set(_headPos.x - 0.03, _headPos.y - 0.12, _headPos.z + 0.36);
-      foodAnchor.rotation.set(0.22, rootPivot.rotation.y + Math.sin(t * 4) * 0.15, 0);
+      foodAnchor.position.set(_rightHandPos.x, _rightHandPos.y + 0.03, _rightHandPos.z + 0.05);
+      foodAnchor.rotation.set(0.18, rootPivot.rotation.y + Math.sin(t * 4) * 0.12, 0);
+    } else if (anim.mode === 'twohand' || anim.mode === 'twohand_pan' || anim.mode === 'twohand_sip' || anim.mode === 'pull_stretch') {
+      _midHandPos.addVectors(_leftHandPos, _rightHandPos).multiplyScalar(0.5);
+      _midHandPos.y += 0.03;
+      _midHandPos.z += 0.03;
+      foodAnchor.position.lerpVectors(_midHandPos, _mouthPos, lift * 0.55);
+      foodAnchor.rotation.set(lerp(0.14, 0.05, lift), rootPivot.rotation.y + sway * 0.5, 0);
     } else {
-      _lowPos.set(_headPos.x, _headPos.y - 0.21, _headPos.z + 0.27);
-      foodAnchor.position.lerpVectors(_lowPos, _mouthPos, lift);
-      foodAnchor.rotation.set(0.16, rootPivot.rotation.y + sway, 0);
+      _lowPos.set(_rightHandPos.x, _rightHandPos.y + 0.035, _rightHandPos.z + 0.025);
+      foodAnchor.position.lerpVectors(_lowPos, _mouthPos, lift * 0.65);
+      foodAnchor.rotation.set(0.12, rootPivot.rotation.y + sway * 0.6, 0);
     }
 
     // 5. Steam Wisps, Crumbs, Mouth Chewing ('aa'/'oh') & Happy Blink/Wink!
     if (food.hot) {
       steamTimer -= dt;
       if (steamTimer <= 0) {
-        steamTimer = 0.22;
-        spawnSteamOrCrumb(foodAnchor.position.x, foodAnchor.position.y + 0.06, foodAnchor.position.z, false);
+        steamTimer = isBlowPhase ? 0.14 : 0.26;
+        spawnSteamOrCrumb(foodAnchor.position.x, foodAnchor.position.y + 0.045, foodAnchor.position.z, false);
       }
     }
 
     biteSoundTimer -= dt;
-    if (lift > 0.82 && biteSoundTimer <= 0) {
-      biteSoundTimer = 0.55;
+    if (isBitePhase && cycleNum !== lastBiteCycleNum && biteSoundTimer <= 0) {
+      lastBiteCycleNum = cycleNum;
+      biteSoundTimer = 0.45;
       audio.playBite(food.group === 'drink');
       if (food.group !== 'drink') {
-        spawnSteamOrCrumb(foodAnchor.position.x, foodAnchor.position.y + 0.02, foodAnchor.position.z + 0.04, true, 0xfde68a);
+        spawnSteamOrCrumb(_mouthPos.x, _mouthPos.y - 0.01, _mouthPos.z + 0.02, true, 0xfde68a);
       }
-      if (anim.flair === 'hearts' && Math.random() < 0.5) {
+      if (anim.flair === 'hearts' || Math.random() < 0.45) {
         spawnBurstParticles('heart', 2);
       }
     }
@@ -702,13 +773,15 @@ export function createEatingEngine({ THREE, scene, rootPivot, setVrmBoneLerp, sp
     if (em) {
       try {
         const isDrink = food.group === 'drink';
-        const isBlow = anim.flair === 'blow_steam' && lift < 0.45;
-        em.setValue('aa', (!isDrink && !isBlow) ? (lift > 0.72 ? 0.68 : chew * 0.42) : 0);
-        em.setValue('oh', (isDrink || isBlow) ? (0.45 + chew * 0.25) : 0);
-        em.setValue('happy', anim.flair === 'brainfreeze' && eatElapsed > 1.8 ? 0.0 : 0.88);
+        const blowNow = isBlowPhase || (anim.flair === 'blow_steam' && lift > 0.35 && lift < 0.8);
+        const mouthOpen = isBitePhase ? 0.72 : (isChewPhase ? chew * 0.38 : 0);
+        em.setValue('aa', (!isDrink && !blowNow) ? mouthOpen : 0);
+        em.setValue('oh', (isDrink && (isBitePhase || isChewPhase)) ? (0.48 + chew * 0.22) : (blowNow ? 0.55 : 0));
+        em.setValue('happy', anim.flair === 'brainfreeze' && eatElapsed > 1.8 ? 0.0 : (isChewPhase ? 0.94 : 0.62));
         em.setValue('surprised', anim.flair === 'brainfreeze' && eatElapsed > 1.8 ? 0.85 : 0.0);
         if (anim.flair === 'wink') em.setValue('blinkLeft', 0.95);
         else if (anim.flair === 'sleepy') em.setValue('blink', 0.72);
+        else em.setValue('blink', isChewPhase ? 0.65 : 0);
       } catch (_) {}
     }
 
