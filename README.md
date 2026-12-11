@@ -5,7 +5,7 @@ SoraMate is an ultra-lightweight native Windows C++17 + transparent WebView2 + T
 ## Highlights (v4.0)
 
 - **114 3D Characters & Live Style Atelier:** Switch between 114 VRM/GLB companions (or import your own `.vrm`/`.glb`), equip live 3D accessories, custom rim tints, and 4 camera framing presets.
-- **4-Phase Hand-Anchored 3D Eating Engine & Gourmet Kitchen:** 24 sculpted 3D foods + 42 distinct eating choreographies + external `.glb`/`.fbx` food models and Mixamo/Unity/VRMA motion clips (`clipUrl`).
+- **4-Phase Hand-Anchored 3D Eating Engine & Gourmet Kitchen:** 24 sculpted 3D foods + 42 distinct eating choreographies + external `.glb`/`.fbx` food models and Mixamo/Unity/VRMA/BVH motion clips (`clipUrl`).
 - **Living 3D Bed & Affection Scenes:** 12 affection choreographies, 8 mood-aware 3D bed poses, 1-click floating Wake Up pill, and Lv.1–20 Bond progression with special Lv.5+/Lv.10+ dialogues.
 - **Interactive 3D Desktop Toys:** Live mouse-guided Laser Pointer, click-to-toss Yarn Ball, Wind-Up Plush Mouse, and Ceramic Water Bowl.
 - **Pomodoro Focus Studio & Live Location Weather:** 3D study desk with Pomodoro timer (+40 Coins & +35 Bond XP), Open-Meteo location-based 3D weather (Rain, Snow, Sakura, Storm, Sunbeams, Starlight), and time-of-day studio lighting.
@@ -29,3 +29,8 @@ SoraMate is an ultra-lightweight native Windows C++17 + transparent WebView2 + T
    ```powershell
    .\build.bat
    ```
+3. **Motion Viewer (browser preview of clips on your VRM characters):**
+   ```powershell
+   node tools/motion_viewer/server.mjs --anim-dir "C:\path\to\bvh\folder"
+   ```
+   Then open http://127.0.0.1:8770/ - see `tools/motion_viewer/README.md`.

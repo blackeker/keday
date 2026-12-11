@@ -8,4 +8,4 @@ SoraMate Editable JSON Data Catalogs (v4.0)
 
 External Assets:
 - Custom 3D food models (.glb/.gltf/.fbx) -> assets/custom_foods/  (reference as "/custom_foods/file.glb")
-- External motion clips (.fbx/.glb/.vrma) -> assets/custom_motions/ (reference as "/custom_motions/file.fbx")
+- External motion clips (.fbx/.glb/.vrma/.bvh) -> assets/custom_motions/ (reference as "/custom_motions/file.fbx")

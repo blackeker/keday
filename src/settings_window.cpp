@@ -480,12 +480,12 @@ static void HandleUiMessage(const std::wstring& json) {
         ofn.lStructSize = sizeof(ofn);
         ofn.hwndOwner = g_hSettingsWnd;
         ofn.lpstrFilter = (kind == L"motionClip")
-            ? L"Motion Clips (*.fbx;*.glb;*.vrma)\0*.fbx;*.glb;*.vrma\0All Files (*.*)\0*.*\0"
+            ? L"Motion Clips (*.fbx;*.glb;*.vrma;*.bvh)\0*.fbx;*.glb;*.vrma;*.bvh\0All Files (*.*)\0*.*\0"
             : L"3D Food Models (*.glb;*.gltf;*.fbx)\0*.glb;*.gltf;*.fbx\0All Files (*.*)\0*.*\0";
         ofn.lpstrFile = fileBuf;
         ofn.nMaxFile = MAX_PATH;
         ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
-        ofn.lpstrTitle = (kind == L"motionClip") ? L"Mixamo / FBX / GLB / VRMA Motion" : L"Sketchfab / CGTrader 3D Model";
+        ofn.lpstrTitle = (kind == L"motionClip") ? L"Mixamo / FBX / GLB / VRMA / BVH Motion" : L"Sketchfab / CGTrader 3D Model";
         if (GetOpenFileNameW(&ofn)) {
             std::wstring srcPath(fileBuf);
             std::wstring subDir = (kind == L"motionClip") ? L"custom_motions" : L"custom_foods";
