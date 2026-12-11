@@ -375,5 +375,14 @@
   "preview.idleSelect": "Test Idle Animation",
   "preview.ecchiPose": "Flirty Pose",
   "preview.close": "Close",
-  "idle.countBadge": "20 Idle Animations Active"
+  "idle.countBadge": "20 Idle Animations Active",
+  "nsfw.head": "Adult Content Controls",
+  "nsfw.ageDesc": "This mode is for adults and is off by default. Only enable it if you are 18 or older. Content stays local; nothing is sent anywhere.",
+  "nsfw.ageConfirm": "18+ confirmation",
+  "nsfw.toggle": "NSFW mode",
+  "nsfw.hideOnFocusLoss": "Hide on focus loss",
+  "nsfw.hideOnSessionLock": "Hide on lock screen",
+  "nsfw.photoCapture": "Allow photo capture (off by default)",
+  "nsfw.panic": "Hide now (Ctrl+Alt+X)",
+  "visual.animeOutline": "Anime outline"
 }

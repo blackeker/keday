@@ -4,7 +4,7 @@
 CXX = g++
 WINDRES = windres
 CXXFLAGS = -O2 -std=c++17 -DUNICODE -D_UNICODE -mwindows
-LDFLAGS = -static -lgdiplus -lgdi32 -luser32 -lshell32 -lshlwapi -ladvapi32 -lole32 -loleaut32 -luuid -ldwmapi -lcomctl32 -lcomdlg32 -lwinmm
+LDFLAGS = -static -lgdiplus -lgdi32 -luser32 -lshell32 -lshlwapi -ladvapi32 -lole32 -loleaut32 -luuid -ldwmapi -lcomctl32 -lcomdlg32 -lwinmm -lwtsapi32
 
 SRC_DIR = src
 BUILD_DIR = build

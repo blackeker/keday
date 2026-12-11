@@ -375,5 +375,14 @@
   "preview.idleSelect": "Bekleme (Idle) Animasyonu Test Et",
   "preview.ecchiPose": "Flörtöz Poz",
   "preview.close": "Kapat",
-  "idle.countBadge": "20 Idle Animasyonu Aktif"
+  "idle.countBadge": "20 Idle Animasyonu Aktif",
+  "nsfw.head": "Yetişkin İçerik Kontrolleri",
+  "nsfw.ageDesc": "Bu mod yetişkinlere yöneliktir ve varsayılan olarak kapalıdır. Yalnızca 18 yaşından büyüksen aç. İçerik yerel kalır, hiçbir veri dışarı gönderilmez.",
+  "nsfw.ageConfirm": "18+ onayı",
+  "nsfw.toggle": "NSFW modu",
+  "nsfw.hideOnFocusLoss": "Odak kaybında gizle",
+  "nsfw.hideOnSessionLock": "Kilit ekranında gizle",
+  "nsfw.photoCapture": "Fotoğraf izni (varsayılan kapalı)",
+  "nsfw.panic": "Şimdi Gizle (Ctrl+Alt+X)",
+  "visual.animeOutline": "Anime kontur (outline)"
 }

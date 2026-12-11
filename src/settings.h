@@ -3,6 +3,18 @@
 
 #include <string>
 
+// Adult-content control layer. Default OFF, fail-closed: disabled unless the
+// user explicitly enabled it after confirming they are 18+.
+struct NsfwSettings {
+    bool enabled = false;          // master switch
+    bool ageConfirmed = false;     // self-declared 18+ confirmation
+    bool hideOnFocusLoss = true;    // hide when the companion loses focus
+    bool hideOnSessionLock = true;  // hide on lock screen / session disconnect
+    bool allowPhotoCapture = false;// NSFW photos are blocked by default
+    int  intensity = 0;             // 0..2 scene intensity
+    int  filterTagsMask = 0;        // content tag filter
+};
+
 struct Settings {
     int speed = 10;
     int size = 100;
@@ -18,7 +30,7 @@ struct Settings {
     bool isDarkMode = true;
 
     // Advanced features properties
-    int version = 4;
+    int version = 5;
     int volume = 50;
     bool clickThrough = false;
     int accessory = 0; // 0: None, 1: Glasses, 2: Santa Hat, 3: Bow Tie
@@ -51,6 +63,8 @@ struct Settings {
     bool autoNightSleep = false;
     bool globalHotkeys = true;
     bool ecchiMode = false;
+    bool animeOutline = false;   // original inverted-hull anime outline
+    NsfwSettings nsfw;
 };
 
 std::wstring GetAppDataDir();

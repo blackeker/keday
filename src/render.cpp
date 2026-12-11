@@ -118,7 +118,13 @@ static const wchar_t* StateToWireName(NekoState st) {
 }
 
 void UpdateNekoWindow(bool forceRedraw) {
-    if (!g_hMainWnd || !g_bVisible) return;
+    if (!g_hMainWnd) return;
+    // Panic hide is a latch: nothing may re-show the window until the user asks.
+    if (g_nsfwHidden) {
+        if (IsWindowVisible(g_hMainWnd)) ShowWindow(g_hMainWnd, SW_HIDE);
+        return;
+    }
+    if (!g_bVisible) return;
 
     VideoTrackSnapshot vs = GetVideoTrackSnapshot();
 
@@ -221,6 +227,10 @@ void UpdateNekoWindow(bool forceRedraw) {
         json += L",\"climbM\":"     + std::to_wstring(climbMilli);
         json += L",\"cursorX\":"    + std::to_wstring(relCurX);
         json += L",\"cursorY\":"    + std::to_wstring(relCurY);
+        // Physical window size: lets the stage convert DPI-aware cursor pixels
+        // into CSS pixels (winW / window.innerWidth == scale factor).
+        json += L",\"winW\":"       + std::to_wstring(winWidth);
+        json += L",\"winH\":"       + std::to_wstring(winHeight);
         json += L",\"showShadow\":" + std::wstring(g_settings.showShadow ? L"true" : L"false");
         json += L",\"opacity\":"    + FormatOpacityLocaleSafe(g_settings.opacity);
         json += L",\"volume\":"     + std::to_wstring(std::clamp(g_settings.volume, 0, 100));
@@ -256,6 +266,11 @@ void UpdateNekoWindow(bool forceRedraw) {
         json += L",\"audioPeak\":" + std::to_wstring(std::clamp((int)std::lround(g_audioPeak * 100.0f), 0, 100));
         json += L",\"batterySaverActive\":" + std::wstring((g_settings.batterySaver && g_onBatteryPower) ? L"true" : L"false");
         json += L",\"ecchiMode\":" + std::wstring(g_settings.ecchiMode ? L"true" : L"false");
+        json += L",\"animeOutline\":" + std::wstring(g_settings.animeOutline ? L"true" : L"false");
+        json += L",\"nsfw\":{\"enabled\":" + std::wstring(g_settings.nsfw.enabled ? L"true" : L"false")
+              + L",\"hidden\":" + std::wstring(g_nsfwHidden ? L"true" : L"false")
+              + L",\"ageConfirmed\":" + std::wstring(g_settings.nsfw.ageConfirmed ? L"true" : L"false")
+              + L",\"intensity\":" + std::to_wstring(g_settings.nsfw.intensity) + L"}";
         json += L"}";
 
         if (forceRedraw || json != s_lastSentJson) {

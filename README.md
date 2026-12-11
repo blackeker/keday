@@ -14,6 +14,7 @@ SoraMate is an ultra-lightweight native Windows C++17 + transparent WebView2 + T
   - `Ctrl+Alt+H` — Hide / Show Companion (Boss Key)
   - `Ctrl+Alt+P` — Start / Pause Pomodoro Focus
   - `Ctrl+Alt+T` — Toggle Click-Through Mode
+  - `Ctrl+Alt+X` — Panic Hide (instant; never restored automatically)
   - Automatic 30 FPS laptop battery saver, optional Auto Night Sleep (01:00–06:00), multi-monitor `WM_DISPLAYCHANGE` safety, and WebView2/WebGL auto-recovery.
 - **100% Editable JSON & Multi-Language (TR/EN):** Customize foods, store items, animations, 114-character dialogues, or add new languages via `assets/data/*.json` and `assets/lang/*.json` (or right inside the built-in JSON Editor).
 - **Lossless Keday → SoraMate Migration:** Existing `%APPDATA%\Keday` settings, coins, quests, and bond XP migrate automatically to `%APPDATA%\SoraMate` on first launch.

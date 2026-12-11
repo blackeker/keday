@@ -16,6 +16,9 @@ import { MIXAMO_VRM_RIG_MAP as mixamoVRMRigMap, solveArmIK } from './ik_utils.js
 import { createParticleNode, renderRichText, renderIcon } from './symbols.js?v=38';
 import { setLanguage, t } from './i18n.js?v=38';
 import { createCustomClipPlayer } from './custom_clip_player.js?v=38';
+import { createAnimeStyle } from './anime_style.js?v=38';
+import { normalizeAlpha, setFrameDt } from './anim_math.js?v=38';
+import { createAnimationDirector, LAYER } from './animation_director.js?v=38';
 
 // ── DOM & WebGL2 Setup ──────────────────────────────────────────
 const canvas      = document.getElementById('glCanvas');
@@ -25,7 +28,6 @@ const propEl      = document.getElementById('propBadge');
 const pomoPillEl  = document.getElementById('pomoPill');
 const wakePillEl  = document.getElementById('wakePill');
 const fightHudEl  = document.getElementById('fightHud');
-const fightHintEl = document.getElementById('fightHint');
 const p1NameEl   = document.getElementById('p1Name');
 const p2NameEl   = document.getElementById('p2Name');
 const p1HpEl     = document.getElementById('p1Hp');
@@ -133,6 +135,8 @@ const gltfLoader = new GLTFLoader();
 gltfLoader.register((p) => new VRMLoaderPlugin(p));
 gltfLoader.register((p) => new VRMAnimationLoaderPlugin(p));
 const fbxLoader = new FBXLoader();
+const animeStyle = createAnimeStyle({ THREE });
+const director = createAnimationDirector();
 
 let mixamoScene = null;
 const mixamoRawClips = {}; // Idle, Walk, Run, Dance
@@ -739,6 +743,8 @@ const state = {
   audioPeak: 0,
   batterySaverActive: false,
   ecchiMode: false,
+  animeOutline: false,
+  nsfw: { enabled: false, hidden: false, ageConfirmed: false, intensity: 0 },
 };
 let lastAppliedOpacity = -1;
 let lastAppliedDarkMode = null;
@@ -756,6 +762,7 @@ let blinkTimer = 2.0;
 let blinkPhase = 0;
 
 function disposeCurrentModel() {
+  if (currentModel) animeStyle.remove(currentModel);
   if (atelierGroup?.userData?.cleanup) {
     atelierGroup.userData.cleanup();
   }
@@ -915,6 +922,13 @@ async function loadCharacter(charId) {
 
       // Build AnimationMixer & bind ONLY critical clips (idle + walk) synchronously (<15ms)!
       currentMixer = new THREE.AnimationMixer(vrm.scene);
+      currentMixer.addEventListener('finished', () => {
+        if (director.isActive(LAYER.EMOTE)) {
+          director.notifyFinished(LAYER.EMOTE);
+          idleEmoteHoldTimer = 0;
+          playClip('idle', 0.65, 1.0);
+        }
+      });
       const addClip = (key, clip) => {
         if (!clip || !currentMixer || vrm !== currentVrm) return;
         const act = currentMixer.clipAction(clip);
@@ -1025,6 +1039,7 @@ async function loadCharacter(charId) {
       }
     }
     applyVisualTheme();
+    if (state.animeOutline && currentModel) animeStyle.apply(currentModel);
     if (!isPreviewMode && hasCompletedFirstLoad) {
       lifeEngine.triggerCharacterTransform();
     }
@@ -1349,7 +1364,7 @@ function setVrmBoneLerp(vrm, name, rx, ry, rz, alpha) {
   _euTmp.set(rx, ry, rz, 'XYZ');
   _qTmp.setFromEuler(_euTmp);
   if (isVRM0) { _qTmp.x = -_qTmp.x; _qTmp.z = -_qTmp.z; }
-  nd.quaternion.slerp(_qTmp, alpha);
+  nd.quaternion.slerp(_qTmp, normalizeAlpha(alpha));
 }
 
 function addVrmBoneAdditive(vrm, name, rx, ry, rz) {
@@ -1891,6 +1906,17 @@ function updateHudParticles(dt) {
   }
 }
 
+// Keep the director's performance slots in sync with the C++ state. Idempotent:
+// the 60 Hz state bridge repeats the same intent without restarting requests.
+function updatePerformanceContext(fighting) {
+  if (fighting) director.request({ layer: LAYER.COMBAT, clip: 'fight', loop: 'repeat' });
+  else director.release(LAYER.COMBAT);
+
+  const interaction = (state.nekoState === 'eating' || state.nekoState === 'affection' || state.nekoState === 'sleep');
+  if (interaction) director.request({ layer: LAYER.INTERACTION, clip: state.nekoState, loop: 'repeat' });
+  else director.release(LAYER.INTERACTION);
+}
+
 function syncHud() {
   bubbleEl.classList.toggle('dark', !!state.isDarkMode);
   const lang = state.language || 'tr';
@@ -1927,9 +1953,9 @@ function syncHud() {
     bubbleEl.classList.remove('visible');
   }
 
-  if (fightHintEl) {
-    fightHintEl.innerHTML = `${renderIcon('gamepad', { size: 12 })}<span style="margin-left:4px">${t('stage.fightHint', 'Klavye: [J] Yumruk • [K] Tekme • [L] Parry • [U] Ulti')}</span>`;
-  }
+  // The fight hint is owned by fight_engine.js (it sets the default hint on
+  // start and the player-control hint on input). Re-writing it here on every
+  // 60 Hz state message both wasted DOM work and clobbered the engine's text.
 
   if (state.prop !== lastAppliedProp) {
     lastAppliedProp = state.prop;
@@ -2107,8 +2133,14 @@ if (window.chrome?.webview && !isPreviewMode) {
       state.vx         = msg.vx || 0;
       state.vy         = msg.vy || 0;
       state.climbM     = (typeof msg.climbM === 'number') ? msg.climbM : (state.climbM || 0);
-      state.cursorX    = (typeof msg.cursorX === 'number') ? msg.cursorX : state.cursorX;
-      state.cursorY    = (typeof msg.cursorY === 'number') ? msg.cursorY : state.cursorY;
+      // C++ sends the cursor in physical (DPI-aware) pixels on Windows. The DOM and
+      // WebGL coordinate space is CSS pixels, so normalize by the real window ratio
+      // (winW / innerWidth == DPI scale; it is 1.0 on GTK/WebKit and at 100% DPI).
+      const cursorScale = (typeof msg.winW === 'number' && msg.winW > 0 && window.innerWidth > 0)
+        ? (msg.winW / window.innerWidth)
+        : 1;
+      state.cursorX    = (typeof msg.cursorX === 'number') ? (msg.cursorX / cursorScale) : state.cursorX;
+      state.cursorY    = (typeof msg.cursorY === 'number') ? (msg.cursorY / cursorScale) : state.cursorY;
       state.showShadow = msg.showShadow !== false;
       state.opacity    = (typeof msg.opacity === 'number') ? msg.opacity : 1.0;
       state.isDarkMode = msg.isDarkMode !== false;
@@ -2140,6 +2172,18 @@ if (window.chrome?.webview && !isPreviewMode) {
       const prevTimeLight   = state.timeLighting;
       const prevTintHex     = state.customTintHex;
       if (typeof msg.ecchiMode === 'boolean') state.ecchiMode = msg.ecchiMode;
+      if (msg.nsfw && typeof msg.nsfw === 'object') {
+        state.nsfw = { ...state.nsfw, ...msg.nsfw };
+      }
+      const nextOutline = !!msg.animeOutline;
+      if (nextOutline !== state.animeOutline) {
+        state.animeOutline = nextOutline;
+        if (currentModel) {
+          if (nextOutline) animeStyle.apply(currentModel);
+          else animeStyle.remove(currentModel);
+        }
+      }
+      updatePerformanceContext(!!msg.isFighting);
       if (typeof msg.weatherMode === 'number') state.weatherMode = msg.weatherMode;
       if (typeof msg.timeLighting === 'boolean') state.timeLighting = msg.timeLighting;
       if (typeof msg.customAccMask === 'number') state.customAccMask = msg.customAccMask;
@@ -2383,6 +2427,8 @@ function renderStep(now) {
   try {
     const rawDt = elapsedMs / 1000;
     const dt = Math.min(0.05, Math.max(0.0005, rawDt));
+    setFrameDt(dt);
+    director.update(dt);
     prevTime = now;
     const t = now * 0.001;
 
@@ -2505,6 +2551,7 @@ function renderStep(now) {
         if (idleVarietyClip !== 'idle') {
           idleEmoteHoldTimer -= dt;
           if (idleEmoteHoldTimer <= 0) {
+            director.release(LAYER.EMOTE);
             idleVarietyClip = 'idle';
             playClip('idle', 0.65, 1.0);
           }
@@ -2519,15 +2566,29 @@ function renderStep(now) {
               : ['peacesign', 'surprisewave', 'runwaymodel', 'fingergun', 'showcase', 'warmup', 'blush', 'clapping', 'goodbye', 'jump', 'lookaround', 'relax', 'sleepy', 'surprised', 'thinking', 'shy', 'hair_flip_wink', 'heart_hands', 'hip_sway_hum'];
             const availPool = rawPool.filter((k) => currentActions[k] || PROCEDURAL_IDLES.has(k));
             if (availPool.length > 0) {
-              idleVarietyClip = availPool[Math.floor(Math.random() * availPool.length)];
-              idleEmoteHoldTimer = 4.4 + Math.random() * 1.4;
-              if (currentActions[idleVarietyClip]) {
-                playClip(idleVarietyClip, 0.55, 0.94);
+              const pick = availPool[Math.floor(Math.random() * availPool.length)];
+              const accepted = director.request({
+                layer: LAYER.EMOTE,
+                clip: pick,
+                loop: 'once',
+                onCancel: () => { idleEmoteHoldTimer = 0; idleVarietyClip = 'idle'; },
+              });
+              if (accepted) {
+                idleVarietyClip = pick;
+                idleEmoteHoldTimer = 4.4 + Math.random() * 1.4;
+                if (currentActions[idleVarietyClip]) {
+                  const emoteAction = currentActions[idleVarietyClip];
+                  emoteAction.setLoop(THREE.LoopOnce, 1);
+                  emoteAction.clampWhenFinished = true;
+                  playClip(idleVarietyClip, 0.55, 0.94);
+                } else {
+                  playClip('idle', 0.45, 0.96);
+                }
+                if (state.ecchiMode && (idleVarietyClip === 'blush' || idleVarietyClip === 'flirty_tease' || idleVarietyClip === 'heart_hands' || idleVarietyClip === 'hair_flip_wink')) {
+                  spawnBurstParticles(Math.random() < 0.5 ? 'blush' : 'heart_spark', 3);
+                }
               } else {
-                playClip('idle', 0.45, 0.96);
-              }
-              if (state.ecchiMode && (idleVarietyClip === 'blush' || idleVarietyClip === 'flirty_tease' || idleVarietyClip === 'heart_hands' || idleVarietyClip === 'hair_flip_wink')) {
-                spawnBurstParticles(Math.random() < 0.5 ? 'blush' : 'heart_spark', 3);
+                idleVarietyTimer = 1.5; // interaction/combat slot busy: retry shortly
               }
             }
           }

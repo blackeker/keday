@@ -11,6 +11,7 @@
 #include <mmsystem.h>
 #include <dwmapi.h>
 #include <gdiplus.h>
+#include <wtsapi32.h>
 #include "app.h"
 #include "neko.h"
 #include "render.h"
@@ -161,10 +162,13 @@ void SyncGlobalHotkeys(HWND hWnd) {
     UnregisterHotKey(hWnd, HOTKEY_TOGGLE_VIS);
     UnregisterHotKey(hWnd, HOTKEY_TOGGLE_POMO);
     UnregisterHotKey(hWnd, HOTKEY_TOGGLE_CLICK);
+    UnregisterHotKey(hWnd, HOTKEY_NSFW_PANIC);
     if (g_settings.globalHotkeys) {
         RegisterHotKey(hWnd, HOTKEY_TOGGLE_VIS,   MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'H');
         RegisterHotKey(hWnd, HOTKEY_TOGGLE_POMO,  MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'P');
         RegisterHotKey(hWnd, HOTKEY_TOGGLE_CLICK, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'T');
+        // Panic hide is always available while global hotkeys are enabled.
+        RegisterHotKey(hWnd, HOTKEY_NSFW_PANIC,   MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'X');
     }
 }
 
@@ -300,13 +304,17 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 g_activeToyType = 0;
             }
         }
-        static ULONGLONG s_lastPomoSec = 0;
+        // Wall-clock Pomodoro: WM_TIMER can starve while a menu/dialog is open or while
+        // the system sleeps, so count real elapsed seconds instead of timer ticks.
+        static ULONGLONG s_lastPomoTickMs = 0;
         ULONGLONG nowPomoMs = GetTickCount64();
         if (g_pomodoroMode != 0 && !g_pomodoroPaused) {
-            if (s_lastPomoSec == 0) s_lastPomoSec = nowPomoMs;
-            if (nowPomoMs - s_lastPomoSec >= 1000) {
-                s_lastPomoSec = nowPomoMs;
-                if (g_pomodoroRemainSec > 0) g_pomodoroRemainSec--;
+            if (s_lastPomoTickMs == 0) s_lastPomoTickMs = nowPomoMs;
+            ULONGLONG elapsedPomoMs = nowPomoMs - s_lastPomoTickMs;
+            if (elapsedPomoMs >= 1000) {
+                int elapsedSec = (int)(elapsedPomoMs / 1000ULL);
+                s_lastPomoTickMs += (ULONGLONG)elapsedSec * 1000ULL;
+                g_pomodoroRemainSec -= elapsedSec;
                 if (g_pomodoroRemainSec <= 0) {
                     if (g_pomodoroMode == 1) {
                         // Work session finished -> reward & switch to break!
@@ -331,7 +339,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 UpdateNekoWindow(true);
             }
         } else {
-            s_lastPomoSec = nowPomoMs;
+            s_lastPomoTickMs = nowPomoMs;
         }
         if (UpdateNekoLogic() || StageIsReady()) UpdateNekoWindow(false);
         break;
@@ -365,12 +373,33 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 : Tr(L"bubble.clickThroughOff", L"T\u0131klama ge\u00e7irgenli\u011fi KAPALI :sparkle:"), 32);
             NotifySettingsWindowRefresh();
             UpdateNekoWindow(true);
+        } else if (wParam == HOTKEY_NSFW_PANIC) {
+            PostMessageW(hWnd, WM_COMMAND, IDM_NSFW_PANIC_HIDE, 0);
         }
         break;
 
     case WM_DISPLAYCHANGE:
         ClampCompanionToVisibleMonitor(false);
         UpdateNekoWindow(true);
+        break;
+
+    // Lock screen / logoff / remote disconnect: never leave adult content on screen.
+    case WM_WTSSESSION_CHANGE:
+        if ((wParam == WTS_SESSION_LOCK || wParam == WTS_SESSION_LOGOFF ||
+             wParam == WTS_CONSOLE_DISCONNECT || wParam == WTS_REMOTE_DISCONNECT) &&
+            g_settings.nsfw.enabled && g_settings.nsfw.hideOnSessionLock) {
+            g_nsfwHidden = true;
+            SetCustomBubble(L"", 0);
+            ShowWindow(hWnd, SW_HIDE);
+        }
+        break;
+
+    // Flush progress before the machine sleeps (settings.ini is cached by Windows).
+    case WM_POWERBROADCAST:
+        if (wParam == PBT_APMSUSPEND) {
+            PersistCompanionPosition();
+            FlushPersistence();
+        }
         break;
 
     case WM_ENDSESSION:
@@ -495,6 +524,21 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             g_bVisible = !g_bVisible;
             if (g_bVisible) { ShowWindow(hWnd, SW_SHOWNOACTIVATE); UpdateNekoWindow(true); }
             else              ShowWindow(hWnd, SW_HIDE);
+            break;
+
+        case IDM_NSFW_PANIC_HIDE:
+            // Instant, one-way hide. It is never restored automatically: only the
+            // explicit "show" command brings the companion back.
+            g_nsfwHidden = true;
+            SetCustomBubble(L"", 0);
+            ShowWindow(hWnd, SW_HIDE);
+            break;
+
+        case IDM_NSFW_SHOW:
+            g_nsfwHidden = false;
+            g_bVisible   = true;
+            ShowWindow(hWnd, SW_SHOWNOACTIVATE);
+            UpdateNekoWindow(true);
             break;
 
         case IDM_PET: {
@@ -838,6 +882,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         TrayCreate(hWnd, g_hInstance);
         StageInit(hWnd);
         SyncGlobalHotkeys(hWnd);
+        WTSRegisterSessionNotification(hWnd, NOTIFY_FOR_THIS_SESSION);
         if (!g_settings.firstRunDone) {
             SetTimer(hWnd, 77, 1300, NULL);
         }
@@ -846,9 +891,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
     case WM_DESTROY:
         PersistCompanionPosition();
+        WTSUnRegisterSessionNotification(hWnd);
         UnregisterHotKey(hWnd, HOTKEY_TOGGLE_VIS);
         UnregisterHotKey(hWnd, HOTKEY_TOGGLE_POMO);
         UnregisterHotKey(hWnd, HOTKEY_TOGGLE_CLICK);
+        UnregisterHotKey(hWnd, HOTKEY_NSFW_PANIC);
         ShutdownVideoTracker();
         StageShutdown();
         CloseSettingsWindow();

@@ -62,10 +62,13 @@
 #define IDM_TOY_WATER         3008
 #define IDM_RENAME            3009
 #define IDM_TOY_CLEAR         3010
+#define IDM_NSFW_PANIC_HIDE   3011
+#define IDM_NSFW_SHOW         3012
 
 #define HOTKEY_TOGGLE_VIS     101
 #define HOTKEY_TOGGLE_POMO    102
 #define HOTKEY_TOGGLE_CLICK   103
+#define HOTKEY_NSFW_PANIC     104
 
 // ── Neko States ─────────────────────────────────────────────
 enum NekoState {
@@ -164,6 +167,7 @@ extern bool         g_pomodoroPaused;
 extern int          g_pomodoroRemainSec;
 extern float        g_audioPeak;         // 0.0..1.0 smoothed WASAPI system audio peak
 extern bool         g_onBatteryPower;    // true when running on laptop battery
+extern bool         g_nsfwHidden;        // panic-hide latch: never auto-restored
 
 void ReloadDataCatalogs();
 void LoadLanguagePack(const std::wstring& langCode);

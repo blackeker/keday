@@ -81,7 +81,7 @@ echo [4/5] Baglaniyor (linking SoraMate.exe)...
     build/stage_host.o ^
     build/video_tracker.o ^
     build/resources.o ^
-    -lgdiplus -lgdi32 -luser32 -lshell32 -lshlwapi -ladvapi32 -lole32 -loleaut32 -luuid -ldwmapi -lcomctl32 -lcomdlg32 -lwinmm
+    -lgdiplus -lgdi32 -luser32 -lshell32 -lshlwapi -ladvapi32 -lole32 -loleaut32 -luuid -ldwmapi -lcomctl32 -lcomdlg32 -lwinmm -lwtsapi32
 if %ERRORLEVEL% NEQ 0 ( echo [HATA] Baglama basarisiz! & pause & exit /b 1 )
 
 echo.

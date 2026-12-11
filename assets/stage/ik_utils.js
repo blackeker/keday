@@ -1,5 +1,6 @@
 // ik_utils.js – Shared analytical 2-bone arm IK & Mixamo->VRM rig map (zero per-frame allocations)
 import * as THREE from './lib/three.module.js';
+import { normalizeAlpha } from './anim_math.js?v=38';
 
 export const MIXAMO_VRM_RIG_MAP = {
   mixamorigHips: 'hips',
@@ -100,6 +101,6 @@ export function solveArmIK(vrm, isLeft, tx, ty, tz, poleX, poleY, poleZ, alpha) 
     _ikQU.x = -_ikQU.x; _ikQU.z = -_ikQU.z;
     _ikQL.x = -_ikQL.x; _ikQL.z = -_ikQL.z;
   }
-  ndUA.quaternion.slerp(_ikQU, alpha);
-  ndLA.quaternion.slerp(_ikQL, alpha);
+  ndUA.quaternion.slerp(_ikQU, normalizeAlpha(alpha));
+  ndLA.quaternion.slerp(_ikQL, normalizeAlpha(alpha));
 }

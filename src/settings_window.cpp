@@ -199,6 +199,13 @@ static void SendInitJson() {
     j += L",\"autoNightSleep\":" + std::wstring(g_pSettings->autoNightSleep ? L"true" : L"false");
     j += L",\"globalHotkeys\":" + std::wstring(g_pSettings->globalHotkeys ? L"true" : L"false");
     j += L",\"ecchiMode\":" + std::wstring(g_pSettings->ecchiMode ? L"true" : L"false");
+    j += L",\"nsfwEnabled\":" + std::wstring(g_pSettings->nsfw.enabled ? L"true" : L"false");
+    j += L",\"nsfwAgeConfirmed\":" + std::wstring(g_pSettings->nsfw.ageConfirmed ? L"true" : L"false");
+    j += L",\"nsfwHideOnFocusLoss\":" + std::wstring(g_pSettings->nsfw.hideOnFocusLoss ? L"true" : L"false");
+    j += L",\"nsfwHideOnSessionLock\":" + std::wstring(g_pSettings->nsfw.hideOnSessionLock ? L"true" : L"false");
+    j += L",\"nsfwAllowPhoto\":" + std::wstring(g_pSettings->nsfw.allowPhotoCapture ? L"true" : L"false");
+    j += L",\"nsfwIntensity\":" + std::to_wstring(g_pSettings->nsfw.intensity);
+    j += L",\"animeOutline\":" + std::wstring(g_pSettings->animeOutline ? L"true" : L"false");
     j += L",\"onBatteryPower\":" + std::wstring(g_onBatteryPower ? L"true" : L"false");
     int bondXp = GetCharacterBondXp(g_pSettings->character);
     int bondLv = GetCharacterBondLevel(g_pSettings->character);
@@ -296,12 +303,25 @@ static void HandleUiMessage(const std::wstring& json) {
             if (g_hMainParent) SyncGlobalHotkeys(g_hMainParent);
         }
         else if (key == L"ecchiMode") g_pSettings->ecchiMode = ExtractIntField(json, L"value", 0) != 0;
+        else if (key == L"animeOutline") g_pSettings->animeOutline = ExtractIntField(json, L"value", 0) != 0;
+        else if (key == L"nsfw.enabled") {
+            bool want = ExtractIntField(json, L"value", 0) != 0;
+            // Fail closed: enabling without the 18+ confirmation is ignored.
+            g_pSettings->nsfw.enabled = want && g_pSettings->nsfw.ageConfirmed;
+        }
+        else if (key == L"nsfw.ageConfirmed") {
+            g_pSettings->nsfw.ageConfirmed = ExtractIntField(json, L"value", 0) != 0;
+            if (!g_pSettings->nsfw.ageConfirmed) g_pSettings->nsfw.enabled = false;
+        }
+        else if (key == L"nsfw.hideOnFocusLoss") g_pSettings->nsfw.hideOnFocusLoss = ExtractIntField(json, L"value", 1) != 0;
+        else if (key == L"nsfw.hideOnSessionLock") g_pSettings->nsfw.hideOnSessionLock = ExtractIntField(json, L"value", 1) != 0;
+        else if (key == L"nsfw.allowPhotoCapture") g_pSettings->nsfw.allowPhotoCapture = ExtractIntField(json, L"value", 0) != 0;
         else if (key == L"firstRunDone") g_pSettings->firstRunDone = ExtractIntField(json, L"value", 1) != 0;
         if (key == L"language" && g_hSettingsWnd) {
             std::wstring winTitle = Tr(L"app.windowTitle", L"SoraMate \u2014 3D Masa\u00fcst\u00fc Arkada\u015f\u0131m");
             SetWindowTextW(g_hSettingsWnd, winTitle.c_str());
         }
-        if (key == L"character" || key == L"language") SendInitJson();
+        if (key == L"character" || key == L"language" || key.rfind(L"nsfw.", 0) == 0) SendInitJson();
         if (g_onChanged) g_onChanged();
         return;
     }
@@ -540,6 +560,8 @@ static void HandleUiMessage(const std::wstring& json) {
         else if (act == L"theme1") PostMessageW(g_hMainParent, WM_COMMAND, IDM_THEME_SEPIA, 0);
         else if (act == L"theme2") PostMessageW(g_hMainParent, WM_COMMAND, IDM_THEME_NEON, 0);
         else if (act == L"theme3") PostMessageW(g_hMainParent, WM_COMMAND, IDM_THEME_HOLOGRAM, 0);
+        else if (act == L"panicHide") PostMessageW(g_hMainParent, WM_COMMAND, IDM_NSFW_PANIC_HIDE, 0);
+        else if (act == L"showCompanion") PostMessageW(g_hMainParent, WM_COMMAND, IDM_NSFW_SHOW, 0);
         return;
     }
     if (type == L"ok") {

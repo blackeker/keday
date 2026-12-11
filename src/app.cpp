@@ -65,6 +65,7 @@ bool         g_pomodoroPaused      = false;
 int          g_pomodoroRemainSec   = 1500;
 float        g_audioPeak           = 0.0f;
 bool         g_onBatteryPower      = false;
+bool         g_nsfwHidden          = false;
 
 namespace {
 

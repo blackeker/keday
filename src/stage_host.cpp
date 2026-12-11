@@ -166,6 +166,7 @@ static void HandleStageMessage(const std::wstring& json) {
     if (json.find(L"\"type\":\"ready\"") != std::wstring::npos) {
         WriteDebugLog(L"[C++] Stage READY received");
         s_stageReady = true;
+        s_recoverCount = 0; // a successful load restores the ProcessFailed recovery budget
         UpdateNekoWindow(true);
         return;
     }

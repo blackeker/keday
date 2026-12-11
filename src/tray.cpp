@@ -482,6 +482,11 @@ void ShowPopupMenuCommon(HWND hWnd, bool fullTrayMenu) {
         AddAction(hMenu, IDM_TOGGLE_VISIBLE, ICO_EYE,
                   g_bVisible ? Tr(L"tray.hide", L"Karakteri Gizle") : Tr(L"tray.show", L"Karakteri G\u00f6ster"));
     }
+    if (g_nsfwHidden) {
+        AddAction(hMenu, IDM_NSFW_SHOW, ICO_EYE, Tr(L"tray.showCompanion", L"Karakteri G\u00f6ster"), L"", false, false, true);
+    } else {
+        AddAction(hMenu, IDM_NSFW_PANIC_HIDE, ICO_EXIT, Tr(L"tray.panicHide", L"\u015eimdi Gizle (Panik)"), L"X");
+    }
     AddAction(hMenu, IDM_SETTINGS, ICO_GEAR, fullTrayMenu
         ? Tr(L"tray.settings", L"Ayarlar")
         : Tr(L"tray.controlCenter", L"SoraMate Kontrol Merkezi"));

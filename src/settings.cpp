@@ -33,15 +33,20 @@ static void MigrateLegacyKedayDataIfNeeded(const std::wstring& newDir) {
 }
 
 std::wstring GetAppDataDir() {
-    wchar_t path[MAX_PATH] = {};
-    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, path))) {
-        PathAppendW(path, L"SoraMate");
-        CreateDirectoryW(path, NULL);
-        std::wstring dir(path);
-        MigrateLegacyKedayDataIfNeeded(dir);
-        return dir;
-    }
-    return GetExeDir();
+    // Resolved once per process: this is hit on every settings/bond read/write,
+    // and the path cannot change during a session.
+    static const std::wstring s_appDataDir = []() -> std::wstring {
+        wchar_t path[MAX_PATH] = {};
+        if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, path))) {
+            PathAppendW(path, L"SoraMate");
+            CreateDirectoryW(path, NULL);
+            std::wstring dir(path);
+            MigrateLegacyKedayDataIfNeeded(dir);
+            return dir;
+        }
+        return GetExeDir();
+    }();
+    return s_appDataDir;
 }
 
 std::wstring GetSettingsPath() {
@@ -113,10 +118,25 @@ void LoadSettings(Settings& settings) {
     settings.autoNightSleep = GetPrivateProfileIntW(L"Settings", L"autoNightSleep", 0, path.c_str()) != 0;
     settings.globalHotkeys = GetPrivateProfileIntW(L"Settings", L"globalHotkeys", 1, path.c_str()) != 0;
     settings.ecchiMode = GetPrivateProfileIntW(L"Settings", L"ecchiMode", 0, path.c_str()) != 0;
+    settings.animeOutline = GetPrivateProfileIntW(L"Settings", L"animeOutline", 0, path.c_str()) != 0;
+
+    // ── Adult-content control layer (default OFF, fail-closed) ──
+    settings.nsfw.enabled = GetPrivateProfileIntW(L"Nsfw", L"enabled", 0, path.c_str()) != 0;
+    settings.nsfw.ageConfirmed = GetPrivateProfileIntW(L"Nsfw", L"ageConfirmed", 0, path.c_str()) != 0;
+    settings.nsfw.hideOnFocusLoss = GetPrivateProfileIntW(L"Nsfw", L"hideOnFocusLoss", 1, path.c_str()) != 0;
+    settings.nsfw.hideOnSessionLock = GetPrivateProfileIntW(L"Nsfw", L"hideOnSessionLock", 1, path.c_str()) != 0;
+    settings.nsfw.allowPhotoCapture = GetPrivateProfileIntW(L"Nsfw", L"allowPhotoCapture", 0, path.c_str()) != 0;
+    settings.nsfw.intensity = (int)GetPrivateProfileIntW(L"Nsfw", L"intensity", 0, path.c_str());
+    settings.nsfw.filterTagsMask = (int)GetPrivateProfileIntW(L"Nsfw", L"filterTagsMask", 0, path.c_str());
+    if (!settings.nsfw.ageConfirmed) settings.nsfw.enabled = false; // fail closed
 
     if (settings.version < 4) {
         if (settings.coins <= 0) settings.coins = 250;
         settings.version = 4;
+        SaveSettings(settings);
+    }
+    if (settings.version < 5) {
+        settings.version = 5;
         SaveSettings(settings);
     }
 
@@ -144,6 +164,8 @@ void LoadSettings(Settings& settings) {
     if (settings.settingsWinW > 2400) settings.settingsWinW = 2400;
     if (settings.settingsWinH < 520) settings.settingsWinH = 520;
     if (settings.settingsWinH > 1600) settings.settingsWinH = 1600;
+    if (settings.nsfw.intensity < 0 || settings.nsfw.intensity > 2) settings.nsfw.intensity = 0;
+    if (settings.nsfw.filterTagsMask < 0) settings.nsfw.filterTagsMask = 0;
 }
 
 void SaveSettings(const Settings& settings) {
@@ -189,6 +211,15 @@ void SaveSettings(const Settings& settings) {
     WritePrivateProfileStringW(L"Settings", L"autoNightSleep", std::to_wstring(settings.autoNightSleep ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"globalHotkeys", std::to_wstring(settings.globalHotkeys ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"ecchiMode", std::to_wstring(settings.ecchiMode ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"animeOutline", std::to_wstring(settings.animeOutline ? 1 : 0).c_str(), path.c_str());
+    // ── Adult-content control layer ──
+    WritePrivateProfileStringW(L"Nsfw", L"enabled", std::to_wstring(settings.nsfw.enabled ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Nsfw", L"ageConfirmed", std::to_wstring(settings.nsfw.ageConfirmed ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Nsfw", L"hideOnFocusLoss", std::to_wstring(settings.nsfw.hideOnFocusLoss ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Nsfw", L"hideOnSessionLock", std::to_wstring(settings.nsfw.hideOnSessionLock ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Nsfw", L"allowPhotoCapture", std::to_wstring(settings.nsfw.allowPhotoCapture ? 1 : 0).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Nsfw", L"intensity", std::to_wstring(settings.nsfw.intensity).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Nsfw", L"filterTagsMask", std::to_wstring(settings.nsfw.filterTagsMask).c_str(), path.c_str());
 }
 
 void SetAutoStart(bool enable) {

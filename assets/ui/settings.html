@@ -954,6 +954,7 @@
           <label class="toggle-item"><span data-i18n="visual.musicMode"></span><input type="checkbox" id="tg-musicMode"></label>
           <label class="toggle-item"><span data-i18n="visual.minimizeToTray"></span><input type="checkbox" id="tg-minimizeToTray"></label>
           <label class="toggle-item" data-i18n-title="ecchi.desc"><span data-i18n="ecchi.title"></span><input type="checkbox" id="tg-ecchiMode"></label>
+          <label class="toggle-item"><span data-i18n="visual.animeOutline"></span><input type="checkbox" id="tg-animeOutline"></label>
         </div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:8px;" data-i18n="ecchi.desc"></div>
       </div>
@@ -968,6 +969,20 @@
         <div class="action-row">
           <button class="act-btn" id="sysPhotoSnapBtn"><span data-ico="camera" data-size="14"></span><span data-i18n="sys.photoSnapBtn"></span></button>
           <button class="act-btn" id="sysCenterBtn"><span data-ico="target" data-size="14"></span><span data-i18n="sys.centerBtn"></span></button>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3><span data-ico="lock" data-size="15"></span><span data-i18n="nsfw.head"></span></h3>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;" data-i18n="nsfw.ageDesc"></div>
+        <div class="toggle-grid" style="margin-bottom:10px;">
+          <label class="toggle-item"><span data-i18n="nsfw.ageConfirm"></span><input type="checkbox" id="tg-nsfwAge"></label>
+          <label class="toggle-item"><span data-i18n="nsfw.toggle"></span><input type="checkbox" id="tg-nsfwEnabled"></label>
+          <label class="toggle-item"><span data-i18n="nsfw.hideOnFocusLoss"></span><input type="checkbox" id="tg-nsfwHideFocus"></label>
+          <label class="toggle-item"><span data-i18n="nsfw.hideOnSessionLock"></span><input type="checkbox" id="tg-nsfwHideLock"></label>
+          <label class="toggle-item"><span data-i18n="nsfw.photoCapture"></span><input type="checkbox" id="tg-nsfwPhoto"></label>
+        </div>
+        <div class="action-row">
+          <button class="act-btn" id="nsfwPanicBtn"><span data-ico="lock" data-size="14"></span><span data-i18n="nsfw.panic"></span></button>
         </div>
       </div>
       <div class="section-card">
@@ -1872,7 +1887,7 @@ bindControl('sl-opacity', 'opacity', false, '%');
 bindControl('sl-volume', 'volume', false, '%');
 bindControl('sl-pomodoroWorkMin', 'pomodoroWorkMin', false, '');
 bindControl('sl-pomodoroBreakMin', 'pomodoroBreakMin', false, '');
-['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep','ecchiMode']
+['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep','ecchiMode','animeOutline']
   .forEach(k => bindControl('tg-' + k, k, true));
 
 function syncEcchiUi() {
@@ -1892,6 +1907,15 @@ document.getElementById('topEcchiPill').onclick = () => {
   post({ type: 'set', key: 'ecchiMode', value: ecchiMode });
   showToast(ecchiMode ? t('ecchi.toastOn') : t('ecchi.toastOff'), ecchiMode ? 'blush' : 'sparkle');
 };
+
+// ── Adult-content control layer (off by default, fail-closed in C++) ──
+function postNsfw(key, val) { post({ type: 'set', key: 'nsfw.' + key, value: val }); }
+document.getElementById('tg-nsfwAge')?.addEventListener('change', (e) => postNsfw('ageConfirmed', e.target.checked));
+document.getElementById('tg-nsfwEnabled')?.addEventListener('change', (e) => postNsfw('enabled', e.target.checked));
+document.getElementById('tg-nsfwHideFocus')?.addEventListener('change', (e) => postNsfw('hideOnFocusLoss', e.target.checked));
+document.getElementById('tg-nsfwHideLock')?.addEventListener('change', (e) => postNsfw('hideOnSessionLock', e.target.checked));
+document.getElementById('tg-nsfwPhoto')?.addEventListener('change', (e) => postNsfw('allowPhotoCapture', e.target.checked));
+document.getElementById('nsfwPanicBtn').onclick = () => post({ type: 'action', name: 'panicHide' });
 
 // ── Live Interactive 3D Character Previewer ──
 const PREVIEW_IDLE_OPTIONS = [
@@ -1955,6 +1979,11 @@ function openCharacterPreview(charInfo) {
 }
 function closeCharacterPreview() {
   document.getElementById('previewOverlay').classList.remove('open');
+  // Tear the preview WebView down instead of merely hiding it: otherwise a full
+  // Three.js stage, WebGL context and ~16 MB of motion assets stay alive forever.
+  const fr = document.getElementById('previewFrame');
+  if (fr) fr.src = 'about:blank';
+  previewFrameBooted = false;
 }
 window.addEventListener('message', (ev) => {
   if (ev.data?.type === 'previewReady') {
@@ -2214,8 +2243,17 @@ if (window.chrome?.webview) {
         if (lbl) lbl.textContent = m[k] + (k === 'speed' || k.startsWith('pomodoro') ? '' : '%');
       }
     }
-    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep','ecchiMode']) {
+    for (const k of ['alwaysOnTop','followMouse','showShadow','isDarkMode','clickThrough','minimizeToTray','autoLaunch','hideOnFullscreen','musicMode','timeLighting','globalHotkeys','batterySaver','autoNightSleep','ecchiMode','animeOutline']) {
       const el = document.getElementById('tg-' + k);
+      if (el && typeof m[k] === 'boolean') el.checked = m[k];
+    }
+    const nsfwMap = {
+      nsfwEnabled: 'tg-nsfwEnabled', nsfwAgeConfirmed: 'tg-nsfwAge',
+      nsfwHideOnFocusLoss: 'tg-nsfwHideFocus', nsfwHideOnSessionLock: 'tg-nsfwHideLock',
+      nsfwAllowPhoto: 'tg-nsfwPhoto',
+    };
+    for (const [k, id] of Object.entries(nsfwMap)) {
+      const el = document.getElementById(id);
       if (el && typeof m[k] === 'boolean') el.checked = m[k];
     }
     if (typeof m.ecchiMode === 'boolean') {
