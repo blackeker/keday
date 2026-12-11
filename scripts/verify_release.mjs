@@ -153,11 +153,13 @@ for (const f of fs.readdirSync(path.join(root, 'assets/stage')).filter((x) => x.
 ok('Both stage.html and settings.html ES module graphs & syntax verified cleanly');
 
 // 5. 114 Characters Parity + Models + Thumbnails + Legacy atlas.png Cleanup
-console.log('\n[5/6] Checking 140 characters, models, thumbnails, quotes & legacy 2D cleanup...');
+console.log('\n[5/6] Checking character registry, models, thumbnails, quotes & legacy 2D cleanup...');
 const { CHARACTER_LIST, CHARACTER_SPECS } = await import(new URL('../assets/stage/characters.js', import.meta.url));
 const charIds = CHARACTER_LIST.map((c) => c.id);
 const appCpp = fs.readFileSync(path.join(root, 'src/app.cpp'), 'utf8');
-if (charIds.length !== 140) fail(`Expected 140 characters, found ${charIds.length}`);
+// Registry grew to 148 with the v4.1 glamour batch; keep in sync with characters.js.
+const EXPECTED_CHARACTERS = 148;
+if (charIds.length !== EXPECTED_CHARACTERS) fail(`Expected ${EXPECTED_CHARACTERS} characters, found ${charIds.length}`);
 for (const c of CHARACTER_LIST) {
   const id = c.id;
   if (!appCpp.includes(`L"${id}"`)) fail(`Character '${id}' missing in src/app.cpp`);

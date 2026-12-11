@@ -1,4 +1,4 @@
-Unicode true
+﻿Unicode true
 !include "MUI2.nsh"
 
 !define APP_NAME "SoraMate"
@@ -44,22 +44,22 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "English"
 
 # Localized Installer Strings (Turkish & English)
-LangString WELCOME_TITLE ${LANG_TURKISH} "SoraMate v${APP_VERSION} Kurulumuna Hoş Geldiniz"
+LangString WELCOME_TITLE ${LANG_TURKISH} "SoraMate v${APP_VERSION} Kurulumuna HoÅŸ Geldiniz"
 LangString WELCOME_TITLE ${LANG_ENGLISH} "Welcome to SoraMate v${APP_VERSION} Setup"
 
-LangString WELCOME_TEXT ${LANG_TURKISH} "Bu sihirbaz, 3D etkileşimli masaüstü arkadaşınız SoraMate'i bilgisayarınıza kuracaktır.$\r$\n$\r$\n• 140 adet 3D VRM karakter, Canlı 3D Önizleme ve 20 Idle Animasyonu$\r$\n• Ecchi / Flörtöz Anime Modu, Pomodoro, Canlı Hava ve 80 K.O. Arena$\r$\n• Mevcut verileriniz ilk açılışta otomatik ve kayıpsız aktarılır.$\r$\n$\r$\nDevam etmek için İleri'ye tıklayın."
-LangString WELCOME_TEXT ${LANG_ENGLISH} "This wizard will install SoraMate, your interactive 3D desktop companion.$\r$\n$\r$\n• 140 3D VRM companions, Live 3D Preview & 20 Idle Animations$\r$\n• Ecchi / Flirty Anime Mode, Pomodoro, Live Weather & 80 K.O. Arena$\r$\n• Any existing progress is migrated automatically on first launch.$\r$\n$\r$\nClick Next to continue."
+LangString WELCOME_TEXT ${LANG_TURKISH} "Bu sihirbaz, 3D etkileÅŸimli masaÃ¼stÃ¼ arkadaÅŸÄ±nÄ±z SoraMate'i bilgisayarÄ±nÄ±za kuracaktÄ±r.$\r$\n$\r$\nâ€¢ 148 adet 3D VRM karakter, CanlÄ± 3D Ã–nizleme ve 20 Idle Animasyonu$\r$\nâ€¢ Ecchi / FlÃ¶rtÃ¶z Anime Modu, Pomodoro, CanlÄ± Hava ve 80 K.O. Arena$\r$\nâ€¢ Mevcut verileriniz ilk aÃ§Ä±lÄ±ÅŸta otomatik ve kayÄ±psÄ±z aktarÄ±lÄ±r.$\r$\n$\r$\nDevam etmek iÃ§in Ä°leri'ye tÄ±klayÄ±n."
+LangString WELCOME_TEXT ${LANG_ENGLISH} "This wizard will install SoraMate, your interactive 3D desktop companion.$\r$\n$\r$\nâ€¢ 148 3D VRM companions, Live 3D Preview & 20 Idle Animations$\r$\nâ€¢ Ecchi / Flirty Anime Mode, Pomodoro, Live Weather & 80 K.O. Arena$\r$\nâ€¢ Any existing progress is migrated automatically on first launch.$\r$\n$\r$\nClick Next to continue."
 
-LangString FINISH_TITLE ${LANG_TURKISH} "SoraMate Kurulumu Tamamlandı"
+LangString FINISH_TITLE ${LANG_TURKISH} "SoraMate Kurulumu TamamlandÄ±"
 LangString FINISH_TITLE ${LANG_ENGLISH} "SoraMate Setup Complete"
 
-LangString FINISH_TEXT ${LANG_TURKISH} "SoraMate başarıyla bilgisayarınıza kuruldu.$\r$\n$\r$\nHızlı Kısayollar:$\r$\n• Ctrl+Alt+H : Karakteri Gizle / Göster$\r$\n• Ctrl+Alt+P : Pomodoro Başlat / Duraklat$\r$\n• Ctrl+Alt+T : Tıklama Geçirgenliği"
-LangString FINISH_TEXT ${LANG_ENGLISH} "SoraMate has been successfully installed on your computer.$\r$\n$\r$\nQuick Hotkeys:$\r$\n• Ctrl+Alt+H : Hide / Show Companion$\r$\n• Ctrl+Alt+P : Start / Pause Pomodoro$\r$\n• Ctrl+Alt+T : Toggle Click-Through"
+LangString FINISH_TEXT ${LANG_TURKISH} "SoraMate baÅŸarÄ±yla bilgisayarÄ±nÄ±za kuruldu.$\r$\n$\r$\nHÄ±zlÄ± KÄ±sayollar:$\r$\nâ€¢ Ctrl+Alt+H : Karakteri Gizle / GÃ¶ster$\r$\nâ€¢ Ctrl+Alt+P : Pomodoro BaÅŸlat / Duraklat$\r$\nâ€¢ Ctrl+Alt+T : TÄ±klama GeÃ§irgenliÄŸi"
+LangString FINISH_TEXT ${LANG_ENGLISH} "SoraMate has been successfully installed on your computer.$\r$\n$\r$\nQuick Hotkeys:$\r$\nâ€¢ Ctrl+Alt+H : Hide / Show Companion$\r$\nâ€¢ Ctrl+Alt+P : Start / Pause Pomodoro$\r$\nâ€¢ Ctrl+Alt+T : Toggle Click-Through"
 
-LangString FINISH_RUN ${LANG_TURKISH} "SoraMate'i şimdi başlat"
+LangString FINISH_RUN ${LANG_TURKISH} "SoraMate'i ÅŸimdi baÅŸlat"
 LangString FINISH_RUN ${LANG_ENGLISH} "Launch SoraMate now"
 
-LangString UNINST_NAME ${LANG_TURKISH} "SoraMate'i Kaldır"
+LangString UNINST_NAME ${LANG_TURKISH} "SoraMate'i KaldÄ±r"
 LangString UNINST_NAME ${LANG_ENGLISH} "Uninstall SoraMate"
 
 Function .onInit

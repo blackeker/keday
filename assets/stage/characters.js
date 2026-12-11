@@ -1037,6 +1037,75 @@ export const CHARACTER_SPECS = {
     "scaleH": 1.49,
     "wings": "butterfly",
     "flowerCrown": true
+  },
+  "ecchi_rosa_valentine": {
+    "file": "witch_dark.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 14770824,
+    "irisTint": 16637871,
+    "wings": "demon",
+    "horns": true
+  },
+  "ecchi_luna_serenade": {
+    "file": "princess_b.vrm",
+    "type": "vrm",
+    "scaleH": 1.49,
+    "hairTint": 10976762,
+    "irisTint": 12895485,
+    "halo": true,
+    "wings": "angel"
+  },
+  "ecchi_mira_sugartide": {
+    "file": "mio_neko.vrm",
+    "type": "vrm",
+    "scaleH": 1.49,
+    "hairTint": 16028342,
+    "irisTint": 16509608,
+    "ears": "pink",
+    "tail": "pink"
+  },
+  "ecchi_aria_velvetine": {
+    "file": "maid_alice.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 8137997,
+    "irisTint": 14537150,
+    "ears": "black",
+    "hat": "maid"
+  },
+  "ecchi_sona_nightglow": {
+    "file": "academy_rin.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 39296,
+    "irisTint": 9674237,
+    "visor": true
+  },
+  "ecchi_kanna_poppystep": {
+    "file": "pop_vivi.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 15684451,
+    "irisTint": 16668426,
+    "headset": true
+  },
+  "ecchi_yume_dawnlight": {
+    "file": "neko_vita.vrm",
+    "type": "vrm",
+    "scaleH": 1.49,
+    "hairTint": 16085623,
+    "irisTint": 16771570,
+    "ears": "amber",
+    "tail": "amber"
+  },
+  "ecchi_vesper_gothisse": {
+    "file": "goth_victoria.vrm",
+    "type": "vrm",
+    "scaleH": 1.5,
+    "hairTint": 9133702,
+    "irisTint": 15325247,
+    "wings": "demon"
   }
 };
 
@@ -2029,6 +2098,78 @@ export const CHARACTER_LIST = [
     "cat": 4,
     "thumb": "ecchi_dream_fairy",
     "accent": "#f472b6",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_rosa_valentine",
+    "name": "Rosa Valentine",
+    "desc": "Kızıl Gül • Romantik İblis Düşesi",
+    "cat": 4,
+    "thumb": "ecchi_velvet_succubus",
+    "accent": "#e11d48",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_luna_serenade",
+    "name": "Luna Serenade",
+    "desc": "Ay Işığı Serenadı • Melek Kanatlı İdol",
+    "cat": 4,
+    "thumb": "ecchi_angel_idol",
+    "accent": "#a78bfa",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_mira_sugartide",
+    "name": "Mira Sugartide",
+    "desc": "Şeker Pembe • Rom-Com Neko Kızı",
+    "cat": 4,
+    "thumb": "ecchi_pastel_kitten",
+    "accent": "#f9a8d4",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_aria_velvetine",
+    "name": "Aria Velvetine",
+    "desc": "Mor Kadife • Malikâne Başhizmetçisi",
+    "cat": 4,
+    "thumb": "ecchi_crimson_maid",
+    "accent": "#7c3aed",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_sona_nightglow",
+    "name": "Sona Nightglow",
+    "desc": "Gece Neonu • Siber Vizörlü Diva",
+    "cat": 4,
+    "thumb": "ecchi_neon_diva",
+    "accent": "#38bdf8",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_kanna_poppystep",
+    "name": "Kanna Poppystep",
+    "desc": "Gelincik Kırmızısı • Sahne Yıldızı",
+    "cat": 4,
+    "thumb": "ecchi_midnight_vamp",
+    "accent": "#ef4444",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_yume_dawnlight",
+    "name": "Yume Dawnlight",
+    "desc": "Şafak Amberi • Şımarık Neko Prenses",
+    "cat": 4,
+    "thumb": "ecchi_wolf_princess",
+    "accent": "#f59e56",
+    "isNew": true
+  },
+  {
+    "id": "ecchi_vesper_gothisse",
+    "name": "Vesper Gothisse",
+    "desc": "Menekşe Gotik • Kızıl Ay Vampiri",
+    "cat": 4,
+    "thumb": "ecchi_mystic_fox",
+    "accent": "#8b5cf6",
     "isNew": true
   }
 ];

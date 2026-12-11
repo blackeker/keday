@@ -653,6 +653,14 @@ static const CharacterInfo s_allCharacters[] = {
     { L"ecchi_neon_diva", L"Starlight Diva", L"Kelebek Kanatlı • Sahne Yıldızı", CAT_GLAMOUR_ECCHI, SPECIES_ANIME_HUMAN },
     { L"ecchi_crimson_maid", L"Velvet Rose Maid", L"Kedi Kulaklı • Romantik Malikâne Hizmetçisi", CAT_GLAMOUR_ECCHI, SPECIES_NEKO_GIRL },
     { L"ecchi_dream_fairy", L"Sakura Dream Fairy", L"Kelebek Kanat • Çiçek Taçlı Rüya Perisi", CAT_GLAMOUR_ECCHI, SPECIES_ANIME_HUMAN },
+    { L"ecchi_rosa_valentine", L"Rosa Valentine", L"Kızıl Gül • Romantik İblis Düşesi", CAT_GLAMOUR_ECCHI, SPECIES_ANIME_HUMAN },
+    { L"ecchi_luna_serenade", L"Luna Serenade", L"Ay Işığı Serenadı • Melek Kanatlı İdol", CAT_GLAMOUR_ECCHI, SPECIES_ANIME_HUMAN },
+    { L"ecchi_mira_sugartide", L"Mira Sugartide", L"Şeker Pembe • Rom-Com Neko Kızı", CAT_GLAMOUR_ECCHI, SPECIES_NEKO_GIRL },
+    { L"ecchi_aria_velvetine", L"Aria Velvetine", L"Mor Kadife • Malikâne Başhizmetçisi", CAT_GLAMOUR_ECCHI, SPECIES_NEKO_GIRL },
+    { L"ecchi_sona_nightglow", L"Sona Nightglow", L"Gece Neonu • Siber Vizörlü Diva", CAT_GLAMOUR_ECCHI, SPECIES_CYBER },
+    { L"ecchi_kanna_poppystep", L"Kanna Poppystep", L"Gelincik Kırmızısı • Sahne Yıldızı", CAT_GLAMOUR_ECCHI, SPECIES_ANIME_HUMAN },
+    { L"ecchi_yume_dawnlight", L"Yume Dawnlight", L"Şafak Amberi • Şımarık Neko Prenses", CAT_GLAMOUR_ECCHI, SPECIES_NEKO_GIRL },
+    { L"ecchi_vesper_gothisse", L"Vesper Gothisse", L"Menekşe Gotik • Kızıl Ay Vampiri", CAT_GLAMOUR_ECCHI, SPECIES_ANIME_HUMAN },
 };
 
 const CharacterInfo* GetAllCharacters(size_t* outCount) {
