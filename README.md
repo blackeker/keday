@@ -31,6 +31,6 @@ SoraMate is an ultra-lightweight native Windows C++17 + transparent WebView2 + T
    ```
 3. **Motion Viewer (browser preview of clips on your VRM characters):**
    ```powershell
-   node tools/motion_viewer/server.mjs --anim-dir "C:\path\to\bvh\folder"
+   node viewer_test/server.mjs --anim-dir "C:\path\to\bvh\folder"
    ```
-   Then open http://127.0.0.1:8770/ - see `tools/motion_viewer/README.md`.
+   Then open http://127.0.0.1:8770/ - see `viewer_test/README.md`.

@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = path.resolve(HERE, '..', '..');
+const PROJECT_ROOT = path.resolve(HERE, '..');
 const ASSETS = path.join(PROJECT_ROOT, 'assets');
 
 const args = process.argv.slice(2);
@@ -26,7 +26,8 @@ const argValue = (flag) => {
 };
 
 const PORT = parseInt(argValue('--port') || process.env.VIEWER_PORT || '8770', 10);
-const ANIM_DIR = path.resolve(argValue('--anim-dir') || process.env.MOTION_ANIM_DIR || '');
+const ANIM_ARG = argValue('--anim-dir') || process.env.MOTION_ANIM_DIR || '';
+const ANIM_DIR = ANIM_ARG ? path.resolve(ANIM_ARG) : '';
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',

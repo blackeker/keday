@@ -120,10 +120,11 @@ export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
     return new THREE.AnimationClip(clip.name + '_custom_vrm', clip.duration, tracks);
   }
 
-  function requestLoad(url) {
+  function requestLoad(url, nameHint = '') {
     if (!url || rawAssetCache.has(url)) return;
     rawAssetCache.set(url, 'loading');
-    const low = url.toLowerCase();
+    // Blob URLs (file picker) carry no extension: use the original file name.
+    const low = String(nameHint || url).toLowerCase();
 
     (async () => {
       try {
@@ -188,7 +189,7 @@ export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
     return activeAction ? activeAction.getClip().duration : 0;
   }
 
-  function update(dt, clipUrl, vrm, active) {
+  function update(dt, clipUrl, vrm, active, nameHint = '') {
     if (!active || !clipUrl || !vrm?.scene) {
       if (activeAction) stop();
       return false;
@@ -201,7 +202,7 @@ export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
 
     const cached = rawAssetCache.get(url);
     if (!cached) {
-      requestLoad(url);
+      requestLoad(url, nameHint);
       return false;
     }
     if (cached === 'loading' || cached === 'error') {

@@ -110,6 +110,24 @@ async function loadCharacter(name) {
     try { VRMUtils.deepDispose(vrm.scene); } catch (_) {}
   }
   vrm = next;
+  // VRM0 faces -Z: rotate it towards the camera before anything else.
+  VRMUtils.rotateVRM0(vrm);
+  // Normalize height and put the feet on the floor (same approach as the stage).
+  vrm.scene.position.set(0, 0, 0);
+  vrm.scene.scale.set(1, 1, 1);
+  vrm.scene.updateMatrixWorld(true);
+  const headNode = vrm.humanoid?.getRawBoneNode('head');
+  const footNode = vrm.humanoid?.getRawBoneNode('leftFoot');
+  if (headNode && footNode) {
+    const hp = new THREE.Vector3(), fp = new THREE.Vector3();
+    headNode.getWorldPosition(hp);
+    footNode.getWorldPosition(fp);
+    const rawH = Math.max(0.4, (hp.y - fp.y) + 0.28);
+    vrm.scene.scale.setScalar(1.48 / rawH);
+    vrm.scene.updateMatrixWorld(true);
+    footNode.getWorldPosition(fp);
+    vrm.scene.position.set(0, -fp.y + 0.02, 0);
+  }
   baseYaw = vrm.scene.rotation.y;
   vrm.scene.rotation.y = baseYaw + (flipCheck.checked ? Math.PI : 0);
   scene.add(vrm.scene);
@@ -237,7 +255,7 @@ function animate() {
 
   if (vrm && motionUrl && playing) {
     const scaled = dt * speed;
-    const ok = player.update(scaled, motionUrl, vrm, true);
+    const ok = player.update(scaled, motionUrl, vrm, true, motionLabel);
     if (ok) {
       const duration = player.getClipDuration();
       if (duration > 0) {

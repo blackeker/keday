@@ -5,7 +5,7 @@ Local browser viewer for testing motion clips on the project's VRM characters.
 ## Run
 
 ```powershell
-node tools/motion_viewer/server.mjs --anim-dir "C:\path\to\bvh\folder"
+node viewer_test/server.mjs --anim-dir "C:\path\to\bvh\folder"
 ```
 
 Then open http://127.0.0.1:8770/
@@ -17,7 +17,7 @@ Then open http://127.0.0.1:8770/
 Options:
 
 ```powershell
-node tools/motion_viewer/server.mjs --port 8770 --anim-dir "D:\animations"
+node viewer_test/server.mjs --port 8770 --anim-dir "D:\animations"
 ```
 
 `--anim-dir` can also be set with the `MOTION_ANIM_DIR` environment variable. Without it the dropdown only lists the clips shipped in `assets/motions` and `assets/custom_motions`.
