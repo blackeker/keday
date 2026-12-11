@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '/stage/lib/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { VRMAnimationLoaderPlugin } from '@pixiv/three-vrm-animation';
 import { FBXLoader } from '/stage/lib/FBXLoader.js';
 import { createCustomClipPlayer } from '/stage/custom_clip_player.js';
 import { OrbitControls } from './lib/OrbitControls.js';
@@ -68,8 +69,14 @@ resize();
 // ---------------------------------------------------------------- state
 const gltfLoader = new GLTFLoader();
 gltfLoader.register((parser) => new VRMLoaderPlugin(parser));
+// Required so .vrma files parse into vrmAnimations (otherwise they fail silently).
+gltfLoader.register((parser) => new VRMAnimationLoaderPlugin(parser));
 const fbxLoader = new FBXLoader();
-const player = createCustomClipPlayer({ THREE, gltfLoader, fbxLoader });
+const player = createCustomClipPlayer({
+  THREE, gltfLoader, fbxLoader,
+  // Surface silent load failures in the status line instead of hanging.
+  onError: (url, err) => setStatus(`Yüklenemedi: ${url} — ${err && err.message || err}`, true),
+});
 // Debug hook used by the automated viewer tests.
 window.__viewer = { getVrm: () => vrm, getPlayer: () => player };
 

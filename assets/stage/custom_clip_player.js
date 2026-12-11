@@ -42,7 +42,7 @@ function mapSourceBoneToVrm(rawName) {
   return VRMHumanBoneList.find((bone) => bone.toLowerCase() === low) || null;
 }
 
-export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
+export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader, onError = null } = {}) {
   const rawAssetCache = new Map(); // url -> { kind, vrmaAnim, rawClip, restQuats, parentRestQuats, hipsH } | 'loading' | 'error'
   const retargetCache = new Map(); // `${url}::${vrmUuid}` -> THREE.AnimationClip
   let activeMixer = null;
@@ -167,6 +167,7 @@ export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
       } catch (err) {
         console.warn('[SoraMateClip] External clip load failed:', url, err);
         rawAssetCache.set(url, 'error');
+        if (typeof onError === 'function') onError(url, err);
       }
     })();
   }
