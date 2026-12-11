@@ -1,5 +1,5 @@
 {
-  "_info": "SoraMate Sevgi ve Yatakta Uyku Sahneleri — Yeni sahne eklemek icin mevcut motionPreset (0..11) veya posePreset (0..7) degerlerini ya da harici clipUrl (.fbx/.glb/.vrma) yolunu verebilirsiniz.",
+  "_info": "SoraMate Sevgi ve Yatakta Uyku Sahneleri — Yeni sahne eklemek icin mevcut motionPreset (0..11) veya posePreset (0..7) degerlerini ya da harici clipUrl (.fbx/.glb/.vrma/.bvh) yolunu verebilirsiniz.",
   "affectionAnimations": [
     { "idx": 0,  "id": "headpat_melt",          "motionPreset": 0,  "icon": "hand_pat",    "label": "01 • Baş Okşama Keyfi",               "label_en": "01 • Headpat Bliss Melt",       "bubble": "Mmm~ Başımın okşanmasına bayılıyorum~ :heart:",             "bubble_en": "Mmm~ I love getting headpats so much~ :heart:" },
     { "idx": 1,  "id": "flying_kiss",           "motionPreset": 1,  "icon": "kiss",        "label": "02 • Ekrana Uçan Öpücük & Göz Kırpma", "label_en": "02 • Flying Kiss & Wink",       "bubble": "Chu~! Bu öpücük tam kalbine gelsin! :kiss:",                 "bubble_en": "Chu~! Catch this flying kiss right to your heart! :kiss:" },

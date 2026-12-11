@@ -1,12 +1,14 @@
 // ============================================================================
-// SoraMate External Motion Clip Player (.fbx / .glb / .vrma)
-// Retargets Mixamo, Unity, Unreal & VRMA animation clips referenced via
+// SoraMate External Motion Clip Player (.fbx / .glb / .vrma / .bvh)
+// Retargets Mixamo, Unity, Unreal, VRMA & BVH animation clips referenced via
 // `clipUrl` in assets/data/foods.json or life_animations.json onto any VRM.
 // ============================================================================
 
 import { createVRMAnimationClip } from '@pixiv/three-vrm-animation';
+import { VRMHumanBoneList } from '@pixiv/three-vrm';
 import { MIXAMO_VRM_RIG_MAP } from './ik_utils.js?v=38';
 import { disposeObject3D } from './audio_bus.js?v=38';
+import { buildBVHClip } from './bvh_loader.js?v=38';
 
 // Common Unity Humanoid / Blender / Unreal bone name aliases -> VRM bone name
 const GENERIC_BONE_ALIASES = {
@@ -35,7 +37,9 @@ function mapSourceBoneToVrm(rawName) {
   if (MIXAMO_VRM_RIG_MAP[withPrefix]) return MIXAMO_VRM_RIG_MAP[withPrefix];
   const low = clean.toLowerCase();
   if (GENERIC_BONE_ALIASES[low]) return GENERIC_BONE_ALIASES[low];
-  return null;
+  // BVH exports of VRM rigs already use VRM humanoid names (fingers, toes,
+  // eyes, jaw...): match them case-insensitively against the VRM bone list.
+  return VRMHumanBoneList.find((bone) => bone.toLowerCase() === low) || null;
 }
 
 export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
@@ -101,7 +105,8 @@ export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
         tracks.push(new THREE.QuaternionKeyframeTrack(`${vrmNode.name}.quaternion`, track.times, vals));
       } else if (track instanceof THREE.VectorKeyframeTrack && prop === 'position' && vrmBone === 'hips') {
         const refY = track.values.length >= 2 ? Math.abs(track.values[1]) : 0;
-        const safeScale = refY > 0.01 ? (vrmHipsY / refY) : hipsScale;
+        const sourceHipsY = asset.hipsRefY > 0.01 ? asset.hipsRefY : refY;
+        const safeScale = sourceHipsY > 0.01 ? (vrmHipsY / sourceHipsY) : hipsScale;
         const vals = new Float32Array(track.values.length);
         for (let i = 0; i < track.values.length; i += 3) {
           vals[i] = 0;
@@ -151,6 +156,10 @@ export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
             rawAssetCache.set(url, 'error');
           }
           if (g?.scene) disposeObject3D(g.scene);
+        } else if (low.endsWith('.bvh')) {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+          rawAssetCache.set(url, buildBVHClip(await res.text()));
         } else {
           rawAssetCache.set(url, 'error');
         }
@@ -167,6 +176,16 @@ export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
       activeAction = null;
     }
     activeKey = '';
+  }
+
+  function seek(time) {
+    if (!activeAction) return;
+    activeAction.time = Math.max(0, Math.min(time, activeAction.getClip().duration));
+    if (activeMixer) activeMixer.update(0);
+  }
+
+  function getClipDuration() {
+    return activeAction ? activeAction.getClip().duration : 0;
   }
 
   function update(dt, clipUrl, vrm, active) {
@@ -226,5 +245,5 @@ export function createCustomClipPlayer({ THREE, gltfLoader, fbxLoader }) {
     return true;
   }
 
-  return { update, stop };
+  return { update, stop, seek, getClipDuration };
 }

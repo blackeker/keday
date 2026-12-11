@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SoraMate Motion Viewer</title>
+  <style>
+    :root {
+      --bg: #14141b;
+      --panel: #1d1d27;
+      --panel2: #262633;
+      --text: #e8e8f2;
+      --muted: #9a9aae;
+      --accent: #ff7ab8;
+      --accent2: #7ad0ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
+    #app { display: flex; height: 100%; }
+    #panel { width: 320px; flex: none; background: var(--panel); border-right: 1px solid #333; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    #stage-wrap { position: relative; flex: 1; min-width: 0; }
+    canvas { display: block; }
+    h1 { font-size: 17px; margin: 0; letter-spacing: 0.3px; }
+    h1 .accent { color: var(--accent); }
+    .sub { color: var(--muted); font-size: 12px; margin-top: -8px; }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.6px; }
+    select, input[type=file], button { width: 100%; font: inherit; }
+    select { background: var(--panel2); color: var(--text); border: 1px solid #3a3a4a; border-radius: 8px; padding: 8px; }
+    input[type=file] { color: var(--muted); font-size: 12px; }
+    input[type=file]::file-selector-button { background: var(--panel2); color: var(--text); border: 1px solid #3a3a4a; border-radius: 8px; padding: 6px 10px; margin-right: 8px; cursor: pointer; }
+    .row { display: flex; gap: 8px; }
+    button { background: var(--panel2); color: var(--text); border: 1px solid #3a3a4a; border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: border-color .15s, background .15s; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #1a1015; font-weight: 600; }
+    button.primary:hover { filter: brightness(1.1); }
+    .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+    .check input { width: auto; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    .time { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    #status { font-size: 12px; color: var(--accent2); min-height: 32px; white-space: pre-wrap; }
+    #status.error { color: #ff8a8a; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .sep { height: 1px; background: #333; margin: 2px 0; }
+    #overlay { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #8a8a9a; pointer-events: none; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/stage/lib/three.module.js",
+      "@pixiv/three-vrm": "/stage/lib/three-vrm.module.js",
+      "@pixiv/three-vrm-animation": "/stage/lib/three-vrm-animation.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div>
+      <h1>SoraMate <span class="accent">Motion Viewer</span></h1>
+      <div class="sub">BVH / VRMA / GLB / FBX &rarr; VRM</div>
+    </div>
+
+    <div>
+      <label for="character">Karakter</label>
+      <select id="character"></select>
+    </div>
+
+    <div>
+      <label for="animation">Animasyon</label>
+      <select id="animation"></select>
+    </div>
+
+    <div>
+      <label for="file">Veya dosya seç</label>
+      <input type="file" id="file" accept=".bvh,.vrma,.glb,.gltf,.fbx">
+    </div>
+
+    <div class="row">
+      <button id="play" class="primary">Duraklat</button>
+      <button id="restart">Baştan</button>
+    </div>
+
+    <div>
+      <label>Zaman</label>
+      <input type="range" id="timeline" min="0" max="1" step="0.01" value="0">
+      <div class="time"><span id="current">0.00s</span><span id="duration">0.00s</span></div>
+    </div>
+
+    <div>
+      <label>Hız</label>
+      <input type="range" id="speed" min="0.1" max="2" step="0.05" value="1">
+      <div class="time"><span>0.1x</span><span id="speedLabel">1.00x</span><span>2x</span></div>
+    </div>
+
+    <label class="check"><input type="checkbox" id="flip"> Karakteri 180&deg; döndür</label>
+
+    <div class="sep"></div>
+    <div id="status">Yükleniyor...</div>
+    <div class="hint">
+      Sürükle: döndür &middot; Tekerlek: yakınlaş &middot; Sağ tık: kaydır.<br>
+      Animasyon listesi sunucunun <code>--anim-dir</code> klasöründen gelir; istediğin dosyayı elle de seçebilirsin.
+    </div>
+  </aside>
+
+  <div id="stage-wrap">
+    <div id="overlay">SoraMate Motion Viewer</div>
+  </div>
+</div>
+<script type="module" src="/viewer.js"></script>
+</body>
+</html>

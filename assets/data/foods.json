@@ -1,5 +1,5 @@
 {
-  "_info": "SoraMate Gurme Mutfak & Yemek Yeme Animasyonlari — Yeni yemek veya animasyon eklemek icin bu dosyayi duzenleyebilirsiniz. Dis 3D yemek icin modelUrl, dis Mixamo/Unity/VRMA animasyon icin clipUrl ekleyebilirsiniz.",
+  "_info": "SoraMate Gurme Mutfak & Yemek Yeme Animasyonlari — Yeni yemek veya animasyon eklemek icin bu dosyayi duzenleyebilirsiniz. Dis 3D yemek icin modelUrl, dis Mixamo/Unity/VRMA/BVH animasyon icin clipUrl ekleyebilirsiniz.",
   "foods": [
     { "idx": 0,  "id": "ramen",           "price": 45, "icon": "ramen",      "name": "Tonkotsu Ramen",          "name_en": "Tonkotsu Ramen",         "cat": "Japon Mutfağı", "cat_en": "Japanese Cuisine", "hot": true,  "group": "bowl",    "meshPreset": "ramen",           "bubble": "İtadakimasu~! Sıcak ramen gibisi yok! :ramen:",                   "bubble_en": "Itadakimasu~! Nothing beats hot ramen! :ramen:" },
     { "idx": 1,  "id": "sushi",           "price": 55, "icon": "sushi",      "name": "Somon Nigiri & Maki",     "name_en": "Salmon Nigiri & Maki",   "cat": "Japon Mutfağı", "cat_en": "Japanese Cuisine", "hot": false, "group": "bowl",    "meshPreset": "sushi",           "bubble": "Taze somon nigiri ağızda dağılıyor~! :sushi:",                   "bubble_en": "Fresh salmon nigiri melts right in my mouth~! :sushi:" },
