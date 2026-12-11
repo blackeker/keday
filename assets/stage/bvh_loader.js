@@ -200,7 +200,21 @@ export function buildBVHClip(text) {
   }
 
   const clip = new AnimationClip('bvh_motion', -1, tracks);
-  const hipsHeight = Math.abs(root.offset[1]) > 0.001 ? Math.abs(root.offset[1]) : 100;
+
+  // Root height for hips scaling: prefer the animated root position (many
+  // captures, e.g. CMU, keep OFFSET at zero), fall back to the OFFSET value.
+  const rootPosTrack = tracks.find((t) => t.name === 'Hips.position' && t.values.length >= 3);
+  let hipsHeight = Math.abs(root.offset[1]);
+  if (rootPosTrack) {
+    const ys = [];
+    for (let i = 1; i < rootPosTrack.values.length; i += 3) ys.push(Math.abs(rootPosTrack.values[i]));
+    if (ys.length) {
+      ys.sort((a, b) => a - b);
+      const median = ys[Math.floor(ys.length / 2)];
+      if (median > 0.001) hipsHeight = median;
+    }
+  }
+  if (!(hipsHeight > 0.001)) hipsHeight = 100;
 
   return {
     kind: 'bvh',

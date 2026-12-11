@@ -1,0 +1,16 @@
+Motion clips in this folder: origin & licensing
+================================================
+
+cmu_dance_pirouette.bvh  (CMU 05_02)  - expressive modern dance, pirouettes
+cmu_dance_jete.bvh       (CMU 05_17)  - coupe dessous, grand jete en tourant
+cmu_boxing_sparring.bvh  (CMU 14_01)  - boxing / sparring
+
+Source: Carnegie Mellon University Graphics Lab Motion Capture Database
+        http://mocap.cs.cmu.edu
+The CMU motion capture data is released free of charge for public use.
+BVH conversion via the community CMU->BVH conversion, distributed through
+https://github.com/Shriinivas/cmubvh (collection of the public conversion).
+
+These clips may be redistributed with SoraMate under the same free terms.
+Do not place content you do not have the right to redistribute in this folder:
+everything here ships inside the installer (assets are packaged wholesale).
