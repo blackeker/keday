@@ -268,6 +268,31 @@ function normalizeVrmaHips(clip, vrm) {
   return clip;
 }
 
+// Outfit cloth hue override (settings "outfitHue"): re-colors cloth/tops/bottoms/
+// shoes materials of the current VRM without touching skin/face/hair.
+function applyOutfitHue(vrm, spec, hue) {
+  if (!vrm?.scene) return;
+  vrm.scene.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const m of mats) {
+      const n = (m.name || '').toUpperCase();
+      if (n.includes('SKIN') || n.includes('FACE') || n.includes('EYE') || n.includes('HAIR') || n.includes('MOUTH')) continue;
+      if (!(n.includes('CLOTH') || n.includes('TOPS') || n.includes('BOTTOMS') || n.includes('SHOES') || n.includes('OUTFIT'))) continue;
+      if (!m.color) continue;
+      if (hue >= 0) {
+        const c = new THREE.Color();
+        c.setHSL((hue % 360) / 360, 0.62, 0.52);
+        m.color.copy(c);
+        if (m.shadeColorFactor) m.shadeColorFactor.copy(c).multiplyScalar(0.62);
+      } else if (spec?.clothTint) {
+        m.color.setHex(spec.clothTint);
+        if (m.shadeColorFactor) m.shadeColorFactor.setHex(spec.clothTint).multiplyScalar(0.65);
+      }
+    }
+  });
+}
+
 function styleVrmMaterials(vrm, spec) {
   if (!spec || (!spec.hairTint && !spec.irisTint && !spec.clothTint)) return;
   vrm.scene.traverse((obj) => {
@@ -738,6 +763,7 @@ const state = {
   customAccMask: 0,
   customTintHex: '',
   cameraPreset: 0,
+  outfitHue: -1,
   bondLevel: 1,
   musicMode: false,
   audioPeak: 0,
@@ -908,6 +934,7 @@ async function loadCharacter(charId) {
       }
 
       styleVrmMaterials(vrm, spec);
+      if (state.outfitHue >= 0) applyOutfitHue(vrm, spec, state.outfitHue);
       const gear = attachNekoGear(vrm, spec);
       currentTailSegs = gear.tailSegs;
       currentTailFans = gear.tailFans || [];
@@ -2187,6 +2214,13 @@ if (window.chrome?.webview && !isPreviewMode) {
       if (typeof msg.weatherMode === 'number') state.weatherMode = msg.weatherMode;
       if (typeof msg.timeLighting === 'boolean') state.timeLighting = msg.timeLighting;
       if (typeof msg.customAccMask === 'number') state.customAccMask = msg.customAccMask;
+      if (typeof msg.outfitHue === 'number' && msg.outfitHue !== state.outfitHue) {
+        state.outfitHue = msg.outfitHue;
+        if (currentVrm) {
+          const spec = CHARACTER_SPECS[currentCharId] || null;
+          applyOutfitHue(currentVrm, spec, state.outfitHue);
+        }
+      }
       if (typeof msg.customTintHex === 'string') state.customTintHex = msg.customTintHex;
       if (typeof msg.cameraPreset === 'number') state.cameraPreset = msg.cameraPreset;
       if (typeof msg.bondLevel === 'number') state.bondLevel = msg.bondLevel;

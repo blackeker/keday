@@ -47,6 +47,7 @@ struct Settings {
     int weatherMode = 0;         // 0=Auto(Location), 1=Off, 2=Sunny, 3=Rain, 4=Snow, 5=Sakura, 6=Storm, 7=Night
     bool timeLighting = true;    // Time-of-day dynamic 3D lighting
     int customAccMask = 0;       // Live Atelier accessory bitmask (bits 0..6)
+    int outfitHue = -1;          // outfit cloth hue override (HSL 0..360, -1 = character default)
     std::wstring customTintHex = L"";
     int cameraPreset = 0;        // 0=Default, 1=Portrait, 2=Dynamic, 3=Wide
     int pomodoroWorkMin = 25;

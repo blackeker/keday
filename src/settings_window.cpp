@@ -184,6 +184,7 @@ static void SendInitJson() {
     j += L",\"weatherMode\":" + std::to_wstring(g_pSettings->weatherMode);
     j += L",\"timeLighting\":" + std::wstring(g_pSettings->timeLighting ? L"true" : L"false");
     j += L",\"customAccMask\":" + std::to_wstring(g_pSettings->customAccMask);
+    j += L",\"outfitHue\":" + std::to_wstring(g_pSettings->outfitHue);
     j += L",\"customTintHex\":\"" + JsonEscapeW(g_pSettings->customTintHex) + L"\"";
     j += L",\"cameraPreset\":" + std::to_wstring(g_pSettings->cameraPreset);
     j += L",\"pomodoroWorkMin\":" + std::to_wstring(g_pSettings->pomodoroWorkMin);
@@ -287,6 +288,10 @@ static void HandleUiMessage(const std::wstring& json) {
         else if (key == L"weatherMode") g_pSettings->weatherMode = std::clamp(ExtractIntField(json, L"value", 0), 0, 7);
         else if (key == L"timeLighting") g_pSettings->timeLighting = ExtractIntField(json, L"value", 1) != 0;
         else if (key == L"customAccMask") g_pSettings->customAccMask = std::max(0, ExtractIntField(json, L"value", 0));
+        else if (key == L"outfitHue") {
+            int hue = ExtractIntField(json, L"value", -1);
+            g_pSettings->outfitHue = (hue == -1 || (hue >= 0 && hue <= 360)) ? hue : g_pSettings->outfitHue;
+        }
         else if (key == L"customTintHex") g_pSettings->customTintHex = ExtractStrField(json, L"value");
         else if (key == L"cameraPreset") g_pSettings->cameraPreset = std::clamp(ExtractIntField(json, L"value", 0), 0, 3);
         else if (key == L"pomodoroWorkMin") {

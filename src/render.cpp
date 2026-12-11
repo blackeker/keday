@@ -259,6 +259,7 @@ void UpdateNekoWindow(bool forceRedraw) {
         json += L",\"weatherMode\":" + std::to_wstring(g_settings.weatherMode);
         json += L",\"timeLighting\":" + std::wstring(g_settings.timeLighting ? L"true" : L"false");
         json += L",\"customAccMask\":" + std::to_wstring(g_settings.customAccMask);
+        json += L",\"outfitHue\":" + std::to_wstring(g_settings.outfitHue);
         json += L",\"customTintHex\":\"" + JsonEscapeW(g_settings.customTintHex) + L"\"";
         json += L",\"cameraPreset\":" + std::to_wstring(g_settings.cameraPreset);
         json += L",\"bondLevel\":" + std::to_wstring(GetCharacterBondLevel(g_settings.character));

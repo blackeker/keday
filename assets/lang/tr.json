@@ -384,5 +384,9 @@
   "nsfw.hideOnSessionLock": "Kilit ekranında gizle",
   "nsfw.photoCapture": "Fotoğraf izni (varsayılan kapalı)",
   "nsfw.panic": "Şimdi Gizle (Ctrl+Alt+X)",
-  "visual.animeOutline": "Anime kontur (outline)"
+  "visual.animeOutline": "Anime kontur (outline)",
+  "atelier.outfitHead": "Kıyafet Rengi",
+  "atelier.outfitHue": "Renk tonu (Hue)",
+  "atelier.outfitReset": "Karakter varsayılanına dön",
+  "atelier.outfitDesc": "Kıyafet, üst/alt ve ayakkabı malzemelerinin rengini anında değiştirir; ten, yüz ve saç korunur."
 }

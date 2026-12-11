@@ -827,6 +827,15 @@
         <div id="atelierTintRow" class="swatch-row"></div>
       </div>
       <div class="section-card">
+        <h3><span data-ico="dress" data-size="15"></span><span data-i18n="atelier.outfitHead"></span></h3>
+        <div class="slider-head"><span data-i18n="atelier.outfitHue"></span><span class="val" id="val-outfitHue">-</span></div>
+        <input type="range" id="sl-outfitHue" min="0" max="360" step="5" value="0">
+        <div class="action-row" style="margin-top:8px;">
+          <button class="act-btn" id="outfitResetBtn"><span data-ico="reset" data-size="14"></span><span data-i18n="atelier.outfitReset"></span></button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;" data-i18n="atelier.outfitDesc"></div>
+      </div>
+      <div class="section-card">
         <h3><span data-ico="camera" data-size="15"></span><span data-i18n="atelier.camHead"></span></h3>
         <div id="atelierCamRow" class="action-row"></div>
       </div>
@@ -1917,6 +1926,17 @@ document.getElementById('tg-nsfwHideLock')?.addEventListener('change', (e) => po
 document.getElementById('tg-nsfwPhoto')?.addEventListener('change', (e) => postNsfw('allowPhotoCapture', e.target.checked));
 document.getElementById('nsfwPanicBtn').onclick = () => post({ type: 'action', name: 'panicHide' });
 
+// ── Outfit hue (cloth recolor) ──
+const outfitHueSlider = document.getElementById('sl-outfitHue');
+outfitHueSlider?.addEventListener('input', () => {
+  document.getElementById('val-outfitHue').textContent = outfitHueSlider.value + '\u00b0';
+  post({ type: 'set', key: 'outfitHue', value: parseInt(outfitHueSlider.value, 10) });
+});
+document.getElementById('outfitResetBtn')?.addEventListener('click', () => {
+  post({ type: 'set', key: 'outfitHue', value: -1 });
+  showToast(t('atelier.outfitReset'), 'reset');
+});
+
 // ── Live Interactive 3D Character Previewer ──
 const PREVIEW_IDLE_OPTIONS = [
   { val: 'auto',           label: 'Auto (20 Idle Pool)' },
@@ -2226,6 +2246,12 @@ if (window.chrome?.webview) {
     if (typeof m.timeLighting === 'boolean') timeLighting = m.timeLighting;
     if (typeof m.customAccMask === 'number') customAccMask = m.customAccMask;
     if (typeof m.customTintHex === 'string') customTintHex = m.customTintHex;
+    if (typeof m.outfitHue === 'number') {
+      const s = document.getElementById('sl-outfitHue');
+      const v = document.getElementById('val-outfitHue');
+      if (s) s.value = String(Math.max(0, m.outfitHue));
+      if (v) v.textContent = (m.outfitHue >= 0) ? m.outfitHue + '\u00b0' : '-';
+    }
     if (typeof m.cameraPreset === 'number') cameraPreset = m.cameraPreset;
     if (typeof m.activeToy === 'number') activeToy = m.activeToy;
     if (typeof m.pomodoroMode === 'number') pomodoroMode = m.pomodoroMode;

@@ -100,6 +100,8 @@ void LoadSettings(Settings& settings) {
     settings.weatherMode = GetPrivateProfileIntW(L"Settings", L"weatherMode", 0, path.c_str());
     settings.timeLighting = GetPrivateProfileIntW(L"Settings", L"timeLighting", 1, path.c_str()) != 0;
     settings.customAccMask = GetPrivateProfileIntW(L"Settings", L"customAccMask", 0, path.c_str());
+    settings.outfitHue = (int)GetPrivateProfileIntW(L"Settings", L"outfitHue", (DWORD)-1, path.c_str());
+    if (settings.outfitHue != -1 && (settings.outfitHue < 0 || settings.outfitHue > 360)) settings.outfitHue = -1;
     GetPrivateProfileStringW(L"Settings", L"customTintHex", L"", buf, 32, path.c_str());
     settings.customTintHex = buf;
     settings.cameraPreset = GetPrivateProfileIntW(L"Settings", L"cameraPreset", 0, path.c_str());
@@ -197,6 +199,7 @@ void SaveSettings(const Settings& settings) {
     WritePrivateProfileStringW(L"Settings", L"weatherMode", std::to_wstring(settings.weatherMode).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"timeLighting", std::to_wstring(settings.timeLighting ? 1 : 0).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"customAccMask", std::to_wstring(settings.customAccMask).c_str(), path.c_str());
+    WritePrivateProfileStringW(L"Settings", L"outfitHue", std::to_wstring(settings.outfitHue).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"customTintHex", settings.customTintHex.c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"cameraPreset", std::to_wstring(settings.cameraPreset).c_str(), path.c_str());
     WritePrivateProfileStringW(L"Settings", L"pomodoroWorkMin", std::to_wstring(settings.pomodoroWorkMin).c_str(), path.c_str());

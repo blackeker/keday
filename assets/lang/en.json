@@ -384,5 +384,9 @@
   "nsfw.hideOnSessionLock": "Hide on lock screen",
   "nsfw.photoCapture": "Allow photo capture (off by default)",
   "nsfw.panic": "Hide now (Ctrl+Alt+X)",
-  "visual.animeOutline": "Anime outline"
+  "visual.animeOutline": "Anime outline",
+  "atelier.outfitHead": "Outfit Color",
+  "atelier.outfitHue": "Hue",
+  "atelier.outfitReset": "Back to character default",
+  "atelier.outfitDesc": "Instantly recolors cloth, tops/bottoms and shoe materials; skin, face and hair are untouched."
 }
